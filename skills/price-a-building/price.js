@@ -4,16 +4,17 @@
 //   --full                              every cost line, and every assumption
 //   --benchmark FILE                    beside the closest buildings of the open set (STANDARD.md says where to get it)
 //   --record                            this building in the open standard format
+//   --private FILE                      a file to open beside the studied buildings, in your own browser (nothing is sent)
 //   --out FILE                          write it to a file instead
 // node price.js --find balcony          the inputs that match a word
 // node price.js --rates brick           the rates that match a word, with the key to replace each
 // node price.js building.json --submit --drawings "City application 22 123456" --credit "Your name" --agree
 //                                       a file to send in for the public benchmark (nothing is sent; see CONTRIBUTING.md)
 const fs = require('fs'), path = require('path');
-const { price, record, Benchmark, schema, region, elements, version } = require('./lib/engine.js');
+const { price, record, privateFile, Benchmark, schema, region, elements, version } = require('./lib/engine.js');
 const assemblies = require('./data/assemblies.js'), Includes = require('./data/rates/includes.js');
 const args = process.argv.slice(2), has = (f) => args.includes(f), after = (f) => { const i = args.indexOf(f); return i < 0 ? null : args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : ''; };
-const TAKES = ['--out', '--find', '--rates', '--drawings', '--credit', '--benchmark'], KNOWN = [...TAKES, '--json', '--full', '--submit', '--agree', '--include-rates', '--record', '--help'];
+const TAKES = ['--out', '--find', '--rates', '--drawings', '--credit', '--benchmark', '--private'], KNOWN = [...TAKES, '--json', '--full', '--submit', '--agree', '--include-rates', '--record', '--help'];
 const fail = (s) => { console.error(s); process.exit(1); };
 const odd = args.find((a) => a.startsWith('--') && !KNOWN.includes(a));
 if (odd) fail(`There is no ${odd}. Options: ${KNOWN.join(' ')}`);
@@ -45,7 +46,7 @@ if (has('--rates')) {
   process.exit(0);
 }
 const file = args.find((a, i) => !a.startsWith('--') && !TAKES.includes(args[i - 1]));
-if (!file || has('--help')) fail(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 11).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+if (!file || has('--help')) fail(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 12).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
 let input, out;
 try { input = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { fail(`${file} can't be read as JSON: ${e.message}`); }
 try { out = price(input); } catch (e) { fail(e.errors ? e.message : `The engine stopped: ${e.message}`); }
@@ -69,6 +70,12 @@ if (has('--submit')) {
 if (has('--record')) {
   const text = JSON.stringify(record(input, out), null, 1);
   if (after('--out')) { fs.writeFileSync(path.resolve(after('--out')), text + '\n'); console.log(`Written to ${after('--out')}`); } else console.log(text);
+  process.exit(0);
+}
+if (has('--private')) {
+  if (!after('--private')) fail('--private: give the file to write, such as my-building.private.json');
+  fs.writeFileSync(path.resolve(after('--private')), JSON.stringify(privateFile(input, out)) + '\n');
+  console.log(`Written to ${after('--private')}. Nothing has been sent.\nTo see it beside the studied buildings, open https://cost.nestforge.ca/benchmark?own and choose this file. Your browser reads it; it isn't uploaded.${Object.keys(input.rates || {}).length ? '\nIt holds costs at your own rates: keep it as private as they are.' : ''}`);
   process.exit(0);
 }
 if (has('--benchmark')) {

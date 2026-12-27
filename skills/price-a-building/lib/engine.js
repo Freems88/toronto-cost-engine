@@ -2,7 +2,7 @@
 //   const { price } = require('./lib/engine.js');
 //   const out = price(JSON.parse(fs.readFileSync('building.json')));   // throws, with every problem listed, if the file is wrong
 const path = require('path');
-const Project = require('../src/project.js'), BuiltForm = require('../src/geometry.js'), Costing = require('../src/costing.js'), AsDrawn = require('../src/as-drawn.js');
+const Project = require('../src/project.js'), BuiltForm = require('../src/geometry.js'), Costing = require('../src/costing.js'), AsDrawn = require('../src/as-drawn.js'), RollUp = require('../src/roll-up.js');
 const elements = require('../src/elements.js').ELEMENTS, assemblies = require('../data/assemblies.js'), region = require('../data/regions/toronto.js');
 const Benchmark = require('../src/benchmark-format.js'), Includes = require('../data/rates/includes.js');
 const schema = require('../schema.json'), strict = require('./strict.js');
@@ -45,6 +45,7 @@ function fromDrawn(params, drawn, errors) {
   return e.length ? p : AsDrawn.garageHalls(p, drawn.halls || {});
 }
 
+const EVALUATED = Symbol('evaluated');   // the engine's own result, kept off the printed price
 function price(file) {
   const errors = [];
   if (!file || typeof file !== 'object' || Array.isArray(file)) throw problem(['It should be one JSON object. See examples/.']);
@@ -67,7 +68,7 @@ function price(file) {
   if (fixed.length) throw problem(fixed);
   const build = sub('construction'), hard = sub('hard'), all = sub('allin'), money = (x) => ({ amount: Math.round(x.amount), low: Math.round(x.low), high: Math.round(x.high) });
   const shares = cost.costByStatus, total = Object.values(shares).reduce((a, b) => a + b, 0) || 1;
-  return {
+  return Object.defineProperty({
     name: E.name, estimateDate: E.estimateDate,
     building: { storeys: r.floors.filter((f) => f.type !== 'basement').length, basements: r.floors.filter((f) => f.type === 'basement').length, homes: q.suiteCount, floorArea: q.gea, floorAreaAbove: r.floors.filter((f) => f.type !== 'basement').reduce((a, f) => a + f.area - f.uses.filter((u) => u.use === 'parking').reduce((x, u) => x + u.saleable, 0), 0), homesArea: q.saleableResidential, foundation: { pads: 'pads and strip footings', raft: 'raft', caissons: 'caissons to shale' }[q.foundationType] || 'none', foundationChosen: !!(params.foundation || {}).type, floors: r.floors.map((f) => ({ floor: f.label, area: f.area })) },
     buildCost: { ...money(build), perM2: Math.round(build.amount / q.gea), perHome: q.suiteCount ? Math.round(build.amount / q.suiteCount) : null },
@@ -78,14 +79,20 @@ function price(file) {
       lines: e.components.filter((x) => x.cost).map((x) => ({ key: x.key, name: x.name, unit: x.unit, quantity: x.qty, rate: x.rate, status: x.status, cost: Math.round(x.cost) })) })),
     openQuestions: Includes.openFor(cost.elements.flatMap((e) => e.components.filter((x) => x.cost).map((x) => x.key))).map((o) => ({ question: o.question, ourTotalMayBe: `too ${o.total}`, lines: o.keys })),
     warnings: [...c.warnings, ...r.warnings].map(say), leftAtDefault: c.defaults, flags: r.flags.map(say), assumptions: r.assumptions.map(say),
-  };
+  }, EVALUATED, { value: E });
 }
 // a priced building in the open standard format (STANDARD.md), to set beside the published set or send in
 const STRUCTURE = { concrete: 'Concrete', massTimber: 'Mass timber', woodFrame: 'Wood frame', hollowcore: 'Precast plank', icf: 'ICF', steelDeck: 'Steel', lightGauge: 'Steel' };
 function record(file, out = price(file), more = {}) {
-  const b = out.building;
-  return Benchmark.record({ id: String(out.name || 'building').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'building', name: String(out.name || 'A building').slice(0, 120), storeys: b.storeys, storeysBelow: b.basements, homes: b.homes, structure: STRUCTURE[file.params.structure.aboveGrade] || 'Other',
+  const b = out.building, above = out[EVALUATED].result.floors.filter((f) => f.type !== 'basement');
+  while (above.length > 1 && above[above.length - 1].uses.every((u) => u.use === 'mechanical')) above.pop();   // the standard: a roof level of equipment only isn't a storey
+  return Benchmark.record({ id: String(out.name || 'building').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'building', name: String(out.name || 'A building').slice(0, 120), storeys: above.length, storeysBelow: b.basements, homes: b.homes, structure: STRUCTURE[file.params.structure.aboveGrade] || 'Other',
     floorArea: Math.round(b.floorArea * 10) / 10, floorAreaAbove: Math.round(b.floorAreaAbove * 10) / 10, homesArea: Math.round(b.homesArea * 10) / 10, buildCost: out.buildCost.amount, costKind: 'estimate', costDate: out.estimateDate, ...more });
 }
+// the building with its floor by use and its cost line by line, to open beside the published set in a browser (price.js --private)
+function privateFile(file, out = price(file)) {
+  const r = record(file, out);
+  return Benchmark.set([r], { detail: { [r.id]: RollUp.detailOf(out[EVALUATED], Object.keys(file.rates || {}).length) } });
+}
 const version = require('../package.json').version;
-module.exports = { price, record, Benchmark, schema, region, elements, version, ROOT: path.join(__dirname, '..') };
+module.exports = { price, record, privateFile, Benchmark, schema, region, elements, version, ROOT: path.join(__dirname, '..') };

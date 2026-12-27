@@ -77,6 +77,10 @@ The [open set](https://cost.nestforge.ca/benchmark.json) holds the Toronto build
 
 `--record` writes your own building in the same format.
 
+To see it on charts beside the open set, write a private file and open it at [cost.nestforge.ca/benchmark?own](https://cost.nestforge.ca/benchmark?own). Your browser reads it there; it isn't uploaded. [What is in it](STANDARD.md#the-private-file).
+
+    node price.js my-building.json --private my-building.private.json
+
 ## Use your own rates
 
 The rates here are a starting point. Yours are better. Find a rate's key with `--rates`, which also says what the big ones include and leave out, so you price the same thing. About half of those lines are still our reading, and say so.

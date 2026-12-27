@@ -52,6 +52,29 @@ A set is one JSON file: `format` (`toronto-building-benchmark`), `version` (1), 
 
 `node price.js my-building.json --record` writes one.
 
+### The private file
+
+`node price.js my-building.json --private my-building.private.json` writes a set of one building with a `detail` beside it, so it can be seen next to the published buildings at [cost.nestforge.ca/benchmark?own](https://cost.nestforge.ca/benchmark?own). The page reads the file in your browser and blocks itself from sending anything. The file is yours: nothing here publishes it, and it holds your costs, at your own rates if you gave any. It never lists the rates themselves, but someone could work one out by dividing a cost by its quantity, so keep it as private as they are.
+
+`detail` is an object by building `id`. It is optional: a reader that doesn't know it can ignore it, and a file with the record alone still opens, on its totals.
+
+| Part | What it is | Needed |
+| --- | --- | --- |
+| `floor` | Floor area by use, m²: `homes` homes; `let` leased and community space; `support` shared dining and support rooms (supportive housing); `parking` car and bike parking; `amenity` amenity rooms; `halls` halls and lobbies; `stairs` stairs; `elevators` elevators; `service` shafts, service rooms, mechanical, storage | yes |
+| `cost` | Build cost by part, dollars: `below` foundations, basement and site; `structure` structure; `envelope` walls, windows and roof; `stairs` stairs; `interiors` interiors, fittings and appliances; `services` services (elevator, plumbing, HVAC, fire, electrical); `gc` general conditions, and labour lost to height on towers | yes |
+| `cells` | Build cost line by line, dollars, by element and trade package: `"B2010\|masonry": 412000` | yes |
+| `counts` | How many: `baths`, `kitchens`, `stairsInside`, `stairsOutside`, `elevators` | yes |
+| `elementQty` | Quantity of each element, by its code, in its own metric unit |  |
+| `level2Qty` | The same by element group, such as `B20` |  |
+| `packageQty` | Quantity of each trade package that has one, such as m² of formwork |  |
+| `cellQty` | Each line's part of its package's quantity |  |
+| `below` | What the basement holds, m²: the uses above, and `cars` for parking |  |
+| `parkingAbove` | Enclosed car parking above grade, m² |  |
+| `lotArea` | Lot area, m² |  |
+| `ownRates` | How many of your own rates were used, never which |  |
+
+`floor` has to add up to `floorArea`, and `cost` and `cells` to `buildCost`, each within 1%.
+
 ## The open set
 
 **https://cost.nestforge.ca/benchmark.json** is the one published set, read from there and never copied into an engine, so everyone compares against the same buildings. It is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): use it for anything, and credit NestForge.
