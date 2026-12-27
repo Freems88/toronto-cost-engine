@@ -11,7 +11,7 @@
 //                                       a file to send in for the public benchmark (nothing is sent; see CONTRIBUTING.md)
 const fs = require('fs'), path = require('path');
 const { price, record, Benchmark, schema, region, elements, version } = require('./lib/engine.js');
-const assemblies = require('./data/assemblies.js');
+const assemblies = require('./data/assemblies.js'), Includes = require('./data/rates/includes.js');
 const args = process.argv.slice(2), has = (f) => args.includes(f), after = (f) => { const i = args.indexOf(f); return i < 0 ? null : args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : ''; };
 const TAKES = ['--out', '--find', '--rates', '--drawings', '--credit', '--benchmark'], KNOWN = [...TAKES, '--json', '--full', '--submit', '--agree', '--include-rates', '--record', '--help'];
 const fail = (s) => { console.error(s); process.exit(1); };
@@ -34,10 +34,11 @@ if (has('--find')) {
 }
 if (has('--rates')) {
   const w = (after('--rates') || '').toLowerCase(), items = region.rateSet.items, seen = new Set();
-  const say = (k, name, r) => { if (seen.has(k) || !`${k} ${name}`.toLowerCase().includes(w)) return; seen.add(k); console.log(`${pad(k, 28)} ${pad(`$${r.rate} per ${r.unit}`, 20)} ${pad(r.low == null ? '' : `(${r.low} to ${r.high})`, 20)} ${r.status === 'placeholder' ? 'draft' : r.status === 'list' ? 'published' : 'working rate'}  ${name}`); };
-  for (const [k, r] of Object.entries(items)) if (r.name) say(k, r.name, r);
+  const say = (k, name, r, trade) => { if (seen.has(k) || !`${k} ${name}`.toLowerCase().includes(w)) return; seen.add(k); console.log(`${pad(k, 28)} ${pad(`$${r.rate} per ${r.unit}`, 20)} ${pad(r.low == null ? '' : `(${r.low} to ${r.high})`, 20)} ${r.status === 'placeholder' ? 'draft' : r.status === 'list' ? 'published' : 'working rate'}  ${name}`);
+    const i = Includes.of(k, trade); if (i) console.log(`    Includes: ${i.includes}\n    Leaves out: ${i.leavesOut}\n    Measured by: ${i.per}${i.basis === 'draft' ? '\n    (our reading, still to be confirmed)' : ''}`); };
+  for (const [k, r] of Object.entries(items)) if (r.name) say(k, r.name, r, Object.keys(region.rateSet.byTrade).find((t) => region.rateSet.byTrade[t] === k));
   for (const e of elements) for (const c of (assemblies[e.code] || { components: [{ id: 'item', name: e.name, trade: e.trade }] }).components) {
-    const k = `${e.code}.${c.id}`, r = items[k]; if (r) say(k, c.name || e.name, r);
+    const k = `${e.code}.${c.id}`, r = items[k]; if (r) say(k, c.name || e.name, r, c.trade);
   }
   if (!seen.size) console.log('No rate matches.');
   process.exit(0);

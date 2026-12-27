@@ -65,7 +65,9 @@ The [open set](https://cost.nestforge.ca/benchmark.json) holds the Toronto build
 
 ## Use your own rates
 
-The rates here are a starting point. Yours are better. Find a rate's key with `--rates`, then add it to the building file in dollars per metric unit:
+The rates here are a starting point. Yours are better. Find a rate's key with `--rates`, which also says what the big ones include and leave out, so you price the same thing. Many of those lines are still our reading.
+
+Then add it to the building file in dollars per metric unit:
 
     "rates": { "B2010.cladbrick": 610, "D10.item": 42000 }
 
