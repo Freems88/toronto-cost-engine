@@ -7,9 +7,13 @@ description: Estimate what an apartment building in Toronto would cost to build,
 
 You measure, the engine calculates. Never work out a cost yourself, and never fill a gap silently.
 
-If `price.js` isn't in the current folder, get the engine first: `git clone https://github.com/Freems88/toronto-cost-engine`.
+**The engine is in this skill's own folder,** the one this file is in: `${CLAUDE_SKILL_DIR}`. If that shows as a name and not a path, use the folder you read this file from. Run it by its full path, and keep the person's building file in your working folder, never in the skill's:
 
-**Before you start, tell the person in one line:** the engine runs on this computer and sends nothing to NestForge or anyone else. What they share with you is covered by their AI provider's own terms. Don't look anything up online with details of their building unless they ask.
+    node "${CLAUDE_SKILL_DIR}/price.js" my-building.json
+
+Below, `node price.js` is short for that, and `examples/` is in the same folder. It needs Node.js 18 or later and installs nothing. If Node isn't there, say so and stop: don't work the price out another way.
+
+**Before you start, tell the person in one line:** the engine runs where you run code (their computer, or your own workspace in chat) and sends nothing to NestForge or anyone else. What they share with you is covered by their AI provider's own terms. Don't look anything up online with details of their building unless they ask.
 
 ## 1. See what you have
 
@@ -85,7 +89,7 @@ For anything else, `node price.js --find <word>`. Don't guess an input's name.
        curl -o benchmark.json https://cost.nestforge.ca/benchmark.json
        node price.js my-building.json --benchmark benchmark.json
 
-   If the cost per m² falls outside the closest buildings' range, find out why. If you can't go online, use the closest file in `examples/`. The set's costs are estimates from this same engine, so a match checks the measuring and never proves the price. Say so if you quote it.
+   If the cost per m² falls outside the closest buildings' range, find out why. In chat this download is often blocked. Then don't try other ways round: price the closest file in `examples/` beside it, and tell the person it wasn't compared with the open set. On a paid plan they can allow `cost.nestforge.ca` under Settings, Capabilities, Allowed websites. The set's costs are estimates from this same engine, so a match checks the measuring and never proves the price. Say so if you quote it.
 
 A total that looks right can hide errors that cancel out. Check the biggest cost lines against the drawings one by one: wall area, glass, concrete walls between homes, homes, elevators.
 

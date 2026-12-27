@@ -6,4 +6,4 @@ Each file says which City application it was measured from. The drawings belong 
 
 Room areas under `useMix` already include each room's share of the stairs, elevators and halls. For your own building, enter areas as drawn under `drawn.floors`: see the skill.
 
-The same licence covers [STANDARD.md](../STANDARD.md) and the open set at https://cost.nestforge.ca/benchmark.json.
+The same licence covers [STANDARD.md](../../../STANDARD.md) and the open set at https://cost.nestforge.ca/benchmark.json.

@@ -10,6 +10,8 @@ Say what is wrong and show why: the building file, what the engine said, and wha
 
 A building you measured can go on the [public benchmark](https://cost.nestforge.ca/benchmark), with your name on it if you like.
 
+From `skills/price-a-building/`, or ask Claude to do it:
+
     node price.js my-building.json --submit --drawings "City application 22 123456" --credit "Your name" --agree
 
 This writes `my-building.submission.json` and sends nothing. Read it, then open a "Measured building" issue and paste it in. An issue is public.

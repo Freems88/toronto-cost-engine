@@ -1,8 +1,8 @@
 // The building files shown in the README and the skill run as they are, and the inputs and commands they name exist.
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const { price, schema } = require('../lib/engine.js');
-const ROOT = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const README = read('README.md'), SKILL = read('.claude/skills/price-a-building/SKILL.md');
+const ROOT = path.join(__dirname, '../../..'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const README = read('README.md'), SKILL = read('skills/price-a-building/SKILL.md');
 const least = JSON.parse(README.match(/```json\n([\s\S]*?)```/)[1]), shown = JSON.parse(SKILL.match(/```json\n([\s\S]*?)```/)[1]);
 let n = 0;
 assert.ok(price(least).building.homes > 0); n++;

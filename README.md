@@ -2,11 +2,11 @@
 
 An early estimate of what an apartment building costs to build in Toronto, worked out from its shape. You describe the building: the lot, the storeys, what is on each floor, the walls and windows. The engine measures it and prices it, by part of the building and by trade.
 
-It is set up for people working with an AI. Point Claude (or another assistant) at this folder, give it drawings or a description, and ask what the building would cost. The steps it should follow are in [the skill](.claude/skills/price-a-building/SKILL.md).
+It is a plugin for Claude. Add it once, give Claude drawings or a description, and ask what the building would cost. The steps Claude follows are in [the skill](skills/price-a-building/SKILL.md), and another assistant can follow them too.
 
 ## Your information stays with you
 
-- **The engine runs on your computer and sends nothing**, to NestForge or anyone else. It makes no network calls, has no account and keeps no usage counts. A test fails if that ever changes.
+- **The engine sends nothing**, to NestForge or anyone else. It runs where your Claude runs code: on your computer, or in Claude's own workspace when you use chat. It makes no network calls, has no account and keeps no usage counts. A test fails if that ever changes.
 - **Looking up the benchmark sends nothing about your building.** You or your AI download one public file, and the comparing is done here.
 - **Your AI is separate.** Its provider sees whatever you give it, drawings included, under that provider's own terms.
 - **We only get what you choose to send.** If you submit a building, you open a GitHub issue yourself, or tell your AI to. Anyone who can see this repository can see the issue.
@@ -27,8 +27,22 @@ It is set up for people working with an AI. Point Claude (or another assistant) 
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 18 or later. There is nothing to install.
+**In Claude**, on the web or in the desktop app:
 
+1. Open [Customize, Plugins](https://claude.ai/customize/plugins), then **Add** and **Add marketplace**.
+2. Enter `Freems88/toronto-cost-engine`, and add **Toronto cost engine**.
+3. Start a chat, attach your drawings or describe the building, and ask what it would cost to build.
+
+It updates by itself if you turn on **Sync automatically** for it there.
+
+**In Claude Code:**
+
+    /plugin marketplace add Freems88/toronto-cost-engine
+    /plugin install toronto-cost-engine@nestforge
+
+**By hand, or with another AI:** you need [Node.js](https://nodejs.org) 18 or later. There is nothing to install.
+
+    cd skills/price-a-building
     node price.js examples/1423-dufferin.json     price a worked building
     node price.js my-building.json                price yours
     node price.js --find balcony                  look up an input
@@ -86,4 +100,4 @@ Corrections and measured buildings are welcome as issues. See [CONTRIBUTING.md](
 
 ## Licence
 
-The code is under [Apache 2.0](LICENSE). The buildings in `examples/`, the open set and the standard are under [CC BY 4.0](examples/LICENSE.md). Other credits are in [NOTICE](NOTICE).
+The code is under [Apache 2.0](LICENSE). The buildings in `examples/`, the open set and the standard are under [CC BY 4.0](skills/price-a-building/examples/LICENSE.md). Other credits are in [NOTICE](NOTICE).
