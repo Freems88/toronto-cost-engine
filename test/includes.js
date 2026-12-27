@@ -4,7 +4,7 @@ let passed = 0;
 const ok = (c, m) => { assert.ok(c, m); passed++; };
 const lines = new Map(), codes = new Set();
 for (const e of ELEMENTS) { codes.add(e.code); for (const c of (A[e.code] || { components: [{ id: 'item', trade: e.trade }] }).components) lines.set(`${e.code}.${c.id}`, c.trade || e.trade); }
-codes.add('Z10'); for (const k of require('../data/rates/toronto-2026-draft.js').divisionOne ? ['super', 'asstSuper', 'pm', 'apm', 'coordinator', 'foreman', 'labourer', 'labourers2', 'hoist', 'hoistOp', 'hoistErect', 'hoistClimb', 'hoarding', 'security', 'cleaning', 'lead', 'office'] : []) lines.set(`Z10.${k}`, 'gc');
+codes.add('Z10'); for (const crew of Object.values(set.divisionOne.crews)) for (const [id] of crew) lines.set(`Z10.${id}`, 'general-conditions');
 for (const t of Object.keys(I.byTrade)) ok([...lines.values()].includes(t), `${t} is a trade`);
 for (const [k, v] of [...Object.entries(I.items), ...Object.entries(I.byTrade)]) {
   ok(v.length === 4 && v.every((x) => typeof x === 'string' && x) && ['stated', 'draft'].includes(v[3]), `${k}: four parts`);
