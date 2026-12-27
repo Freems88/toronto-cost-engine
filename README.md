@@ -7,6 +7,7 @@ It is set up for people working with an AI. Point Claude (or another assistant) 
 ## Your information stays with you
 
 - **The engine runs on your computer and sends nothing**, to NestForge or anyone else. It makes no network calls, has no account and keeps no usage counts. A test fails if that ever changes.
+- **Looking up the benchmark sends nothing about your building.** You or your AI download one public file, and the comparing is done here.
 - **Your AI is separate.** Its provider sees whatever you give it, drawings included, under that provider's own terms.
 - **We only get what you choose to send.** If you submit a building, you open a GitHub issue yourself, or tell your AI to. Anyone who can see this repository can see the issue.
 
@@ -51,6 +52,17 @@ A building is one small file. This is the least it takes:
 
 Everything is in metres and square metres. Whatever you leave out is filled with a usual figure, and the result lists the ones that matter. A name or a choice the engine doesn't know stops the run and says what was probably meant.
 
+## Compare it
+
+Every building measured with this engine is described the same way, so any two can be set side by side. [STANDARD.md](STANDARD.md) says how: what is measured, to which face of the wall, and what a build cost includes.
+
+The [open set](https://cost.nestforge.ca/benchmark.json) holds the Toronto buildings NestForge has measured, and grows as more are added. The engine doesn't go online, so download it first:
+
+    curl -o benchmark.json https://cost.nestforge.ca/benchmark.json
+    node price.js my-building.json --benchmark benchmark.json
+
+`--record` writes your own building in the same format.
+
 ## Use your own rates
 
 The rates here are a starting point. Yours are better. Find a rate's key with `--rates`, then add it to the building file in dollars per metric unit:
@@ -71,4 +83,4 @@ Corrections and measured buildings are welcome as issues. See [CONTRIBUTING.md](
 
 ## Licence
 
-The code is under [Apache 2.0](LICENSE). The buildings in `examples/` are under [CC BY 4.0](examples/LICENSE.md). Other credits are in [NOTICE](NOTICE).
+The code is under [Apache 2.0](LICENSE). The buildings in `examples/`, the open set and the standard are under [CC BY 4.0](examples/LICENSE.md). Other credits are in [NOTICE](NOTICE).

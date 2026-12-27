@@ -80,7 +80,12 @@ For anything else, `node price.js --find <word>`. Don't guess an input's name.
 3. **Warnings:** fix each one or explain it. Yards named under "Worth knowing" are the modelled ones. Check them against the site plan before you call one a by-law problem.
 4. **Left at a default:** go down the list. If the drawings show it, enter it. If not, it is an assumption to report.
 5. **Foundation:** the output names the one that was priced. If the soil report says otherwise, set `foundation.type`.
-6. Compare cost per m² with the closest example's. If it is more than about 25% away, find out why.
+6. **Compare it with the open set** of measured Toronto buildings. Download it (this sends nothing about the person's building), then run with it:
+
+       curl -o benchmark.json https://cost.nestforge.ca/benchmark.json
+       node price.js my-building.json --benchmark benchmark.json
+
+   If the cost per m² falls outside the closest buildings' range, find out why. If you can't go online, use the closest file in `examples/`. The set's costs are estimates from this same engine, so a match checks the measuring and never proves the price. Say so if you quote it.
 
 A total that looks right can hide errors that cancel out. Check the biggest cost lines against the drawings one by one: wall area, glass, concrete walls between homes, homes, elevators.
 

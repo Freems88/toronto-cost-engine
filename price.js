@@ -2,16 +2,18 @@
 // node price.js building.json          the price, in words
 //   --json                              everything, as JSON
 //   --full                              every cost line, and every assumption
+//   --benchmark FILE                    beside the closest buildings of the open set (STANDARD.md says where to get it)
+//   --record                            this building in the open standard format
 //   --out FILE                          write it to a file instead
 // node price.js --find balcony          the inputs that match a word
 // node price.js --rates brick           the rates that match a word, with the key to replace each
 // node price.js building.json --submit --drawings "City application 22 123456" --credit "Your name" --agree
 //                                       a file to send in for the public benchmark (nothing is sent; see CONTRIBUTING.md)
 const fs = require('fs'), path = require('path');
-const { price, schema, region, elements, version } = require('./lib/engine.js');
+const { price, record, Benchmark, schema, region, elements, version } = require('./lib/engine.js');
 const assemblies = require('./data/assemblies.js');
 const args = process.argv.slice(2), has = (f) => args.includes(f), after = (f) => { const i = args.indexOf(f); return i < 0 ? null : args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : ''; };
-const TAKES = ['--out', '--find', '--rates', '--drawings', '--credit'], KNOWN = [...TAKES, '--json', '--full', '--submit', '--agree', '--include-rates', '--help'];
+const TAKES = ['--out', '--find', '--rates', '--drawings', '--credit', '--benchmark'], KNOWN = [...TAKES, '--json', '--full', '--submit', '--agree', '--include-rates', '--record', '--help'];
 const fail = (s) => { console.error(s); process.exit(1); };
 const odd = args.find((a) => a.startsWith('--') && !KNOWN.includes(a));
 if (odd) fail(`There is no ${odd}. Options: ${KNOWN.join(' ')}`);
@@ -41,7 +43,7 @@ if (has('--rates')) {
   process.exit(0);
 }
 const file = args.find((a, i) => !a.startsWith('--') && !TAKES.includes(args[i - 1]));
-if (!file || has('--help')) fail(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 9).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+if (!file || has('--help')) fail(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 11).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
 let input, out;
 try { input = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { fail(`${file} can't be read as JSON: ${e.message}`); }
 try { out = price(input); } catch (e) { fail(e.errors ? e.message : `The engine stopped: ${e.message}`); }
@@ -53,11 +55,28 @@ if (has('--submit')) {
   if (errors.length) fail(`Not ready to submit. It still needs:\n- ${errors.join('\n- ')}`);
   const { rates, expected, ...building } = input, own = rates && Object.keys(rates).length;
   const body = { format: 'toronto-cost-engine/submission', version: 1, engine: version, measuredFrom: drawings, credit: after('--credit') || null, licence: 'CC-BY-4.0', ratesIncluded: !!(own && has('--include-rates')),
-    building: { ...building, measuredFrom: drawings, ...(own && has('--include-rates') ? { rates } : {}) }, checked: { storeys: out.building.storeys, homes: out.building.homes, floorArea: Math.round(out.building.floorArea) } };
+    building: { ...building, measuredFrom: drawings, ...(own && has('--include-rates') ? { rates } : {}) }, 
+    // priced with the engine's own rates unless theirs are included, so a private rate can't be read back out of the total
+    record: record(input, own && !has('--include-rates') ? price({ ...input, rates: undefined }) : out) };
   const to = after('--out') || file.replace(/\.json$/i, '') + '.submission.json';
   fs.writeFileSync(to, JSON.stringify(body, null, 1) + '\n');
   console.log(`Written to ${to}. Nothing has been sent. ${own && !has('--include-rates') ? 'Your own rates were left out. ' : ''}\nRead it first: an issue is public. Then open one with this file's contents: ${require('./package.json').bugs.url}/new?template=building.md`);
   process.exit(0);
+}
+
+if (has('--record')) {
+  const text = JSON.stringify(record(input, out), null, 1);
+  if (after('--out')) { fs.writeFileSync(path.resolve(after('--out')), text + '\n'); console.log(`Written to ${after('--out')}`); } else console.log(text);
+  process.exit(0);
+}
+if (has('--benchmark')) {
+  let set;
+  if (!after('--benchmark')) fail(`--benchmark: give the file. Download it first (the engine never goes online): ${Benchmark.URL}`);
+  try { set = JSON.parse(fs.readFileSync(after('--benchmark'), 'utf8')); } catch (e) { fail(`${after('--benchmark')} can't be read as JSON: ${e.message}`); }
+  const bad = Benchmark.problems(set);
+  if (bad.length) fail(`${after('--benchmark')} can't be used:\n- ${bad.slice(0, 10).join('\n- ')}`);
+  if (!set.buildings.length) fail(`${after('--benchmark')} has no buildings in it.`);
+  out.benchmark = Benchmark.compare(set, record(input, out));
 }
 
 // ---------- in words ----------
@@ -81,6 +100,12 @@ function words(o) {
   L.push('', has('--full') ? 'Every cost line' : 'Biggest cost lines (--full for all)');
   for (const x of top) L.push(`  ${pad(x.key, 22)} ${pad(x.name.slice(0, 46), 46)} ${left(n(x.quantity), 9)} ${pad(x.unit, 6)} × $${n(x.rate, 2)} = ${$(x.cost)}${x.status === 'placeholder' ? '  draft' : ''}`);
   const list = (title, a) => { if (a.length) L.push('', title, ...a.map((x) => `- ${x}`)); };
+  if (o.benchmark) {
+    const B = o.benchmark, at = B.perM2 < B.low ? 'below all of them' : B.perM2 > B.high ? 'above all of them' : 'inside their range';
+    L.push('', `Closest buildings on the benchmark: ${$(B.low)} to ${$(B.high)} per m². This one is ${$(B.perM2)}, ${at}`);
+    for (const x of B.buildings) L.push(`  ${pad(x.name.slice(0, 34), 34)} ${left(x.storeys, 2)} storeys ${left(x.homes, 4)} homes  ${pad(x.structure, 12)} ${left($(x.perM2), 7)} per m²${x.costKind === 'contract' ? '  real contract price' : ''}`);
+    if (B.buildings.every((x) => x.costKind === 'estimate')) L.push('  All estimates from this same engine: a match checks your measuring, not the prices');
+  }
   L.push('', 'Floor areas, to check against the drawings', `  ${b.floors.map((f) => `${f.floor} ${n(f.area)}`).join(', ')} m²`);
   list('WARNINGS: fix or explain each one', o.warnings);
   list('Left at a default: say what they are if the drawings show them', o.leftAtDefault);
