@@ -96,7 +96,7 @@ Lead with the build cost and its range, then cost per m² and per home. Then, br
 - what drives it: two or three biggest parts
 - **what you assumed,** in plain words, starting with what matters most
 - what the drawings didn't show, and anything the engine can't draw
-- how much rests on draft rates (it is in the output)
+- how much rests on draft rates, and any open questions in the rates that the output lists
 
 Say that it is an early estimate and not a quote. "Build cost" is trades and general conditions. It leaves out the builder's fee, insurance, contingencies and escalation, which the output gives apart, and all land, charges, fees and financing.
 

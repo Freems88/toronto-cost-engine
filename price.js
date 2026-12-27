@@ -35,7 +35,8 @@ if (has('--find')) {
 if (has('--rates')) {
   const w = (after('--rates') || '').toLowerCase(), items = region.rateSet.items, seen = new Set();
   const say = (k, name, r, trade) => { if (seen.has(k) || !`${k} ${name}`.toLowerCase().includes(w)) return; seen.add(k); console.log(`${pad(k, 28)} ${pad(`$${r.rate} per ${r.unit}`, 20)} ${pad(r.low == null ? '' : `(${r.low} to ${r.high})`, 20)} ${r.status === 'placeholder' ? 'draft' : r.status === 'list' ? 'published' : 'working rate'}  ${name}`);
-    const i = Includes.of(k, trade); if (i) console.log(`    Includes: ${i.includes}\n    Leaves out: ${i.leavesOut}\n    Measured by: ${i.per}${i.basis === 'draft' ? '\n    (our reading, still to be confirmed)' : ''}`); };
+    const i = Includes.of(k, trade); if (i) console.log(`    Includes: ${i.includes}\n    Leaves out: ${i.leavesOut}\n    Measured by: ${i.per}${i.basis === 'draft' ? '\n    (our reading, still to be confirmed)' : ''}`);
+    for (const o of Includes.open) if (o.keys.includes(k)) console.log(`    Open: ${o.question}`); };
   for (const [k, r] of Object.entries(items)) if (r.name) say(k, r.name, r, Object.keys(region.rateSet.byTrade).find((t) => region.rateSet.byTrade[t] === k));
   for (const e of elements) for (const c of (assemblies[e.code] || { components: [{ id: 'item', name: e.name, trade: e.trade }] }).components) {
     const k = `${e.code}.${c.id}`, r = items[k]; if (r) say(k, c.name || e.name, r, c.trade);
@@ -111,6 +112,7 @@ function words(o) {
   list('WARNINGS: fix or explain each one', o.warnings);
   list('Left at a default: say what they are if the drawings show them', o.leftAtDefault);
   list('Worth knowing', o.flags);
+  list('Open questions in our rates that touch this building (nothing has been adjusted for them)', o.openQuestions.map((x) => `${x.question} (This total may be ${x.ourTotalMayBe}.)`));
   if (has('--full')) list('Assumptions in use', o.assumptions); else L.push('', `${o.assumptions.length} assumptions in use (--full lists them)`);
   return L.join('\n');
 }

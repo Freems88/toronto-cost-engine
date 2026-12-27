@@ -65,7 +65,7 @@ The [open set](https://cost.nestforge.ca/benchmark.json) holds the Toronto build
 
 ## Use your own rates
 
-The rates here are a starting point. Yours are better. Find a rate's key with `--rates`, which also says what the big ones include and leave out, so you price the same thing. Many of those lines are still our reading.
+The rates here are a starting point. Yours are better. Find a rate's key with `--rates`, which also says what the big ones include and leave out, so you price the same thing. About half of those lines are still our reading, and say so.
 
 Then add it to the building file in dollars per metric unit:
 
@@ -78,6 +78,7 @@ Your rates stay in your file.
 - The five buildings in `examples/` were measured from City filings and priced. The tests fail if any of them moves. They check that the engine still does what it did, and say nothing about real prices.
 - We have very few real contract prices to test against. If you have one, that is the most useful thing you could send.
 - With only the lot, footprint, storeys and structure, the total was typically 14% off our fully measured version of the same building, and sometimes far more. With each floor's uses, the stairs and the halls, it was typically 4%.
+- Some rates have open questions: the same work may be priced twice, or not at all. Heat pump ducts, the crane for mass timber and paint on some walls are the main ones. A building's price lists the ones that touch it, and `--rates` shows them beside the rate. Nothing has been adjusted for them yet. If you know an answer, open an issue.
 
 ## Send something back
 

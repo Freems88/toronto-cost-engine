@@ -132,7 +132,18 @@ const RATE_INCLUDES = (() => {
     "Z10.security": ["Guard or monitored cameras, nights and weekends", "Fencing (Z10.hoarding)", "a month", "draft"],
     "Z20h.item": ["Hours lost waiting for the hoist and travelling up a tall building, across the trades", "The hoist and its operator (Z10.hoist)", "1% of labour on each m² above grade", "stated"],
   };
+  const open = [
+    { id: "ducts", keys: ["D30.hookup", "D30.duct"], needs: "all", question: "Does the heat pump hook-up already cover the ductwork? With a central loop each home carries both, so the ducts may be counted twice.", total: "high" },
+    { id: "timber-crane", keys: ["B1010t.clt", "B1010t.glulam", "B1020t.clt", "B1020t.glulam"], needs: "any", question: "Is the crane in the mass timber rates? No line names one for timber, so it may be missing.", total: "low" },
+    { id: "wall-paint", keys: ["C1010d.item", "C1010k.item", "C1010r.item", "C1010o.item", "C1010w.lam"], needs: "any", question: "Is paint in the rates for walls between homes, hall walls and common room walls? No line names it, so it may be missing.", total: "low" },
+    { id: "meters", keys: ["D50.panel", "D50.switchboard", "G40.base"], needs: "all", question: "Who carries the electrical meters? The home panel, the switchboard and the hydro connection all mention metering, so part of it may be counted twice.", total: "high" },
+    { id: "scaffold", keys: ["B2010.cladbrick", "B2010.cladmetal", "B2010.cladstucco"], needs: "any", question: "Is scaffold or a swing stage in the cladding rates? We read it into brick only, so it may be missing from the others.", total: "low" },
+    { id: "clips", keys: ["B2010.extins", "B2010.cladmetal"], needs: "all", question: "Do the insulation clips and the metal panel's z-girts do the same job? Both are priced, so one may be counted twice.", total: "high" },
+    { id: "small-items", keys: ["D20.tub", "E1095.counters", "C30c.item"], needs: "any", question: "Where do shower doors, backsplashes and mailboxes go? No line names them, so they may be missing.", total: "low" },
+    { id: "light-fixtures", keys: ["D50l.item"], needs: "any", question: "Who installs the light fixtures in homes? Their rate is supply only. We read the installing into the unit wiring rate.", total: "low" },
+  ];
+  const openFor = (keys) => { const has = new Set(keys); return open.filter((o) => o.keys[o.needs === 'all' ? 'every' : 'some']((k) => has.has(k))); };
   const of = (key, trade) => { const v = items[key] || byTrade[trade]; return v ? { includes: v[0], leavesOut: v[1], per: v[2], basis: v[3] } : null; };
-  return { byTrade, items, of };
+  return { byTrade, items, open, openFor, of };
 })();
 if (typeof module !== 'undefined') module.exports = RATE_INCLUDES;
