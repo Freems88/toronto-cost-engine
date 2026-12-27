@@ -1,0 +1,243 @@
+{
+ "name": "2720–2734 Danforth Avenue",
+ "about": "Eight-storey mass timber building, 64 homes. The two street buildings are modelled as arms of the rear building, with the same floor area and wall length. We assumed all of it is mass timber. The street buildings have lower floors (3.13 m) and a pitched roof. They are modelled at the rear building's floor height, with a flat roof. The street building's outside stair and walkways are not priced. Stairs inside a home count as part of the home. The heritage storefronts are priced as plain brick. The share of glass is the tool's default. The rooftop mechanical room is priced at a normal floor height, not the 5.0 m drawn. The stairs, elevators and hall are scaled from the plan. We assumed one- and two-storey neighbours. The cost includes 436 m² of green roof, measured or scaled off the drawings and priced at draft rates. The cost includes taking down 1,284 m² of older buildings, measured above grade (assumed).",
+ "measuredFrom": "City applications 20 113131 STE 19 OZ and 26 127354 STE 19 SA",
+ "estimateDate": "2026-12-22",
+ "params": {
+  "site": {
+   "frontage": 28.9544,
+   "depth": 43.64
+  },
+  "setbacks": {
+   "front": 0.5,
+   "rear": 4.847754,
+   "left": 0,
+   "right": 0.960702
+  },
+  "sides": {
+   "left": "party",
+   "right": "party"
+  },
+  "neighbourHeight": {
+   "left": 6,
+   "right": 6
+  },
+  "floors": {
+   "basement": 0,
+   "commercial": 0,
+   "residential": 9
+  },
+  "heights": {
+   "groundFloor": 3.8,
+   "residential": 3.357143,
+   "mechTransferExtra": 0
+  },
+  "bays": {
+   "street": 0
+  },
+  "shape": {
+   "type": "U",
+   "side": "street",
+   "width": 13.523697,
+   "depth": 19.252246,
+   "fromStorey": 1
+  },
+  "stepbacks": [
+   {
+    "fromStorey": 1,
+    "rear": -1.07167
+   },
+   {
+    "fromStorey": 2,
+    "rear": 0
+   },
+   {
+    "fromStorey": 3,
+    "front": 9.561161
+   },
+   {
+    "fromStorey": 5,
+    "front": 19.252246
+   },
+   {
+    "fromStorey": 9,
+    "front": 23.252246,
+    "left": 7.104186,
+    "right": 7.104186,
+    "rear": 4
+   }
+  ],
+  "useMix": {
+   "ground": [
+    {
+     "use": "retail",
+     "area": 71.76,
+     "frontage": 5.7
+    },
+    {
+     "use": "garbage",
+     "area": 63.53
+    },
+    {
+     "use": "mechanical",
+     "area": 71.26
+    },
+    {
+     "use": "bikes",
+     "area": 34.29
+    },
+    {
+     "use": "residentialLobby",
+     "area": 60,
+     "frontage": 2.5
+    },
+    {
+     "use": "residential"
+    }
+   ],
+   "L9": [
+    {
+     "use": "mechanical"
+    }
+   ]
+  },
+  "core": {
+   "stairs": 2,
+   "stairArea": 13.5,
+   "elevators": 2,
+   "elevatorArea": 6.85,
+   "riserArea": 3,
+   "elevatorStops": 8.5
+  },
+  "egress": {
+   "regime": "manual",
+   "layout": "corridor"
+  },
+  "allowances": {
+   "circulation": 0.055
+  },
+  "structure": {
+   "aboveGrade": "massTimber",
+   "timberFromStorey": 1
+  },
+  "wall": {
+   "cladding": "brick",
+   "faces": [
+    {
+     "floors": "9",
+     "cladding": "metalPanel"
+    },
+    {
+     "face": "left",
+     "floors": "5-8",
+     "cladding": "metalPanel"
+    },
+    {
+     "face": "left",
+     "floors": "3-4",
+     "share": 0.747774,
+     "cladding": "metalPanel"
+    },
+    {
+     "face": "right",
+     "floors": "5-8",
+     "cladding": "metalPanel"
+    },
+    {
+     "face": "right",
+     "floors": "3-4",
+     "share": 0.747774,
+     "cladding": "metalPanel"
+    },
+    {
+     "face": "right",
+     "floors": "1-2",
+     "share": 0.665437,
+     "cladding": "metalPanel"
+    },
+    {
+     "face": "left",
+     "floors": "2",
+     "share": 0.5,
+     "cladding": "metalPanel"
+    }
+   ]
+  },
+  "waste": {
+   "chutes": 0
+  },
+  "sprinklers": {
+   "system": true,
+   "windowSprinklers": 0
+  },
+  "suites": {
+   "suiteTypes": [
+    {
+     "id": "st",
+     "name": "Studio (36 m² on average)",
+     "count": 2,
+     "mix": 0.03125,
+     "area": 36.19,
+     "partitionLength": 9,
+     "rooms": {
+      "bedroom": 0,
+      "den": 0,
+      "closet": 1,
+      "fullBath": 1,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    },
+    {
+     "id": "1b",
+     "name": "1 bedroom (45 m² on average)",
+     "count": 26,
+     "mix": 0.40625,
+     "area": 45.4,
+     "partitionLength": 20,
+     "rooms": {
+      "bedroom": 1,
+      "den": 0,
+      "closet": 2,
+      "fullBath": 1,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    },
+    {
+     "id": "2b",
+     "name": "2 bedroom (69 m² on average)",
+     "count": 36,
+     "mix": 0.5625,
+     "area": 68.76,
+     "partitionLength": 27,
+     "rooms": {
+      "bedroom": 2,
+      "den": 0,
+      "closet": 3,
+      "fullBath": 2,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    }
+   ]
+  },
+  "demolition": {
+   "area": 1284
+  },
+  "extras": {
+   "greenRoof": 435.9
+  },
+  "partitions": {
+   "coreWallLength": 49.8
+  }
+ },
+ "expected": {
+  "homes": 64,
+  "floorArea": 5284,
+  "buildCost": 23440063
+ }
+}

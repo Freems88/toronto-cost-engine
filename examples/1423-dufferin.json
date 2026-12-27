@@ -1,0 +1,250 @@
+{
+ "name": "1423 Dufferin Street",
+ "about": "Nine-storey concrete building on a narrow lot, 60 homes. A concrete structure is assumed, because the drawings don't name one. 60% of the walls between homes are priced as poured concrete, the average of 11 towers whose plans we measured. The code sheet says noncombustible. The split between brick and metal panel on the sides is scaled from the elevations. The share of glass is the tool's default. The courtyard is modelled at the same size on every floor. The ground floor is smaller, and the difference is taken off at the street. The stairs and hall are scaled from the plan. We assumed two juliette balconies at each end of a floor. We assumed two-storey neighbours on both sides. The cost includes 125 m² of green roof, measured or scaled off the drawings and priced at draft rates. The cost includes taking down 330 m² of older buildings, measured above grade (assumed).",
+ "measuredFrom": "City applications 25 240145 STE 09 OZ and 26 210726 STE 09 SA",
+ "estimateDate": "2026-12-22",
+ "params": {
+  "site": {
+   "frontage": 13.72,
+   "depth": 50.444606
+  },
+  "setbacks": {
+   "front": 1.7,
+   "rear": 1.584606,
+   "left": 0,
+   "right": 0
+  },
+  "sides": {
+   "left": "party",
+   "right": "party"
+  },
+  "neighbourHeight": {
+   "left": 7,
+   "right": 7
+  },
+  "floors": {
+   "basement": 0,
+   "commercial": 0,
+   "residential": 9
+  },
+  "heights": {
+   "groundFloor": 4.5,
+   "residential": 3,
+   "mechTransferExtra": 0
+  },
+  "bays": {
+   "street": 0
+  },
+  "shape": {
+   "type": "U",
+   "side": "right",
+   "width": 10.66,
+   "depth": 5.72,
+   "fromStorey": 1
+  },
+  "stepbacks": [
+   {
+    "fromStorey": 1,
+    "front": 2.701166
+   },
+   {
+    "fromStorey": 2,
+    "front": 0
+   },
+   {
+    "fromStorey": 6,
+    "front": 2.336735
+   },
+   {
+    "fromStorey": 7,
+    "rear": 2.623907
+   },
+   {
+    "fromStorey": 9,
+    "front": 14,
+    "rear": 12.462099
+   }
+  ],
+  "balconies": {
+   "street": 0,
+   "rear": 0,
+   "left": 0,
+   "right": 0,
+   "rows": [
+    {
+     "floors": "2-8",
+     "face": "street",
+     "type": "juliette",
+     "count": 2
+    },
+    {
+     "floors": "2-8",
+     "face": "rear",
+     "type": "juliette",
+     "count": 2
+    }
+   ]
+  },
+  "useMix": {
+   "ground": [
+    {
+     "use": "retail",
+     "area": 123.977695,
+     "frontage": 9
+    },
+    {
+     "use": "amenity",
+     "area": 113.02
+    },
+    {
+     "use": "garbage",
+     "area": 106.81
+    },
+    {
+     "use": "bikes",
+     "area": 57.15
+    },
+    {
+     "use": "mechanical",
+     "area": 67.2
+    },
+    {
+     "use": "residentialLobby",
+     "frontage": 3
+    }
+   ],
+   "L9": [
+    {
+     "use": "amenity",
+     "area": 45.64
+    },
+    {
+     "use": "mechanical"
+    }
+   ]
+  },
+  "core": {
+   "stairs": 2,
+   "stairArea": 12,
+   "elevators": 2,
+   "elevatorArea": 5.725,
+   "riserArea": 3
+  },
+  "egress": {
+   "regime": "manual",
+   "layout": "corridor"
+  },
+  "allowances": {
+   "circulation": 0.113
+  },
+  "structure": {
+   "aboveGrade": "concrete"
+  },
+  "wall": {
+   "cladding": "metalPanel",
+   "faces": [
+    {
+     "floors": "9",
+     "cladding": "metalPanel"
+    },
+    {
+     "face": "street",
+     "cladding": "brick"
+    },
+    {
+     "face": "rear",
+     "cladding": "brick"
+    },
+    {
+     "face": "left",
+     "share": 0.2,
+     "cladding": "brick"
+    },
+    {
+     "face": "right",
+     "share": 0.380831,
+     "cladding": "brick"
+    }
+   ]
+  },
+  "waste": {
+   "chutes": 0
+  },
+  "sprinklers": {
+   "system": true,
+   "windowSprinklers": 0
+  },
+  "services": {
+   "heating": "inSuite"
+  },
+  "suites": {
+   "suiteTypes": [
+    {
+     "id": "st",
+     "name": "Studio (34 m² on average)",
+     "count": 8,
+     "mix": 0.133333,
+     "area": 33.79,
+     "partitionLength": 9,
+     "rooms": {
+      "bedroom": 0,
+      "den": 0,
+      "closet": 1,
+      "fullBath": 1,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    },
+    {
+     "id": "1b",
+     "name": "1 bedroom (50 m² on average)",
+     "count": 34,
+     "mix": 0.566667,
+     "area": 49.51,
+     "partitionLength": 20,
+     "rooms": {
+      "bedroom": 1,
+      "den": 0,
+      "closet": 2,
+      "fullBath": 1,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    },
+    {
+     "id": "2b",
+     "name": "2 bedroom (65 m² on average)",
+     "count": 18,
+     "mix": 0.3,
+     "area": 64.52,
+     "partitionLength": 27,
+     "rooms": {
+      "bedroom": 2,
+      "den": 0,
+      "closet": 3,
+      "fullBath": 2,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    }
+   ]
+  },
+  "demolition": {
+   "area": 330
+  },
+  "extras": {
+   "greenRoof": 125
+  },
+  "partitions": {
+   "coreWallLength": 44.9
+  }
+ },
+ "expected": {
+  "homes": 60,
+  "floorArea": 4706,
+  "buildCost": 19436582
+ }
+}

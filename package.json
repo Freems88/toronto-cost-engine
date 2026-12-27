@@ -1,0 +1,11 @@
+{
+ "name": "toronto-cost-engine",
+ "version": "0.1.0",
+ "description": "Early-stage construction cost of apartment buildings in Toronto, set up for people working with an AI",
+ "license": "Apache-2.0",
+ "private": true,
+ "engines": { "node": ">=18" },
+ "scripts": { "test": "node test/all.js", "price": "node price.js" },
+ "repository": { "type": "git", "url": "https://github.com/Freems88/toronto-cost-engine.git" },
+ "bugs": { "url": "https://github.com/Freems88/toronto-cost-engine/issues" }
+}

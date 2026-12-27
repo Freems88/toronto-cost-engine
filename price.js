@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// node price.js building.json          the price, in words
+//   --json                              everything, as JSON
+//   --full                              every cost line, and every assumption
+//   --out FILE                          write it to a file instead
+// node price.js --find balcony          the inputs that match a word
+// node price.js --rates brick           the rates that match a word, with the key to replace each
+// node price.js building.json --submit --drawings "City application 22 123456" --credit "Your name" --agree
+//                                       a file to send in for the public benchmark (nothing is sent; see CONTRIBUTING.md)
+const fs = require('fs'), path = require('path');
+const { price, schema, region, elements, version } = require('./lib/engine.js');
+const assemblies = require('./data/assemblies.js');
+const args = process.argv.slice(2), has = (f) => args.includes(f), after = (f) => { const i = args.indexOf(f); return i < 0 ? null : args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : ''; };
+const TAKES = ['--out', '--find', '--rates', '--drawings', '--credit'], KNOWN = [...TAKES, '--json', '--full', '--submit', '--agree', '--include-rates', '--help'];
+const fail = (s) => { console.error(s); process.exit(1); };
+const odd = args.find((a) => a.startsWith('--') && !KNOWN.includes(a));
+if (odd) fail(`There is no ${odd}. Options: ${KNOWN.join(' ')}`);
+const $ = (v) => `$${Math.round(v).toLocaleString('en-CA')}`, n = (v, d = 0) => Number(v).toLocaleString('en-CA', { maximumFractionDigits: d }), pad = (s, w) => String(s).padEnd(w), left = (s, w) => String(s).padStart(w);
+
+const UNIT = { m: 'm', m2: 'm²', pct: 'share, 0 to 1', n: 'count', x: 'number', bool: 'true / false' };
+if (has('--find')) {
+  const words = (after('--find') || '').toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 4 ? w.replace(/(?:ies|es|y|s)$/, '') : w)), hit = (s) => words.length && words.every((w) => s.toLowerCase().includes(w));
+  let count = 0;
+  for (const [p, o] of Object.entries(schema.inputs)) {
+    if (o.hidden || !hit(`${p} ${o.label || ''} ${(o.options || []).join(' ')}`)) continue;
+    count++; console.log(`${p}  ${o.label || ''}  [${o.options ? o.options.join(' | ') : UNIT[o.unit] || 'see INPUTS.md'}]  default: ${o.default == null ? 'blank' : JSON.stringify(o.default)}`);
+  }
+  for (const [p, r] of Object.entries(schema.rows)) if (hit(`${p} ${r.about} ${Object.keys(r.fields).join(' ')}`)) { count++; console.log(`${p}  ${r.about}\n  fields: ${Object.entries(r.fields).map(([k, [l, u]]) => `${k} (${l}${Array.isArray(u) ? `: ${u.join(' | ')}` : UNIT[u] ? `, ${UNIT[u]}` : ''})`).join('; ')}`); }
+  for (const [g, G] of Object.entries(schema.groups)) if (G.hint && hit(`${g} ${G.name}`)) console.log(`\nAbout ${g}: ${G.hint}`);
+  if (!count) console.log('Nothing matches. Try one shorter word.');
+  process.exit(0);
+}
+if (has('--rates')) {
+  const w = (after('--rates') || '').toLowerCase(), items = region.rateSet.items, seen = new Set();
+  const say = (k, name, r) => { if (seen.has(k) || !`${k} ${name}`.toLowerCase().includes(w)) return; seen.add(k); console.log(`${pad(k, 28)} ${pad(`$${r.rate} per ${r.unit}`, 20)} ${pad(r.low == null ? '' : `(${r.low} to ${r.high})`, 20)} ${r.status === 'placeholder' ? 'draft' : r.status === 'list' ? 'published' : 'working rate'}  ${name}`); };
+  for (const [k, r] of Object.entries(items)) if (r.name) say(k, r.name, r);
+  for (const e of elements) for (const c of (assemblies[e.code] || { components: [{ id: 'item', name: e.name, trade: e.trade }] }).components) {
+    const k = `${e.code}.${c.id}`, r = items[k]; if (r) say(k, c.name || e.name, r);
+  }
+  if (!seen.size) console.log('No rate matches.');
+  process.exit(0);
+}
+const file = args.find((a, i) => !a.startsWith('--') && !TAKES.includes(args[i - 1]));
+if (!file || has('--help')) fail(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 9).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+let input, out;
+try { input = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { fail(`${file} can't be read as JSON: ${e.message}`); }
+try { out = price(input); } catch (e) { fail(e.errors ? e.message : `The engine stopped: ${e.message}`); }
+
+if (has('--submit')) {
+  const drawings = after('--drawings') || input.measuredFrom, errors = [];
+  if (!drawings) errors.push('--drawings: which drawings it was measured from (a City application number or a public link, not the files).');
+  if (!has('--agree')) errors.push('--agree: the person agrees that the measurements are published under CC BY 4.0, credited to the name given with --credit.');
+  if (errors.length) fail(`Not ready to submit. It still needs:\n- ${errors.join('\n- ')}`);
+  const { rates, expected, ...building } = input, own = rates && Object.keys(rates).length;
+  const body = { format: 'toronto-cost-engine/submission', version: 1, engine: version, measuredFrom: drawings, credit: after('--credit') || null, licence: 'CC-BY-4.0', ratesIncluded: !!(own && has('--include-rates')),
+    building: { ...building, measuredFrom: drawings, ...(own && has('--include-rates') ? { rates } : {}) }, checked: { storeys: out.building.storeys, homes: out.building.homes, floorArea: Math.round(out.building.floorArea) } };
+  const to = after('--out') || file.replace(/\.json$/i, '') + '.submission.json';
+  fs.writeFileSync(to, JSON.stringify(body, null, 1) + '\n');
+  console.log(`Written to ${to}. Nothing has been sent. ${own && !has('--include-rates') ? 'Your own rates were left out. ' : ''}\nRead it first: an issue is public. Then open one with this file's contents: ${require('./package.json').bugs.url}/new?template=building.md`);
+  process.exit(0);
+}
+
+// ---------- in words ----------
+const GROUPS = { A: 'Foundations and basement', B1: 'Structure above grade', B2: 'Outside walls and windows', B3: 'Roofs', C: 'Interiors', D1: 'Elevators', D2: 'Plumbing', D3: 'Heating and cooling', D4: 'Fire protection', D5: 'Electrical', E: 'Kitchens, appliances and equipment', F: 'Demolition and special work', G: 'Site work and services', Z: 'General conditions and height' };
+function words(o) {
+  const b = o.building, c = o.buildCost, L = [];
+  L.push(o.name, `${b.storeys} floors above grade, ${b.basements} below, ${b.homes} homes, ${n(b.floorArea)} m² of floor (${n(b.floorArea * 10.7639)} ft²)`, '');
+  L.push(`Build cost (trades and general conditions): ${$(c.amount)}, range ${$(c.low)} to ${$(c.high)}`);
+  L.push(`  ${$(c.perM2)} per m² (${$(c.perM2 / 10.7639)} per ft²)${c.perHome ? `, ${$(c.perHome)} per home` : ''}`);
+  L.push(`Foundation priced: ${b.foundation}${b.foundationChosen ? '' : ', chosen by the engine'}`);
+  L.push(`With fee and insurance: ${$(o.withFeeAndInsurance.amount)}. With contingencies and escalation too: ${$(o.withContingenciesAndEscalation.amount)}`);
+  L.push(`Rests on: ${Object.entries(o.restsOn).filter((x) => x[1] >= 0.005).map(([k, v]) => `${Math.round(v * 100)}% ${k}`).join(', ')}. Early estimate, Toronto, dollars of ${o.estimateDate}. Not a quote.`, '');
+  const g = {};
+  for (const e of o.elements) { const k = GROUPS[e.code.slice(0, 2)] || GROUPS[e.code[0]] || 'Other'; g[k] = (g[k] || 0) + e.cost; }
+  L.push('By part of the building');
+  const parts = Object.values(GROUPS).filter((k) => g[k]);
+  for (const k of parts) L.push(`  ${pad(k, 38)} ${left($(g[k]), 14)}  ${left(Math.round(g[k] / c.amount * 100), 3)}%`);
+  L.push('', 'By trade package');
+  for (const p of o.packages.filter((x) => x.cost)) L.push(`  ${pad(p.name.slice(0, 50), 50)} ${left($(p.cost), 14)}`);
+  const lines = o.elements.flatMap((e) => e.lines.map((x) => ({ ...x, code: e.code }))).sort((x, y) => y.cost - x.cost), top = has('--full') ? lines : lines.slice(0, 12);
+  L.push('', has('--full') ? 'Every cost line' : 'Biggest cost lines (--full for all)');
+  for (const x of top) L.push(`  ${pad(x.key, 22)} ${pad(x.name.slice(0, 46), 46)} ${left(n(x.quantity), 9)} ${pad(x.unit, 6)} × $${n(x.rate, 2)} = ${$(x.cost)}${x.status === 'placeholder' ? '  draft' : ''}`);
+  const list = (title, a) => { if (a.length) L.push('', title, ...a.map((x) => `- ${x}`)); };
+  L.push('', 'Floor areas, to check against the drawings', `  ${b.floors.map((f) => `${f.floor} ${n(f.area)}`).join(', ')} m²`);
+  list('WARNINGS: fix or explain each one', o.warnings);
+  list('Left at a default: say what they are if the drawings show them', o.leftAtDefault);
+  list('Worth knowing', o.flags);
+  if (has('--full')) list('Assumptions in use', o.assumptions); else L.push('', `${o.assumptions.length} assumptions in use (--full lists them)`);
+  return L.join('\n');
+}
+const text = has('--json') ? JSON.stringify(out, null, 1) : words(out);
+if (after('--out')) { fs.writeFileSync(path.resolve(after('--out')), text + '\n'); console.log(`Written to ${after('--out')}`); } else console.log(text);

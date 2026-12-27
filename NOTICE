@@ -1,0 +1,15 @@
+Toronto cost engine
+Copyright 2026 NestForge
+
+Code: Apache License 2.0 (LICENSE). Buildings in examples/: Creative Commons Attribution 4.0 (examples/LICENSE.md).
+
+Ontario Building Code: data/regions/ontario-spatial-separation.js holds figures from the 2024 Building Code (O. Reg. 163/24),
+Tables 3.2.3.1.-D and -E and 3.2.3.7. (c) King's Printer for Ontario, 2024. This is not an official version of the Code.
+
+City of Toronto: by-law and guideline figures are read from the City's published documents. Contains information licensed
+under the Open Government Licence - Toronto.
+
+Statistics Canada: the construction price index in data/rates/ is adapted from Statistics Canada, Building construction price
+indexes. This does not constitute an endorsement by Statistics Canada of this product.
+
+Construction rates are NestForge's own indicative figures and drafts.

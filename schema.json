@@ -1,0 +1,2756 @@
+{
+ "inputs": {
+  "suites.doorRooms": {
+   "hidden": true
+  },
+  "suites.suiteEntryDoors": {
+   "default": 1
+  },
+  "suites.wetRoomFloorArea": {
+   "hidden": true
+  },
+  "suites.kitchenFloorArea": {
+   "default": 6
+  },
+  "suites.wallTile": {
+   "hidden": true
+  },
+  "suites.wetRoomFixtures": {
+   "hidden": true
+  },
+  "site.frontage": {
+   "default": 10.06,
+   "label": "Frontage",
+   "unit": "m"
+  },
+  "site.depth": {
+   "default": 37.2,
+   "label": "Depth",
+   "unit": "m"
+  },
+  "setbacks.front": {
+   "default": 0,
+   "label": "Front",
+   "unit": "m"
+  },
+  "setbacks.rear": {
+   "default": 3,
+   "label": "Rear",
+   "unit": "m"
+  },
+  "setbacks.left": {
+   "default": 0,
+   "label": "Left side",
+   "unit": "m"
+  },
+  "setbacks.right": {
+   "default": 0,
+   "label": "Right side",
+   "unit": "m"
+  },
+  "building.width": {
+   "default": 0,
+   "label": "A fixed building width whatever the lot (0 = lot less setbacks)",
+   "unit": "m"
+  },
+  "building.depth": {
+   "default": 0,
+   "label": "A fixed building depth (0 = lot less setbacks)",
+   "unit": "m"
+  },
+  "building.side": {
+   "default": "left"
+  },
+  "belowGrade.extent": {
+   "default": "building",
+   "label": "Basement follows",
+   "options": [
+    "building",
+    "site"
+   ],
+   "optionLabels": {
+    "building": "The building (basement under its own outline)",
+    "site": "The site (garage to the property line, less the offset)"
+   }
+  },
+  "belowGrade.shoringOffset": {
+   "default": 0.6,
+   "label": "Shoring offset (property line to the outside face of the basement wall)",
+   "unit": "m"
+  },
+  "belowGrade.wallLength": {
+   "default": null,
+   "label": "Garage wall that is this building's own, where a garage is shared",
+   "unit": "m"
+  },
+  "siteLayer": {
+   "hidden": true
+  },
+  "sides.left": {
+   "default": "party",
+   "label": "Left side",
+   "options": [
+    "party",
+    "exposed"
+   ],
+   "optionLabels": {
+    "party": "Party wall",
+    "exposed": "Exposed"
+   }
+  },
+  "sides.right": {
+   "default": "party",
+   "label": "Right side",
+   "options": [
+    "party",
+    "exposed"
+   ],
+   "optionLabels": {
+    "party": "Party wall",
+    "exposed": "Exposed"
+   }
+  },
+  "partyShare.left": {
+   "default": 1,
+   "label": "Share of a party wall this building pays for, left",
+   "unit": "pct"
+  },
+  "partyShare.right": {
+   "default": 1,
+   "label": "The same, right",
+   "unit": "pct"
+  },
+  "neighbourHeight.left": {
+   "default": null,
+   "label": "Left neighbour",
+   "unit": "m"
+  },
+  "neighbourHeight.right": {
+   "default": null,
+   "label": "Right neighbour",
+   "unit": "m"
+  },
+  "shape.type": {
+   "default": "rect",
+   "label": "Shape",
+   "options": [
+    "rect",
+    "L",
+    "U",
+    "taper",
+    "cutCorners"
+   ],
+   "optionLabels": {
+    "rect": "Rectangle",
+    "L": "L (notch at a corner)",
+    "U": "U (courtyard on one side)",
+    "taper": "Tapered (wedge lot)",
+    "cutCorners": "Cut corners (45°)"
+   }
+  },
+  "shape.corner": {
+   "default": "rearRight",
+   "label": "L: notch at corner",
+   "options": [
+    "rearRight",
+    "rearLeft",
+    "frontRight",
+    "frontLeft"
+   ],
+   "optionLabels": {
+    "rearRight": "Rear right",
+    "rearLeft": "Rear left",
+    "frontRight": "Front right",
+    "frontLeft": "Front left"
+   }
+  },
+  "shape.side": {
+   "default": "rear",
+   "label": "U: open to",
+   "options": [
+    "rear",
+    "street",
+    "left",
+    "right"
+   ],
+   "optionLabels": {
+    "rear": "Rear",
+    "street": "Street",
+    "left": "Left side",
+    "right": "Right side"
+   }
+  },
+  "shape.width": {
+   "default": 0,
+   "label": "Notch width (along the side it opens to)",
+   "unit": "m"
+  },
+  "shape.depth": {
+   "default": 0,
+   "label": "Notch depth (into the plate)",
+   "unit": "m"
+  },
+  "shape.fromStorey": {
+   "default": 1,
+   "label": "From storey",
+   "unit": "n"
+  },
+  "shape.placedAt": {
+   "default": null
+  },
+  "shape.at": {
+   "default": null
+  },
+  "shape.taperLeft": {
+   "default": 0,
+   "label": "Tapered: left side in at the rear (− out)",
+   "unit": "m"
+  },
+  "shape.taperRight": {
+   "default": 0,
+   "label": "Tapered: right side in at the rear (− out)",
+   "unit": "m"
+  },
+  "shape.cut": {
+   "default": 0,
+   "label": "Cut corners: cut along each wall",
+   "unit": "m"
+  },
+  "shape.cutAt": {
+   "default": "all",
+   "label": "Cut corners: which",
+   "options": [
+    "all",
+    "front",
+    "rear",
+    "left",
+    "right",
+    "frontLeft",
+    "frontRight",
+    "rearLeft",
+    "rearRight"
+   ],
+   "optionLabels": {
+    "all": "All four",
+    "front": "The two at the front",
+    "rear": "The two at the rear",
+    "left": "The two on the left",
+    "right": "The two on the right",
+    "frontLeft": "Front left",
+    "frontRight": "Front right",
+    "rearLeft": "Rear left",
+    "rearRight": "Rear right"
+   }
+  },
+  "plateCap.area": {
+   "default": 0,
+   "label": "Max tower plate (0 = none)",
+   "unit": "m2"
+  },
+  "plateCap.podium": {
+   "default": 0,
+   "label": "Podium storeys (keep their outline)",
+   "unit": "n"
+  },
+  "floors.basement": {
+   "default": 0,
+   "label": "Basement levels",
+   "unit": "n"
+  },
+  "floors.commercial": {
+   "default": 0,
+   "label": "Commercial storeys (retail at grade)",
+   "unit": "n"
+  },
+  "floors.residential": {
+   "default": 5,
+   "label": "Residential storeys",
+   "unit": "n"
+  },
+  "heights.basement": {
+   "default": 3,
+   "label": "Basement (P2 and below)",
+   "unit": "m"
+  },
+  "heights.p1": {
+   "default": null,
+   "label": "P1, first level below grade (blank = from what it carries)",
+   "unit": "m"
+  },
+  "heights.p1Services": {
+   "default": 0.6,
+   "label": "P1 services zone under the slab at grade (parking P1)",
+   "unit": "m"
+  },
+  "heights.commercial": {
+   "default": 4.5,
+   "label": "Commercial",
+   "unit": "m"
+  },
+  "heights.residential": {
+   "default": 3,
+   "label": "Residential",
+   "unit": "m"
+  },
+  "heights.groundFloor": {
+   "default": null,
+   "label": "Residential ground floor (blank = as residential)",
+   "unit": "m"
+  },
+  "heights.parapet": {
+   "default": 1,
+   "label": "Parapet / guard",
+   "unit": "m"
+  },
+  "heights.groundAboveGrade": {
+   "default": 0,
+   "label": "Ground floor above grade (with a basement)",
+   "unit": "m"
+  },
+  "heights.soffitEdge": {
+   "default": 0.3,
+   "label": "Soffit edge depth under an overhang",
+   "unit": "m"
+  },
+  "heights.mechTransferExtra": {
+   "default": 0.45,
+   "label": "Mechanical transfer floor, extra height (under each stepback; 0 = none)",
+   "unit": "m"
+  },
+  "heights.mechTransferAt": {
+   "default": ""
+  },
+  "bays.street": {
+   "default": 2,
+   "label": "Bays per floor: street",
+   "unit": "n"
+  },
+  "bays.rear": {
+   "default": 0,
+   "label": "Bays per floor: rear",
+   "unit": "n"
+  },
+  "bays.left": {
+   "default": 0,
+   "label": "Bays per floor: left",
+   "unit": "n"
+  },
+  "bays.right": {
+   "default": 0,
+   "label": "Bays per floor: right",
+   "unit": "n"
+  },
+  "bays.width": {
+   "default": 2.4,
+   "label": "Bay width",
+   "unit": "m"
+  },
+  "bays.projection": {
+   "default": 0.6,
+   "label": "Projection",
+   "unit": "m"
+  },
+  "bays.shape": {
+   "default": "canted",
+   "label": "Shape",
+   "options": [
+    "canted",
+    "box"
+   ],
+   "optionLabels": {
+    "canted": "Canted 45°",
+    "box": "Box"
+   }
+  },
+  "bays.onCommercial": {
+   "default": false,
+   "label": "Bays on commercial storeys",
+   "unit": "bool"
+  },
+  "bays.onGround": {
+   "default": false,
+   "label": "Bays on a residential ground floor",
+   "unit": "bool"
+  },
+  "bays.glazing": {
+   "default": 0.6,
+   "label": "Bay glazing",
+   "unit": "pct"
+  },
+  "bays.toStorey": {
+   "default": null,
+   "label": "Bays up to storey (blank = all)",
+   "unit": "n"
+  },
+  "balconies.street": {
+   "default": 0,
+   "label": "Per floor: street",
+   "unit": "n"
+  },
+  "balconies.rear": {
+   "default": 0,
+   "label": "Per floor: rear",
+   "unit": "n"
+  },
+  "balconies.left": {
+   "default": 0,
+   "label": "Per floor: left",
+   "unit": "n"
+  },
+  "balconies.right": {
+   "default": 0,
+   "label": "Per floor: right",
+   "unit": "n"
+  },
+  "balconies.width": {
+   "default": 3,
+   "label": "Width",
+   "unit": "m"
+  },
+  "balconies.depth": {
+   "default": 1.8,
+   "label": "Depth",
+   "unit": "m"
+  },
+  "balconies.type": {
+   "default": "recessed",
+   "label": "Type",
+   "options": [
+    "recessed",
+    "projecting",
+    "juliette"
+   ],
+   "optionLabels": {
+    "recessed": "Recessed",
+    "projecting": "Projecting",
+    "juliette": "Juliette (guard at a door, no platform)"
+   }
+  },
+  "balconies.glazing": {
+   "default": 0.7,
+   "label": "Recess back-wall glazing",
+   "unit": "pct"
+  },
+  "balconies.guardHeight": {
+   "default": 1.07,
+   "label": "Guard height",
+   "unit": "m"
+  },
+  "balconies.toStorey": {
+   "default": null,
+   "label": "Balconies up to storey (blank = all)",
+   "unit": "n"
+  },
+  "balconies.julietteWidth": {
+   "default": 1.8,
+   "label": "Juliette width",
+   "unit": "m"
+  },
+  "porches.streetWidth": {
+   "default": 0,
+   "label": "Street porch: width along the wall (0 = none)",
+   "unit": "m"
+  },
+  "porches.streetDepth": {
+   "default": 0,
+   "label": "Street porch: depth",
+   "unit": "m"
+  },
+  "porches.streetAlign": {
+   "default": "centre",
+   "label": "Street porch: where on the wall",
+   "options": [
+    "left",
+    "centre",
+    "right"
+   ],
+   "optionLabels": {
+    "left": "Left end",
+    "centre": "Centred",
+    "right": "Right end"
+   }
+  },
+  "porches.rearWidth": {
+   "default": 0,
+   "label": "Rear porch: width along the wall (0 = none)",
+   "unit": "m"
+  },
+  "porches.rearDepth": {
+   "default": 0,
+   "label": "Rear porch: depth",
+   "unit": "m"
+  },
+  "porches.rearAlign": {
+   "default": "centre",
+   "label": "Rear porch: where on the wall",
+   "options": [
+    "left",
+    "centre",
+    "right"
+   ],
+   "optionLabels": {
+    "left": "Left end",
+    "centre": "Centred",
+    "right": "Right end"
+   }
+  },
+  "porches.stairWidth": {
+   "default": 0.914,
+   "label": "Steps: width",
+   "unit": "m"
+  },
+  "porches.tread": {
+   "default": 0.28,
+   "label": "Steps: tread (run)",
+   "unit": "m"
+  },
+  "porches.guardHeight": {
+   "default": 0.9,
+   "label": "Guard height",
+   "unit": "m"
+  },
+  "porches.canopy": {
+   "default": false,
+   "label": "Canopy over each porch",
+   "unit": "bool"
+  },
+  "finishes.suiteFloor": {
+   "default": "resilient",
+   "label": "Unit flooring (outside tiled rooms)",
+   "options": [
+    "resilient",
+    "engineered",
+    "hardwood"
+   ],
+   "optionLabels": {
+    "resilient": "Vinyl plank / laminate",
+    "engineered": "Engineered hardwood",
+    "hardwood": "Solid hardwood"
+   }
+  },
+  "finishes.kitchenTile": {
+   "default": false,
+   "label": "Tile kitchen floors",
+   "unit": "bool"
+  },
+  "finishes.suiteWallTile": {
+   "default": "tub",
+   "label": "Unit wall tile",
+   "options": [
+    "tub",
+    "vanity",
+    "throughout",
+    "none"
+   ],
+   "optionLabels": {
+    "tub": "Tub / shower surround",
+    "vanity": "Tub / shower + vanity wall",
+    "throughout": "Throughout the washroom",
+    "none": "None"
+   }
+  },
+  "waste.chutes": {
+   "default": null,
+   "label": "Chutes (blank = one if there is a garbage room)",
+   "unit": "n"
+  },
+  "waste.roomArea": {
+   "default": 3,
+   "label": "Chute room per floor",
+   "unit": "m2"
+  },
+  "waste.roomWidth": {
+   "default": 1.5,
+   "label": "Chute room width",
+   "unit": "m"
+  },
+  "waste.wainscotHeight": {
+   "default": 1.2,
+   "label": "Wall tile height in chute rooms",
+   "unit": "m"
+  },
+  "shared.kitchens": {
+   "default": 0,
+   "label": "Shared kitchens (0 = an appliance set per amenity room)",
+   "unit": "n"
+  },
+  "shared.kitchenLength": {
+   "default": 0,
+   "label": "Cabinet run in all of them",
+   "unit": "m"
+  },
+  "shared.kitchenSinks": {
+   "default": 0,
+   "label": "Sinks",
+   "unit": "n"
+  },
+  "shared.washers": {
+   "default": 0,
+   "label": "Shared washers",
+   "unit": "n"
+  },
+  "shared.dryers": {
+   "default": 0,
+   "label": "Shared dryers",
+   "unit": "n"
+  },
+  "glazing.storefront": {
+   "default": 0.8,
+   "label": "Storefront uses (share of wall)",
+   "unit": "pct"
+  },
+  "glazing.street": {
+   "default": 0.4,
+   "label": "Upper street face",
+   "unit": "pct"
+  },
+  "glazing.rear": {
+   "default": 0.3,
+   "label": "Rear face",
+   "unit": "pct"
+  },
+  "glazing.side": {
+   "default": 0.2,
+   "label": "Exposed sides",
+   "unit": "pct"
+  },
+  "glazing.windowWidth": {
+   "default": 1.4,
+   "label": "Window width (punched)",
+   "unit": "m"
+  },
+  "glazing.pattern": {
+   "default": "stacked",
+   "label": "Window pattern",
+   "options": [
+    "stacked",
+    "staggered",
+    "grouped"
+   ],
+   "optionLabels": {
+    "stacked": "Stacked (evenly spaced, floor over floor)",
+    "staggered": "Staggered (alternate floors shift)",
+    "grouped": "Grouped (in twos or threes, wide piers)"
+   }
+  },
+  "glazing.groupSize": {
+   "default": 2,
+   "label": "Grouped: windows per group (1 = evenly spaced)",
+   "unit": "n"
+  },
+  "glazing.groupGap": {
+   "default": 0.1,
+   "label": "Grouped: mullion between windows",
+   "unit": "m"
+  },
+  "glazing.system": {
+   "default": "punched",
+   "label": "Upper-floor glazing system",
+   "options": [
+    "punched",
+    "windowWall",
+    "curtainWall"
+   ],
+   "optionLabels": {
+    "punched": "Punched windows",
+    "windowWall": "Window wall (floor to floor)",
+    "curtainWall": "Curtain wall"
+   }
+  },
+  "glazing.panes": {
+   "default": "double",
+   "label": "Glazing: double or triple",
+   "options": [
+    "double",
+    "triple"
+   ],
+   "optionLabels": {
+    "double": "Double glazed (the code level)",
+    "triple": "Triple glazed"
+   }
+  },
+  "glazing.interiorArea": {
+   "default": 0,
+   "label": "Interior glazing (allowance)",
+   "unit": "m2"
+  },
+  "glazing.claddedShare": {
+   "default": 0,
+   "label": "Cladding between window wall, share of the solid part",
+   "unit": "pct"
+  },
+  "core.stairs": {
+   "default": 2,
+   "label": "Stairs",
+   "unit": "n"
+  },
+  "core.stairArea": {
+   "default": 16,
+   "label": "Area per stair",
+   "unit": "m2"
+  },
+  "core.scissor": {
+   "default": false,
+   "label": "Scissor stairs (pairs share a shaft)",
+   "unit": "bool"
+  },
+  "core.scissorArea": {
+   "default": 24,
+   "label": "Area per scissor stair shaft (two stairs)",
+   "unit": "m2"
+  },
+  "core.elevators": {
+   "default": 1,
+   "label": "Elevators",
+   "unit": "n"
+  },
+  "core.elevatorArea": {
+   "default": 7,
+   "label": "Area per elevator shaft",
+   "unit": "m2"
+  },
+  "core.elevatorStops": {
+   "default": 0,
+   "label": "Stops per elevator (0 = every floor)",
+   "unit": "n"
+  },
+  "core.riserArea": {
+   "default": 2,
+   "label": "Risers / shafts",
+   "unit": "m2"
+  },
+  "core.serviceArea": {
+   "default": 0,
+   "label": "Extra service room area per floor",
+   "unit": "m2"
+  },
+  "core.stairRiser": {
+   "default": 0.185,
+   "label": "Stair riser height",
+   "unit": "m"
+  },
+  "core.stairGoing": {
+   "default": 0.28
+  },
+  "core.popup": {
+   "default": false,
+   "unit": "bool"
+  },
+  "allowances.circulation": {
+   "default": 0.08,
+   "label": "Circulation",
+   "unit": "pct"
+  },
+  "allowances.walls": {
+   "default": 0.03,
+   "label": "Walls & structure",
+   "unit": "pct"
+  },
+  "allowances.services": {
+   "default": 0.01,
+   "label": "Services (shafts, closets, chute rooms)",
+   "unit": "pct"
+  },
+  "partitions.overallRatio": {
+   "default": 1.5,
+   "label": "Overall ratio (m² wall, one face, per m² GEA)",
+   "unit": "x"
+  },
+  "partitions.parkingRatio": {
+   "default": 0.5,
+   "label": "Parking ratio",
+   "unit": "x"
+  },
+  "partitions.commercialRatio": {
+   "default": 1,
+   "label": "Retail / office ratio",
+   "unit": "x"
+  },
+  "partitions.stairWidth": {
+   "default": 2.6,
+   "label": "Stair width (for core wall length)",
+   "unit": "m"
+  },
+  "partitions.coreWallLength": {
+   "default": 0,
+   "label": "Core walls per floor, as measured (0 = usual rule)",
+   "unit": "m"
+  },
+  "partitions.checkTolerance": {
+   "default": 0.2
+  },
+  "partitions.homesAcross": {
+   "default": 0,
+   "label": "Units side by side: how many (0 = usual rule)",
+   "unit": "n"
+  },
+  "partitions.homesAcrossFrom": {
+   "default": 2,
+   "label": "Side by side from storey",
+   "unit": "n"
+  },
+  "parking.areaPerStall": {
+   "default": 32,
+   "label": "Area per stall (incl. aisles, ramps)",
+   "unit": "m2"
+  },
+  "parking.pitStackers": {
+   "default": 0,
+   "label": "Spaces in pit stackers (platforms rise and drop)",
+   "unit": "n"
+  },
+  "parking.puzzleStackers": {
+   "default": 0,
+   "label": "Spaces in semi-automated stackers (platforms also slide)",
+   "unit": "n"
+  },
+  "parking.carElevators": {
+   "default": 0,
+   "label": "Car elevators",
+   "unit": "n"
+  },
+  "siteWorks.hardscapeShare": {
+   "default": 0.35,
+   "label": "Paving, share of the open site",
+   "unit": "pct"
+  },
+  "siteWorks.driveShare": {
+   "default": 0,
+   "label": "Asphalt drive or surface parking, share of the open site",
+   "unit": "pct"
+  },
+  "siteWorks.boulevardDepth": {
+   "default": 3,
+   "label": "Depth of the city boulevard rebuilt along the street",
+   "unit": "m"
+  },
+  "siteWorks.boulevardMeasured": {
+   "default": true,
+   "label": "Boulevard measured along the frontage",
+   "unit": "bool"
+  },
+  "siteWorks.streetTreeSpacing": {
+   "default": 8,
+   "label": "Street trees, one every",
+   "unit": "m"
+  },
+  "demolition.area": {
+   "default": 0,
+   "label": "Floor area to demolish (above-grade floors; any basement is in the rate; 0 = none)",
+   "unit": "m2"
+  },
+  "extras.greenRoof": {
+   "default": 0,
+   "label": "Green roof",
+   "unit": "m2"
+  },
+  "extras.roofScreens": {
+   "default": 0,
+   "label": "Screens on the roof (noise, wind, equipment)",
+   "unit": "m2"
+  },
+  "extras.solarPanels": {
+   "default": 0,
+   "label": "Solar panels",
+   "unit": "m2"
+  },
+  "extras.platformLifts": {
+   "default": 0,
+   "label": "Platform lifts",
+   "unit": "n"
+  },
+  "extras.elevatorStops": {
+   "default": 0,
+   "label": "Stops of other elevators (bikes, garage, shops)",
+   "unit": "n"
+  },
+  "extras.openFloorBeams": {
+   "default": 0,
+   "label": "Floor held on beams over open ground",
+   "unit": "m2"
+  },
+  "extras.retainingWalls": {
+   "default": 0,
+   "label": "Retaining walls outside (face)",
+   "unit": "m2"
+  },
+  "extras.windowWells": {
+   "default": 0,
+   "label": "Window wells",
+   "unit": "n"
+  },
+  "extras.ramps": {
+   "default": 0,
+   "label": "Ramps outside",
+   "unit": "m2"
+  },
+  "extras.canopies": {
+   "default": 0,
+   "label": "Canopies over the doors",
+   "unit": "m2"
+  },
+  "extras.outbuildings": {
+   "default": 0,
+   "label": "Small separate sheds",
+   "unit": "m2"
+  },
+  "extras.commercialKitchens": {
+   "default": 0,
+   "label": "Commercial kitchens",
+   "unit": "n"
+  },
+  "extras.pools": {
+   "default": 0,
+   "label": "Pools",
+   "unit": "n"
+  },
+  "crashWall.length": {
+   "default": 0,
+   "label": "Length along the tracks, with its returns (0 = none)",
+   "unit": "m"
+  },
+  "crashWall.height": {
+   "default": 0,
+   "label": "Height, from the footing to its top",
+   "unit": "m"
+  },
+  "crashWall.thickness": {
+   "default": 0.76,
+   "label": "Thickness",
+   "unit": "m"
+  },
+  "crashWall.side": {
+   "default": "rear",
+   "label": "Drawn on which side",
+   "options": [
+    "rear",
+    "left",
+    "right"
+   ],
+   "optionLabels": {
+    "rear": "Rear",
+    "left": "Left, seen from the street",
+    "right": "Right, seen from the street"
+   }
+  },
+  "crashWall.top": {
+   "default": null,
+   "label": "Drawn: its top above the ground (blank = its height less the basements)",
+   "unit": "m"
+  },
+  "crashWall.turn": {
+   "default": null,
+   "label": "Drawn: length round the rear left corner, or the front corner of a side (blank = shared evenly)",
+   "unit": "m"
+  },
+  "heritage.length": {
+   "default": 0,
+   "label": "Length along the ground (0 = none)",
+   "unit": "m"
+  },
+  "heritage.height": {
+   "default": 0,
+   "label": "Height",
+   "unit": "m"
+  },
+  "heritage.openings": {
+   "default": 0.25,
+   "label": "Windows and doors (share of the wall)",
+   "unit": "pct"
+  },
+  "heritage.method": {
+   "default": "held",
+   "label": "How it is kept",
+   "options": [
+    "held",
+    "rebuilt"
+   ],
+   "optionLabels": {
+    "held": "Held in place by a temporary frame",
+    "rebuilt": "Taken down, stored and rebuilt"
+   }
+  },
+  "heritage.support": {
+   "default": "ballast",
+   "label": "The frame stands on",
+   "options": [
+    "ballast",
+    "caissons"
+   ],
+   "optionLabels": {
+    "ballast": "Concrete ballast",
+    "caissons": "Its own caissons"
+   }
+  },
+  "heritage.caissonSpacing": {
+   "default": 4,
+   "label": "Caisson spacing",
+   "unit": "m"
+  },
+  "heritage.caissonToe": {
+   "default": 3,
+   "label": "Caissons past the dig",
+   "unit": "m"
+  },
+  "heritage.caissonMin": {
+   "default": 6,
+   "label": "Caisson depth, least",
+   "unit": "m"
+  },
+  "heritage.masonry": {
+   "default": "brick",
+   "label": "Wall",
+   "options": [
+    "brick",
+    "stone"
+   ],
+   "optionLabels": {
+    "brick": "Brick",
+    "stone": "Stone"
+   }
+  },
+  "heritage.condition": {
+   "default": "typical",
+   "label": "Restoration",
+   "options": [
+    "light",
+    "typical",
+    "heavy"
+   ],
+   "optionLabels": {
+    "light": "Light",
+    "typical": "Typical",
+    "heavy": "Heavy"
+   }
+  },
+  "heritage.windows": {
+   "default": "replica",
+   "label": "Windows",
+   "options": [
+    "replica",
+    "modern"
+   ],
+   "optionLabels": {
+    "replica": "Replica windows",
+    "modern": "Modern windows in the old openings"
+   }
+  },
+  "services.hydroUpgrade": {
+   "default": false,
+   "label": "Hydro upgrade needed (Part 9: transformer or line extension)",
+   "unit": "bool"
+  },
+  "services.heating": {
+   "default": "auto",
+   "label": "Heating, cooling and hot water (Part 3)",
+   "options": [
+    "auto",
+    "inSuite",
+    "central",
+    "geothermal"
+   ],
+   "optionLabels": {
+    "auto": "By size (central loop on larger buildings)",
+    "inSuite": "In-unit equipment",
+    "central": "Central water loop",
+    "geothermal": "Geothermal boreholes (on a central loop)"
+   }
+  },
+  "services.ventilation": {
+   "default": "erv",
+   "label": "Unit ventilation (Part 3)",
+   "options": [
+    "erv",
+    "exhaust"
+   ],
+   "optionLabels": {
+    "erv": "An ERV in each unit",
+    "exhaust": "Exhaust fans (washrooms, kitchen), air from the corridor"
+   }
+  },
+  "services.firePump": {
+   "default": "auto",
+   "label": "Fire pump",
+   "options": [
+    "auto",
+    "yes",
+    "no"
+   ]
+  },
+  "geothermal.boreholes": {
+   "default": null,
+   "label": "Boreholes (blank = from the floor area, as many as fit)",
+   "unit": "n"
+  },
+  "geothermal.depth": {
+   "default": 259,
+   "label": "Depth of each",
+   "unit": "m"
+  },
+  "geothermal.spacing": {
+   "default": 5.5,
+   "label": "Spacing",
+   "unit": "m"
+  },
+  "geothermal.metresPerM2": {
+   "default": 0.71,
+   "label": "Metres of borehole per m² of floor above grade",
+   "unit": "x"
+  },
+  "geothermal.plantKept": {
+   "default": 0.1,
+   "label": "Boiler and cooling plant kept beside a full borefield",
+   "unit": "pct"
+  },
+  "geothermal.utilityOwned": {
+   "default": false,
+   "label": "A utility owns the boreholes and charges for them",
+   "unit": "bool"
+  },
+  "tgs.birdGlass": {
+   "default": false,
+   "unit": "bool"
+  },
+  "tgs.treeSoil": {
+   "default": false,
+   "unit": "bool"
+  },
+  "tgs.coolRoof": {
+   "default": false,
+   "unit": "bool"
+  },
+  "tgs.lowFlow": {
+   "default": false,
+   "unit": "bool"
+  },
+  "tgs.wallInsulation": {
+   "default": false,
+   "unit": "bool"
+  },
+  "tgs.roofInsulation": {
+   "default": false,
+   "unit": "bool"
+  },
+  "tgs.airSealing": {
+   "default": false,
+   "unit": "bool"
+  },
+  "mobility.bikeZone": {
+   "default": 1
+  },
+  "mobility.bikeRates": {
+   "hidden": true
+  },
+  "mobility.bikeRequired": {
+   "default": true,
+   "label": "By-law bicycle parking required",
+   "unit": "bool"
+  },
+  "mobility.nonResExemptArea": {
+   "default": 2000
+  },
+  "mobility.evResidentialShare": {
+   "default": 1
+  },
+  "mobility.visitorStalls": {
+   "default": 0
+  },
+  "mobility.eBikeShare": {
+   "default": 0.15
+  },
+  "mobility.bikeAreaSingle": {
+   "default": 1.62
+  },
+  "mobility.bikeAreaStacked": {
+   "default": 0.915
+  },
+  "roof.type": {
+   "default": "flat",
+   "label": "Top roof",
+   "options": [
+    "flat",
+    "gable"
+   ],
+   "optionLabels": {
+    "flat": "Flat (membrane and parapet)",
+    "gable": "Gable (pitched, attic over a flat ceiling)"
+   }
+  },
+  "roof.pitch": {
+   "default": 6,
+   "label": "Pitch (rise in 12)",
+   "unit": "x"
+  },
+  "roof.overhang": {
+   "default": 0.4,
+   "label": "Overhang past the walls",
+   "unit": "m"
+  },
+  "roof.ridge": {
+   "default": "auto",
+   "label": "Ridge runs",
+   "options": [
+    "auto",
+    "frontage",
+    "depth"
+   ],
+   "optionLabels": {
+    "auto": "Along the longer side",
+    "frontage": "Along the frontage (gables on the sides)",
+    "depth": "Front to back (gables on the street and rear)"
+   }
+  },
+  "roof.covering": {
+   "default": "metal",
+   "label": "Covering",
+   "options": [
+    "metal",
+    "shingle"
+   ],
+   "optionLabels": {
+    "metal": "Standing seam metal",
+    "shingle": "Asphalt shingles"
+   }
+  },
+  "roof.guardLength": {
+   "default": 0
+  },
+  "terraces.privateDepth": {
+   "default": null
+  },
+  "amenity.outdoorPerSuite": {
+   "default": 2
+  },
+  "amenity.outdoorMin": {
+   "default": 40
+  },
+  "amenity.roofDeck": {
+   "default": false,
+   "unit": "bool"
+  },
+  "doors.servicePerFloor": {
+   "default": 2,
+   "label": "Service room doors per floor",
+   "unit": "n"
+  },
+  "doors.roofAccess": {
+   "default": 1,
+   "label": "Roof access doors",
+   "unit": "n"
+  },
+  "doors.retailRear": {
+   "default": 1
+  },
+  "doors.loadingMan": {
+   "default": 1
+  },
+  "doors.amenityDeck": {
+   "default": 1
+  },
+  "structure.slabThickness": {
+   "default": 0.2,
+   "label": "Suspended slab thickness",
+   "unit": "m"
+  },
+  "structure.slabOnGradeThickness": {
+   "default": 0.15,
+   "label": "Slab on grade thickness",
+   "unit": "m"
+  },
+  "structure.basementWallThickness": {
+   "default": 0.3,
+   "label": "Basement wall thickness",
+   "unit": "m"
+  },
+  "structure.rebarDensity": {
+   "default": 110,
+   "label": "Rebar density to 10 storeys (kg per m³)",
+   "unit": "x"
+  },
+  "structure.rebarByHeight": {
+   "default": true,
+   "label": "Rebar density rises with height above 10 storeys (×1.15 to ×1.5)",
+   "unit": "bool"
+  },
+  "structure.podiumSlabThickness": {
+   "default": null,
+   "label": "Slab under the wood or timber floors (blank = by rule)",
+   "unit": "m"
+  },
+  "structure.basementSlabThickness": {
+   "default": 0.25,
+   "label": "Slab thickness inside the basement",
+   "unit": "m"
+  },
+  "structure.gradeSlabThickness": {
+   "default": 0.35,
+   "label": "Slab thickness at grade over the basement",
+   "unit": "m"
+  },
+  "structure.transferThickness": {
+   "default": 0.9,
+   "label": "Transfer zone thickness",
+   "unit": "m"
+  },
+  "structure.transferShare": {
+   "default": 0.7,
+   "label": "Transfer zone (share of the slab at grade)",
+   "unit": "pct"
+  },
+  "structure.stairWalls": {
+   "default": null,
+   "label": "Stair walls",
+   "options": [
+    "stud"
+   ]
+  },
+  "structure.steelFrameKg": {
+   "default": 0,
+   "label": "Steel frame in a wood or steel stud building (kg, takeoff)",
+   "unit": ""
+  },
+  "structure.coreWalls": {
+   "default": null,
+   "label": "Core walls",
+   "options": [
+    "block",
+    "concrete",
+    "clt"
+   ],
+   "optionLabels": {
+    "block": "Concrete block",
+    "concrete": "Cast-in-place concrete",
+    "clt": "CLT"
+   }
+  },
+  "structure.coreWallThickness": {
+   "default": 0.25,
+   "label": "Concrete core wall thickness",
+   "unit": "m"
+  },
+  "structure.shearDemisingShare": {
+   "default": null,
+   "label": "Demising walls built as concrete shear walls",
+   "unit": "pct"
+  },
+  "structure.shearWallThickness": {
+   "default": 0.225,
+   "label": "Shear wall thickness",
+   "unit": "m"
+  },
+  "structure.partyWalls": {
+   "default": null,
+   "label": "Party walls",
+   "options": [
+    "block",
+    "concrete"
+   ],
+   "optionLabels": {
+    "block": "Concrete block",
+    "concrete": "Cast-in-place concrete"
+   }
+  },
+  "structure.partyWallThickness": {
+   "default": 0.25,
+   "label": "Concrete party wall thickness",
+   "unit": "m"
+  },
+  "structure.aboveGrade": {
+   "default": "concrete",
+   "label": "Above-grade structure",
+   "options": [
+    "concrete",
+    "massTimber",
+    "woodFrame",
+    "hollowcore",
+    "icf",
+    "steelDeck",
+    "lightGauge"
+   ],
+   "optionLabels": {
+    "concrete": "Cast-in-place concrete",
+    "massTimber": "Mass timber (CLT + glulam) over a concrete podium",
+    "woodFrame": "Wood frame (dimensional lumber) over a concrete podium or slab",
+    "hollowcore": "Hollowcore plank on block bearing walls (block and plank)",
+    "icf": "ICF walls with hollowcore plank floors",
+    "steelDeck": "Steel frame with composite steel deck",
+    "lightGauge": "Load-bearing light-gauge steel with a composite deep deck"
+   }
+  },
+  "structure.timberFromStorey": {
+   "default": 2,
+   "label": "Wood, timber, steel or plank from storey",
+   "unit": "n"
+  },
+  "structure.toppingThickness": {
+   "default": 0.075,
+   "label": "Topping on CLT floors",
+   "unit": "m"
+  },
+  "structure.plankThickness": {
+   "default": 0.203
+  },
+  "structure.plankTopping": {
+   "default": 0.05
+  },
+  "structure.plankSpan": {
+   "default": 9
+  },
+  "structure.deckConcrete": {
+   "default": 0.127
+  },
+  "structure.steelPerM2": {
+   "default": 40,
+   "label": "Steel frame, kg per m² of floor",
+   "unit": "x"
+  },
+  "structure.floorDepth": {
+   "hidden": true
+  },
+  "structure.encapsulation": {
+   "default": null,
+   "label": "Mass timber: encapsulated or exposed",
+   "options": [
+    "encapsulated",
+    "exposed"
+   ],
+   "optionLabels": {
+    "encapsulated": "Encapsulated (Type X over the timber)",
+    "exposed": "Exposed (services premium, no ceiling cavity)"
+   }
+  },
+  "structure.encapsulateAbove": {
+   "default": 6
+  },
+  "structure.timberGrid": {
+   "default": 6,
+   "label": "Mass timber grid (beams and columns)",
+   "unit": "m"
+  },
+  "structure.glulamBeamWidth": {
+   "default": 0.265
+  },
+  "structure.glulamBeamDepth": {
+   "default": 0.6
+  },
+  "structure.glulamColumnSize": {
+   "default": 0.4
+  },
+  "structure.columnSize": {
+   "default": 0.6,
+   "label": "Basement column size (square)",
+   "unit": "m"
+  },
+  "structure.aboveColumnSize": {
+   "default": 0.45,
+   "label": "Column size above grade (square)",
+   "unit": "m"
+  },
+  "structure.aboveColumnShare": {
+   "default": null,
+   "label": "Columns on floors of homes, share of the grid",
+   "unit": "pct"
+  },
+  "structure.columnsPerWall": {
+   "default": 0.87
+  },
+  "structure.shearPieceLength": {
+   "default": 5,
+   "label": "Length of a piece of concrete wall between homes",
+   "unit": "m"
+  },
+  "structure.parapets": {
+   "default": null,
+   "label": "Parapets",
+   "options": [
+    "concrete",
+    "framed"
+   ],
+   "optionLabels": {
+    "concrete": "Cast-in-place concrete",
+    "framed": "Framed (studs and sheathing)"
+   }
+  },
+  "structure.parapetThickness": {
+   "default": 0.2,
+   "label": "Concrete parapet thickness",
+   "unit": "m"
+  },
+  "structure.formworkExtras": {
+   "default": 0.06,
+   "label": "Formwork extras (curbs, beams, bulkheads, strips)",
+   "unit": "pct"
+  },
+  "foundation.excavation": {
+   "default": "auto",
+   "label": "Bulk excavation",
+   "options": [
+    "auto",
+    "shored",
+    "unshored"
+   ],
+   "optionLabels": {
+    "auto": "Auto (shored side by side where it can't slope)",
+    "shored": "Shored",
+    "unshored": "Unshored (sloped)"
+   }
+  },
+  "foundation.workspace": {
+   "default": 0.6,
+   "label": "Workspace around footings & walls",
+   "unit": "m"
+  },
+  "foundation.batter": {
+   "default": 1,
+   "label": "Batter when unshored (h : v)",
+   "unit": "x"
+  },
+  "foundation.columnGrid": {
+   "default": 7.5,
+   "label": "Column grid",
+   "unit": "m"
+  },
+  "foundation.stripWidth": {
+   "default": 0.9,
+   "label": "Strip footing width",
+   "unit": "m"
+  },
+  "foundation.stripDepth": {
+   "default": 0.4,
+   "label": "Strip footing depth",
+   "unit": "m"
+  },
+  "foundation.padSize": {
+   "default": 2,
+   "label": "Interior pad size",
+   "unit": "m"
+  },
+  "foundation.perimeterPadSize": {
+   "default": 2.4,
+   "label": "Perimeter pad size",
+   "unit": "m"
+  },
+  "foundation.padDepth": {
+   "default": 0.6,
+   "label": "Pad depth (at the minimum size)",
+   "unit": "m"
+  },
+  "foundation.frostDepth": {
+   "default": 1.2,
+   "label": "Frost depth (no basement)",
+   "unit": "m"
+  },
+  "foundation.frostWallThickness": {
+   "default": 0.25,
+   "label": "Frost wall thickness",
+   "unit": "m"
+  },
+  "foundation.stubSize": {
+   "default": 0.4,
+   "label": "Stub column size",
+   "unit": "m"
+  },
+  "foundation.subbase": {
+   "default": 0.3,
+   "label": "Granular sub-base",
+   "unit": "m"
+  },
+  "foundation.backfillReuse": {
+   "default": 0,
+   "label": "Dug material reused as backfill",
+   "unit": "pct"
+  },
+  "foundation.foundingDepth": {
+   "default": null,
+   "label": "Founding depth, no basement (blank = frost depth)",
+   "unit": "m"
+  },
+  "foundation.dugWith": {
+   "default": []
+  },
+  "foundation.bearingPressure": {
+   "default": 300,
+   "label": "Allowable bearing (kPa)",
+   "unit": "x"
+  },
+  "foundation.floorLoad": {
+   "default": 12,
+   "label": "Load per m² of concrete floor (kPa)",
+   "unit": "x"
+  },
+  "foundation.timberFloorLoad": {
+   "default": 7,
+   "label": "Load per m² of wood floor (kPa)",
+   "unit": "x"
+  },
+  "foundation.deckFloorLoad": {
+   "default": 9
+  },
+  "foundation.tallBearingPressure": {
+   "default": 600,
+   "label": "Allowable bearing, tall building (kPa)",
+   "unit": "x"
+  },
+  "foundation.raftAbove": {
+   "default": 0.5,
+   "label": "Raft when pads cover over (share of plate)",
+   "unit": "x"
+  },
+  "foundation.type": {
+   "default": null,
+   "label": "Foundation",
+   "options": [
+    "pads",
+    "raft",
+    "caissons"
+   ],
+   "optionLabels": {
+    "pads": "Pads and strip footing",
+    "raft": "Raft",
+    "caissons": "Caissons to shale (needs its depth)"
+   }
+  },
+  "foundation.groundwaterDepth": {
+   "default": null,
+   "label": "Groundwater below grade",
+   "unit": "m"
+  },
+  "foundation.raftThickness": {
+   "default": 0.9,
+   "label": "Raft thickness",
+   "unit": "m"
+  },
+  "foundation.shaleDepth": {
+   "default": null,
+   "label": "Shale below grade (blank = not known)",
+   "unit": "m"
+  },
+  "foundation.shaleWeathered": {
+   "default": 1,
+   "label": "Weathered shale on top",
+   "unit": "m"
+  },
+  "foundation.shaleBearing": {
+   "default": 3500,
+   "label": "Allowable bearing on sound shale (kPa)",
+   "unit": "x"
+  },
+  "foundation.shaleShotcrete": {
+   "default": 0.5,
+   "label": "Shale face with shotcrete (share)",
+   "unit": "x"
+  },
+  "foundation.shaleProtection": {
+   "default": 1,
+   "label": "Shale face with a protection layer (share)",
+   "unit": "x"
+  },
+  "foundation.caissonBearing": {
+   "default": 8000,
+   "label": "Caisson bearing on sound shale (kPa)",
+   "unit": "x"
+  },
+  "foundation.caissonSocket": {
+   "default": 1.5,
+   "label": "Caissons into sound shale",
+   "unit": "m"
+  },
+  "foundation.caissonMin": {
+   "default": 0.9,
+   "label": "Caisson diameter, least",
+   "unit": "m"
+  },
+  "foundation.caissonCapDepth": {
+   "default": 1.2,
+   "label": "Caisson cap depth",
+   "unit": "m"
+  },
+  "foundation.deadShare": {
+   "default": 0.75,
+   "label": "Dead part of the floor loads (against uplift)",
+   "unit": "pct"
+  },
+  "foundation.upliftFactor": {
+   "default": 1.1,
+   "label": "Margin on water uplift (×)",
+   "unit": "x"
+  },
+  "foundation.anchorCapacity": {
+   "default": 1000,
+   "label": "Uplift anchor capacity (kN)",
+   "unit": "x"
+  },
+  "foundation.anchorBond": {
+   "default": 6,
+   "label": "Anchors into sound shale",
+   "unit": "m"
+  },
+  "foundation.anchorLength": {
+   "default": 15,
+   "label": "Anchor length, shale depth not known",
+   "unit": "m"
+  },
+  "foundation.tub.area": {
+   "default": 0,
+   "label": "A stepped or sloped raft reaching past the lowest floor, measured off the drawings in place of the flat one: its area along the slopes (0 = none)",
+   "unit": "m2"
+  },
+  "foundation.tub.edge": {
+   "default": 0,
+   "label": "The same raft: its outer edge",
+   "unit": "m"
+  },
+  "foundation.tub.dig": {
+   "default": 0,
+   "label": "The same raft: the whole excavation, m³",
+   "unit": "x"
+  },
+  "foundation.tub.fill": {
+   "default": 0,
+   "label": "The same raft: all the backfill, m³",
+   "unit": "x"
+  },
+  "foundation.tub.shoring": {
+   "default": 0,
+   "label": "The same raft: all the shoring",
+   "unit": "m2"
+  },
+  "foundation.perimeterPads": {
+   "default": null
+  },
+  "wall.claddingZone": {
+   "default": 0.05,
+   "label": "Cladding + cavity",
+   "unit": "m"
+  },
+  "wall.exteriorInsulation": {
+   "default": 0.15,
+   "label": "Exterior insulation",
+   "unit": "m"
+  },
+  "wall.structure": {
+   "default": 0.15,
+   "label": "Structure / stud",
+   "unit": "m"
+  },
+  "wall.interiorFinish": {
+   "default": 0.05,
+   "label": "Interior finish + service zone",
+   "unit": "m"
+  },
+  "wall.partyThickness": {
+   "default": 0.25,
+   "label": "Party wall thickness",
+   "unit": "m"
+  },
+  "wall.windowPosition": {
+   "default": "inline",
+   "label": "Window position",
+   "options": [
+    "inline",
+    "outie",
+    "innie"
+   ],
+   "optionLabels": {
+    "inline": "Inline (centred in insulation)",
+    "outie": "Outie (outer face of insulation)",
+    "innie": "Innie (at structure)"
+   }
+  },
+  "wall.frameDepth": {
+   "default": 0.1,
+   "label": "Window frame depth",
+   "unit": "m"
+  },
+  "wall.cladding": {
+   "default": "mixed",
+   "label": "Cladding material",
+   "options": [
+    "mixed",
+    "fibreCement",
+    "metalPanel",
+    "metalSiding",
+    "brick",
+    "precast",
+    "stucco",
+    "none"
+   ],
+   "optionLabels": {
+    "mixed": "Mixed / not chosen (generic allowance)",
+    "fibreCement": "Fibre cement panel",
+    "metalPanel": "Metal panel",
+    "metalSiding": "Metal siding",
+    "brick": "Brick veneer",
+    "precast": "Architectural precast",
+    "stucco": "Stucco / EIFS",
+    "none": "None (exposed block)"
+   }
+  },
+  "wall.backup": {
+   "default": "steelStud",
+   "label": "Backup wall",
+   "options": [
+    "steelStud",
+    "block",
+    "woodStud",
+    "none",
+    "icf"
+   ],
+   "optionLabels": {
+    "steelStud": "Steel stud",
+    "block": "Concrete block",
+    "woodStud": "Wood stud",
+    "none": "None (insulated precast carries it)",
+    "icf": "ICF (set by an ICF structure)"
+   }
+  },
+  "wall.precastFace": {
+   "default": "plain",
+   "label": "Face of the precast panels, for the whole building: plain; thin real brick cast in, red (brick), dark or light; or brickPattern, concrete cast to a brick pattern and stained",
+   "options": [
+    "plain",
+    "brick",
+    "brickDark",
+    "brickLight",
+    "brickPattern"
+   ]
+  },
+  "tall.structure": {
+   "default": true,
+   "label": "Stronger concrete, larger columns, thicker walls",
+   "unit": "bool"
+  },
+  "tall.elevators": {
+   "default": true,
+   "label": "Faster elevators",
+   "unit": "bool"
+  },
+  "tall.mechanical": {
+   "default": true,
+   "label": "Water pressure zones, loop breaks, high fire zone",
+   "unit": "bool"
+  },
+  "tall.facade": {
+   "default": true,
+   "label": "Heavier walls and windows for the wind",
+   "unit": "bool"
+  },
+  "tall.labour": {
+   "default": true,
+   "label": "Labour lost to hoisting and crew travel",
+   "unit": "bool"
+  },
+  "tall.pumping": {
+   "default": true,
+   "label": "Concrete pumping",
+   "unit": "bool"
+  },
+  "tall.wallsFromStoreys": {
+   "default": 15
+  },
+  "tall.coreWallPerStorey": {
+   "default": 0.001639344262295082
+  },
+  "tall.shearWallPerStorey": {
+   "default": 0.0021803278688524593
+  },
+  "tall.loadFactor": {
+   "default": 1.3
+  },
+  "tall.edgeTributary": {
+   "default": 3.5
+  },
+  "tall.columnSteel": {
+   "default": 0.02
+  },
+  "tall.elevatorTime": {
+   "default": 35
+  },
+  "tall.elevatorBaseSpeed": {
+   "default": 1.75
+  },
+  "tall.elevatorSpeeds": {
+   "default": [
+    1,
+    1.75,
+    2.5,
+    3.5,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  "tall.waterMax": {
+   "default": 550
+  },
+  "tall.waterMin": {
+   "default": 250
+  },
+  "tall.loopHeight": {
+   "default": 100
+  },
+  "tall.hoseMin": {
+   "default": 690
+  },
+  "tall.hoseMax": {
+   "default": 1207
+  },
+  "tall.standpipeMax": {
+   "default": 2070
+  },
+  "tall.windFrom": {
+   "default": 45
+  },
+  "tall.labourPerFloor": {
+   "default": 0.01
+  },
+  "tall.labourFromStoreys": {
+   "default": 15
+  },
+  "tall.pumpedShare": {
+   "default": 0.2
+  },
+  "tall.pumpedPerStorey": {
+   "default": 0.018
+  },
+  "rules.treeSoilDepth": {
+   "default": 1
+  },
+  "rules.part9Storeys": {
+   "default": 3
+  },
+  "rules.maxTowerPlate": {
+   "default": 750,
+   "label": "Max tower floorplate",
+   "unit": "m2"
+  },
+  "rules.tallFromStoreys": {
+   "default": 12,
+   "label": "Tall building above (storeys)",
+   "unit": "n"
+  },
+  "rules.scissorFromStoreys": {
+   "default": 6,
+   "label": "Scissor stairs make sense from (storeys)",
+   "unit": "n"
+  },
+  "rules.towerFromStorey": {
+   "default": 0,
+   "label": "Tower floors from storey (0 = above the base)",
+   "unit": "n"
+  },
+  "rules.maxSuiteDepth": {
+   "default": 12,
+   "label": "Max unit depth from a window",
+   "unit": "m"
+  },
+  "rules.centralPlantSuites": {
+   "default": 100
+  },
+  "rules.boosterOverStoreys": {
+   "default": 6
+  },
+  "rules.highBuildingFloor": {
+   "default": 18
+  },
+  "rules.voiceOver": {
+   "default": 36
+  },
+  "rules.standpipeStoreys": {
+   "default": 3
+  },
+  "rules.standpipeHeight": {
+   "default": 14
+  },
+  "rules.generatorKw": {
+   "default": 100
+  },
+  "rules.generatorKwPerM": {
+   "default": 6.5
+  },
+  "rules.largeServiceSuites": {
+   "default": 60
+  },
+  "rules.transformerOverKva": {
+   "default": 300
+  },
+  "rules.kvaPerSuite": {
+   "default": 5
+  },
+  "rules.commercialKvaPerM2": {
+   "default": 0.05
+  },
+  "rules.kvaPerElevator": {
+   "default": 20
+  },
+  "rules.parcelFit": {
+   "default": 0.05
+  },
+  "rules.retailMinFrontage": {
+   "default": 20
+  },
+  "rules.multiplexServiceSuites": {
+   "default": 8
+  },
+  "rules.wetGroupsPerStack": {
+   "default": 2
+  },
+  "rules.suiteFeederRun": {
+   "default": 20
+  },
+  "rules.alarmDevicesPerSuite": {
+   "default": 2
+  },
+  "rules.alarmDevicesPerFloor": {
+   "default": 4
+  },
+  "rules.serviceVolts": {
+   "default": 208
+  },
+  "rules.smallHomeServices": {
+   "default": 0.5
+  },
+  "rules.smallHomeArea": {
+   "default": 20
+  },
+  "rules.smallHomeFullArea": {
+   "default": 30
+  },
+  "bylaw.type": {
+   "default": "auto",
+   "label": "Check yards against typical by-law setbacks for this building type (none = no check)",
+   "unit": ""
+  },
+  "bylaw.setbacks": {
+   "hidden": true
+  },
+  "guidelines.use": {
+   "default": "auto",
+   "label": "Check the massing against",
+   "options": [
+    "auto",
+    "midRise",
+    "midRiseTaller",
+    "tall",
+    "none"
+   ],
+   "optionLabels": {
+    "auto": "Auto (by height against the street width)",
+    "midRise": "Mid-rise",
+    "midRiseTaller": "Mid-rise taller than the street (deep lot, 3.1c)",
+    "tall": "Tall building",
+    "none": "None"
+   }
+  },
+  "guidelines.streetWidth": {
+   "default": 0,
+   "label": "Street width (0 = measured in front of a picked lot; enter Official Plan Map 3’s to use it)",
+   "unit": "m"
+  },
+  "guidelines.rules": {
+   "hidden": true
+  },
+  "spatialSeparation": {
+   "hidden": true
+  },
+  "sprinklers.system": {
+   "default": true,
+   "label": "Sprinkler system throughout",
+   "unit": "bool"
+  },
+  "sprinklers.windowSprinklers": {
+   "default": 0,
+   "label": "Window sprinklers (protected windows)",
+   "unit": "n"
+  },
+  "beyondLotLine.left": {
+   "default": 0,
+   "label": "Left side",
+   "unit": "m"
+  },
+  "beyondLotLine.right": {
+   "default": 0,
+   "label": "Right side",
+   "unit": "m"
+  },
+  "beyondLotLine.rear": {
+   "default": 0,
+   "label": "Rear",
+   "unit": "m"
+  },
+  "egress.regime": {
+   "default": "corridor",
+   "label": "Approach",
+   "options": [
+    "corridor",
+    "pointAccess",
+    "manual",
+    "private"
+   ],
+   "optionLabels": {
+    "corridor": "Corridor (2 stairs)",
+    "pointAccess": "Point access (single stair per core)",
+    "manual": "Manual (core inputs + %)",
+    "private": "No common core (private entries and stairs)"
+   }
+  },
+  "egress.corridorWidth": {
+   "default": 1.8,
+   "label": "Corridor width",
+   "unit": "m"
+  },
+  "egress.corridorLengthFactor": {
+   "default": 0.8,
+   "label": "Corridor length (share of long side)",
+   "unit": "pct"
+  },
+  "egress.corridorStairs": {
+   "default": 2,
+   "label": "Stairs (corridor)",
+   "unit": "n"
+  },
+  "egress.exteriorStair": {
+   "default": false,
+   "label": "An open steel exit stair outside, as the second way out",
+   "unit": "bool"
+  },
+  "egress.exteriorStairLanding": {
+   "default": 5,
+   "label": "Its landings per floor (m²)",
+   "unit": "m2"
+  },
+  "egress.exteriorStairAt": {
+   "default": "auto",
+   "label": "Drawn at which end of the rear wall",
+   "options": [
+    "auto",
+    "left",
+    "right"
+   ],
+   "optionLabels": {
+    "auto": "Auto (right, clear of a rear porch)",
+    "left": "Left, seen from the street",
+    "right": "Right, seen from the street"
+   }
+  },
+  "egress.coreLobbyArea": {
+   "default": 10,
+   "label": "Lobby per core (point access)",
+   "unit": "m2"
+  },
+  "egress.maxPlatePerCore": {
+   "default": 450,
+   "label": "Max floor area per core",
+   "unit": "m2"
+  },
+  "townhouse": {
+   "default": null
+  },
+  "egress.layout": {
+   "default": null,
+   "label": "Form of the typical floor (a drawing only, no cost)",
+   "options": [
+    "corridor",
+    "crossHall",
+    "compact",
+    "wrap",
+    "point"
+   ]
+  },
+  "site.outline": {
+   "default": null,
+   "label": "Outline of the site in lot coordinates, [[x, y], ...]",
+   "unit": ""
+  }
+ },
+ "rows": {
+  "stepbacks": {
+   "about": "A row for each storey where the outline changes. The figures are the total stepback from the ground outline (lot less setbacks), not from the floor below. A side left out carries over from the row before; a negative figure reaches out past the outline.",
+   "fields": {
+    "fromStorey": [
+     "Storey it starts at (1 is the ground floor)",
+     "n"
+    ],
+    "front": [
+     "Front",
+     "m"
+    ],
+    "rear": [
+     "Rear",
+     "m"
+    ],
+    "left": [
+     "Left, seen from the street",
+     "m"
+    ],
+    "right": [
+     "Right",
+     "m"
+    ],
+    "cut": [
+     "Corner cut, with shape cutCorners",
+     "m"
+    ],
+    "cutAt": [
+     "Which corners are cut",
+     [
+      "all",
+      "front",
+      "rear",
+      "left",
+      "right",
+      "frontLeft",
+      "frontRight",
+      "rearLeft",
+      "rearRight"
+     ]
+    ]
+   }
+  },
+  "useMix": {
+   "about": "What is on each floor. Keys: basement, commercial, residential, ground, or one floor (L2, B1), which overrides its band. One row a use. Give an area or a share; the row with neither takes the rest. Areas here include the row's share of stairs, elevators and halls: to enter areas as drawn, use `drawn.floors` in the building file instead.",
+   "fields": {
+    "use": [
+     "The use",
+     [
+      "residential",
+      "residentialLobby",
+      "retail",
+      "office",
+      "amenity",
+      "loading",
+      "garbage",
+      "bikes",
+      "storage",
+      "mechanical",
+      "parking"
+     ]
+    ],
+    "area": [
+     "Area",
+     "m2"
+    ],
+    "share": [
+     "Share of the floor",
+     "pct"
+    ],
+    "frontage": [
+     "Length along the street",
+     "m"
+    ]
+   }
+  },
+  "suites.suiteTypes": {
+   "about": "The homes, one row a type. The shares (mix) add to 1. The engine divides the floor left for homes by these areas to count the homes, so compare its count with yours.",
+   "fields": {
+    "id": [
+     "A short name",
+     ""
+    ],
+    "name": [
+     "Its name",
+     ""
+    ],
+    "area": [
+     "Average area of one home",
+     "m2"
+    ],
+    "mix": [
+     "Share of the homes, by count",
+     "pct"
+    ],
+    "count": [
+     "How many (a note only)",
+     "n"
+    ],
+    "partitionLength": [
+     "Walls inside one home (studio 9, one bedroom 20, two 27, three 34)",
+     "m"
+    ],
+    "kitchenetteLength": [
+     "Kitchenette: length of cabinets",
+     "m"
+    ],
+    "kitchenetteCooktop": [
+     "Kitchenette: has a cooktop",
+     "bool"
+    ],
+    "rooms": [
+     "Rooms in one home: { bedroom, den, closet, fullBath, powder, kitchen, kitchenette, laundry }",
+     ""
+    ]
+   }
+  },
+  "balconies.rows": {
+   "about": "Balconies that differ by floor or face, in place of the per-face counts.",
+   "fields": {
+    "floors": [
+     "Storeys, such as \"2-5, 7\"",
+     ""
+    ],
+    "face": [
+     "Face",
+     [
+      "street",
+      "rear",
+      "left",
+      "right",
+      "corner"
+     ]
+    ],
+    "type": [
+     "Type",
+     [
+      "projecting",
+      "recessed",
+      "juliette"
+     ]
+    ],
+    "count": [
+     "How many a floor (0 = none there)",
+     "n"
+    ],
+    "width": [
+     "Width of each",
+     "m"
+    ],
+    "depth": [
+     "Depth",
+     "m"
+    ],
+    "on": [
+     "With an L or U: the outer walls or the notch's",
+     [
+      "outer",
+      "court"
+     ]
+    ],
+    "gallery": [
+     "An open walkway the homes are reached by",
+     "bool"
+    ],
+    "guard": [
+     "Length of railing as measured",
+     "m"
+    ]
+   }
+  },
+  "wall.faces": {
+   "about": "Walls that differ from the building's main cladding. Applied in order, each a share of the whole wall there.",
+   "fields": {
+    "face": [
+     "Face (blank = every face)",
+     [
+      "street",
+      "rear",
+      "left",
+      "right"
+     ]
+    ],
+    "floors": [
+     "Storeys, such as \"2-8\" (blank = every storey)",
+     ""
+    ],
+    "share": [
+     "Share of that wall (blank = all)",
+     "pct"
+    ],
+    "cladding": [
+     "Cladding",
+     [
+      "mixed",
+      "brick",
+      "metalPanel",
+      "metalSiding",
+      "precast",
+      "stucco",
+      "fibreCement",
+      "none",
+      "kept"
+     ]
+    ],
+    "backup": [
+     "Backup wall",
+     [
+      "steelStud",
+      "block",
+      "woodStud",
+      "none",
+      "icf"
+     ]
+    ]
+   }
+  },
+  "wall.extra": {
+   "about": "Outside wall the modelled outline leaves out (jogs, recesses, stair towers).",
+   "fields": {
+    "floors": [
+     "Storeys",
+     ""
+    ],
+    "length": [
+     "Extra length a floor",
+     "m"
+    ]
+   }
+  },
+  "wall.meets": {
+   "about": "Where another building of the same project stands against this one, so a wall is not priced twice.",
+   "fields": {
+    "floors": [
+     "Storeys",
+     ""
+    ],
+    "face": [
+     "Face",
+     [
+      "street",
+      "rear",
+      "left",
+      "right"
+     ]
+    ],
+    "as": [
+     "open: the floor runs on. theirs: the wall is the other building's. own: a blank wall of its own",
+     [
+      "open",
+      "theirs",
+      "own"
+     ]
+    ],
+    "at": [
+     "Start along the wall",
+     "m"
+    ],
+    "length": [
+     "Length",
+     "m"
+    ]
+   }
+  },
+  "egress.homeStairs": {
+   "about": "Stairs that belong to homes, and outside steps, one row a flight.",
+   "fields": {
+    "place": [
+     "Where",
+     [
+      "inside",
+      "outside"
+     ]
+    ],
+    "from": [
+     "Starts at (L1, B1 or grade)",
+     ""
+    ],
+    "to": [
+     "Ends at",
+     ""
+    ],
+    "count": [
+     "How many the same",
+     "n"
+    ],
+    "width": [
+     "Width",
+     "m"
+    ],
+    "risers": [
+     "Risers",
+     "n"
+    ],
+    "landing": [
+     "Landing area",
+     "m2"
+    ],
+    "x": [
+     "Drawing only: foot, from the left wall",
+     "m"
+    ],
+    "y": [
+     "Drawing only: foot, from the front wall",
+     "m"
+    ],
+    "dir": [
+     "Drawing only: the way it climbs",
+     [
+      "left",
+      "right",
+      "front",
+      "back"
+     ]
+    ]
+   }
+  },
+  "core.lowerStairs": {
+   "about": "Exit stairs that serve only some floors, beside the full-height ones.",
+   "fields": {
+    "from": [
+     "Storey it starts at (1 ground, 0 first level below grade)",
+     "n"
+    ],
+    "to": [
+     "Storey it ends at",
+     "n"
+    ]
+   }
+  },
+  "structure.openColumns": {
+   "about": "Concrete columns standing outside under the floors above.",
+   "fields": {
+    "count": [
+     "How many",
+     "n"
+    ],
+    "height": [
+     "Height",
+     "m"
+    ],
+    "width": [
+     "Width",
+     "m"
+    ],
+    "depth": [
+     "Depth",
+     "m"
+    ],
+    "round": [
+     "Diameter, if round",
+     "m"
+    ],
+    "floor": [
+     "Storey they stand on",
+     "n"
+    ]
+   }
+  },
+  "heritage.pieces": {
+   "about": "A kept wall of several heights.",
+   "fields": {
+    "length": [
+     "Length",
+     "m"
+    ],
+    "from": [
+     "Bottom",
+     "m"
+    ],
+    "to": [
+     "Top",
+     "m"
+    ]
+   }
+  }
+ },
+ "dynamic": {
+  "useMix": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
+  "allowances.halls": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$"
+ },
+ "groups": {
+  "site": {
+   "name": "Lot",
+   "hint": ""
+  },
+  "setbacks": {
+   "name": "Setbacks at grade",
+   "hint": ""
+  },
+  "sides": {
+   "name": "Side conditions",
+   "hint": ""
+  },
+  "neighbourHeight": {
+   "name": "Neighbour heights",
+   "hint": "Height above grade of the building next door on a party side. Blank = at least as tall as this one. Above it, the lot-line wall counts as exposed (no openings)."
+  },
+  "beyondLotLine": {
+   "name": "Street or lane past the lot line",
+   "hint": "For spatial separation in the Building Code (OBC 3.2.3.1): a side or rear wall may only be glazed up to a share set by its distance to the lot line. Where that side faces a lane or a flanking street, the distance runs to its centre line: enter half its width here. 0 = a neighbouring lot."
+  },
+  "demolition": {
+   "name": "Existing building to demolish",
+   "hint": "The floor area of whatever stands on the lot now and comes down: every floor above grade (any basement is in the rate). 0 = nothing to demolish; the line stays listed at $0."
+  },
+  "crashWall": {
+   "name": "Railway crash wall",
+   "hint": "A thick concrete wall beside a railway that keeps a derailed train out of the building. Where it stands in the basement it takes the place of the basement wall, so only the extra thickness is added. Its concrete, steel and forms are at the building’s own rates; the steel in it is a draft."
+  },
+  "heritage": {
+   "name": "Heritage wall kept",
+   "hint": "An old wall that stays while the building behind it goes. A temporary steel frame holds it (its steel goes with the height squared, because the wall stands free), on concrete ballast or on caissons of its own, one a frame. Then the solid wall is restored, its windows replaced and the wall tied to the new structure. Where it stands in for new wall, add a wall row with the cladding “Kept heritage wall” (Façade, with all inputs) so the new cladding and glass come out. Most rates are placeholders (draft)."
+  },
+  "services": {
+   "name": "Services",
+   "hint": "A Part 9 multiplex (three storeys or fewer, 600 m² or less) is priced with a standard 400 A underground hydro service. Where the street can’t carry it, Toronto Hydro needs an upgrade (a transformer or a line extension), several times the cost: set it once you know. Larger (Part 3) buildings add a central water loop, a booster pump, high-building systems, a larger water service or a transformer where each one’s cause is met (placeholder thresholds, listed in the assumptions). A fire pump comes in with a high building (homes on a floor over 18 m); street pressure really decides it, so set it once a hydrant flow test is known."
+  },
+  "geothermal": {
+   "name": "Geothermal boreholes",
+   "hint": "Used when heating is set to geothermal boreholes. The cost follows the metres drilled: boreholes × depth. Every figure here is a placeholder. A flag says when the boreholes don’t fit the site or cover only part of the need. Enter the pump room as mechanical area below grade."
+  },
+  "floors": {
+   "name": "Storeys",
+   "hint": ""
+  },
+  "heights": {
+   "name": "Floor-to-floor heights",
+   "hint": ""
+  },
+  "plateCap": {
+   "name": "Tower on a podium",
+   "hint": "For a tower of typical floors on a podium. The podium storeys keep their outline (the lot less the setbacks and any stepbacks). Every storey above them bigger than the max tower plate comes in by the same distance on each side until it is at that area, so the tower sits centred on the podium. Stepbacks still apply as the least on each side (a 3 m tower stepback, say), and a higher stepped floor smaller than the cap (a penthouse) keeps its own size. Podium 0 = the whole building is the tower. The cap is on the rectangle: an L or U notch comes off after. Plate 0 = none."
+  },
+  "stepbacks": {
+   "name": "Stepbacks",
+   "hint": "Total stepback from the base outline, from that storey up. Storey 1 = first floor above grade. Blank sides carry over from the row above. A negative figure is a floor reaching out past the base outline (a cantilever over a smaller floor below), as far as the lot line; its underside is priced as an insulated soffit. Corner cut: with the plan shape Cut corners, that storey’s own cut from there up (0 = square)."
+  },
+  "guidelines": {
+   "name": "City design guidelines",
+   "hint": "The City’s Mid-Rise (2025) and Tall Building (2013) design guidelines, as numbers with their sections. Raise flags, never block. Auto: a building no taller than the street is wide is checked as a mid-rise, a taller one as a tall building (the Tall Building Guidelines’ definition); up to 4 storeys, neither. The 2025 mid-rise guidelines were adopted by Planning and Housing Committee for evaluating applications, not by City Council (draft). Guidelines, not the zoning."
+  },
+  "shape": {
+   "name": "Plan shape",
+   "hint": "An L or U is the plate less a notch, from the storey you give up; the notch is placed on the plate at that storey, so an L or U tower sits on its podium (basements fill the outline; outside the building their roof is a deck at grade, priced as B1020d). L: the notch sits at one corner, width along the frontage, depth into the lot. U: a courtyard centred on one side. Stepbacks still trim the outside; the notch stays put. Courtyard walls glaze at the rear-face ratio; corridors run along each wing (placeholder). Tapered (wedge lots): the side walls follow the side lot lines, each coming in (or going out, below 0) by the amount given between the street wall and the rear wall; the street and rear walls stay straight. Party sides as usual; an exposed angled side is a blank wall on its lot line for now (draft). A stepped floor stays a rectangle inside the side walls. Cut corners: a tower’s near-oval plate; the corners come off at 45°, the cut given along each wall, on all four or the ones you pick (never on a party line, and basements stay square). A stepback row can give its storey its own cut. The cut walls glaze at the side ratio; no premium for the angled corners (placeholder)."
+  },
+  "roof": {
+   "name": "Roof",
+   "hint": "A gable roof goes over a rectangular, wood-framed top storey: a flat ceiling with an attic over it (floor areas don’t change), no parapet, and no overhang past a party line. Lower roofs stay flat. The pitch, overhang, covering and every pitched-roof rate are placeholders (draft)."
+  },
+  "belowGrade": {
+   "name": "Below grade",
+   "hint": "A below-grade garage usually takes as much of the site as it can. \"The site\" runs the basement levels to the property line less the shoring offset (600 mm minimum for soldier piles or caisson walls, up to about 900 mm), shored all round; on a party side it goes to the property line. The site is `site.outline`, or else the lot. The building above stays as entered; the garage roof outside it is a deck, and the site works follow the site too."
+  },
+  "useMix": {
+   "name": "Uses on each floor",
+   "hint": "Rows for the same floor share it. Give each use an area or a share; leave both blank on one row and it takes the rest. Frontage = metres of street face it occupies (the rest goes to the remainder row). A single-floor row (e.g. L2) overrides its band. With no commercial storeys the ground floor is residential (its own rows: lobby and units); retail on a lot under 20 m wide is flagged."
+  },
+  "suites": {
+   "name": "Unit mix",
+   "hint": "Share of units by count, average unit area, and metres of in-unit partition per unit (placeholder lengths; height follows the floor-to-floor height). Room lists and fixture sets are in data/assumptions/suite-types.js (placeholder values)."
+  },
+  "finishes": {
+   "name": "Finishes",
+   "hint": "Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js."
+  },
+  "shared": {
+   "name": "Shared kitchens & laundry",
+   "hint": ""
+  },
+  "parking": {
+   "name": "Parking",
+   "hint": "Stackers and car elevators are counted as entered, and only their machinery is priced (placeholder rates). They don’t change the number of stalls: set the area per stall to match. Add a pit as basement area."
+  },
+  "mobility": {
+   "name": "Bicycle parking",
+   "hint": ""
+  },
+  "wall": {
+   "name": "Wall build-up & window position",
+   "hint": "GEA and the areas by use are to the outside face, so wall thickness stays inside them; it only reduces the floor area that takes finishes. Window position splits the reveal between outside (sills, flashing, cladding returns) and inside (stools, drywall returns). Inline is the usual high-performance choice: least thermal bridging at the frame."
+  },
+  "glazing": {
+   "name": "Glazing",
+   "hint": "Each face’s glazing is a share of its wall. Punched windows sit on a 0.9 m sill, about the window width wide: stacked floor over floor, staggered (alternate floors shift) or grouped: the same windows gathered in twos or threes with a mullion between them and wide piers between groups, each group one ganged unit (one frame, sill and reveal round it), so less perimeter, sill and reveal for the same glass. The mullion width and its rate are placeholders (draft). Storefront stays as it is."
+  },
+  "bays": {
+   "name": "Bay windows",
+   "hint": "Bays and balconies go on floors with units (an amenity or office floor opts out). They share each face in equal slots."
+  },
+  "balconies": {
+   "name": "Balconies",
+   "hint": "Recessed balconies come off GEA and add back and return walls; their decks over enclosed rooms need waterproofing. Projecting balconies are outside GEA and need a thermal break at the slab edge. A Juliette is a guard across a door opening, with no platform. Rows: a face on the storeys a row names (e.g. 2-5, 7) takes its rows instead of the count and type above; several rows make a mix, laid along the wall in row order; count 0 = none there; blank width or depth = the defaults above. Cut corners (with that plan shape): the count is for the whole floor, shared among its cut corners; each corner’s balconies stand side by side on one platform along the cut, with a divider between them."
+  },
+  "porches": {
+   "name": "Porches",
+   "hint": "An open deck at the ground floor level outside the street or rear wall, outside GEA. Steps go down to grade from its outer edge at the end it is set to (one riser per riser height of the floor above grade), with a guard on the open edges where the drop is over 0.6 m. A ground floor bay on the same wall keeps its footprint."
+  },
+  "extras": {
+   "name": "Extras (what only some buildings have)",
+   "hint": "Items most buildings don’t have. Each is counted as entered and priced on its own line at a draft rate. No floor area changes."
+  },
+  "egress": {
+   "name": "Egress approach",
+   "hint": "Drives stairs, elevators and corridor or lobby area on unit floors. Point access = one stair and elevator per core; cores = largest unit floor ÷ max area per core. No common core = units entered from outside or by private stairs inside them (a sixplex): no common stair, corridor or lobby. Placeholder assumptions."
+  },
+  "core": {
+   "name": "Core (every floor)",
+   "hint": ""
+  },
+  "sprinklers": {
+   "name": "Sprinklers",
+   "hint": "A sprinkler system throughout is priced on all GEA, plus a control valve a floor and one water entry a building; a standpipe in each shared stair comes in over three storeys, or 14 m to the top ceiling. Small Part 9 buildings (the City’s sixplexes) have none, but protect openings near an exterior exit stair with window sprinklers: enter how many windows, priced per window plus one water supply set."
+  },
+  "doors": {
+   "name": "Common doors",
+   "hint": ""
+  },
+  "waste": {
+   "name": "Garbage chute",
+   "hint": "The chute drops from the top unit floor to the garbage room, with a chute room (tile floor, wall tile part way up, a hollow metal door) on each unit floor above it. Blank = one chute wherever there is a garbage room with units above it; 0 = none. Chute rooms sit inside the services allowance. The chute, intakes, controls and compactor are in the HVAC package."
+  },
+  "partitions": {
+   "name": "Partitions",
+   "hint": "Wall area on one face per m² of GEA. The overall ratio applies to every floor area except parking and retail / office, which take their own ratio (leave one blank and it uses the overall ratio). The measured walls (in-unit, stair and elevator enclosures, corridor walls) are backed out of the total and the rest is carried as other partitions. With the overall ratio blank there is no total; the Quantities tab shows what is measured. Units side by side (a stacked townhouse): from the storey given, a wall between each pair runs the full depth of the plate, in place of the usual estimate of walls between units."
+  },
+  "allowances": {
+   "name": "Net area allowances (share of GEA)",
+   "hint": ""
+  },
+  "structure": {
+   "name": "Structure (for trade quantities)",
+   "hint": "Turns areas into the units trades price in: m³ of ready-mix and placing, m² of formwork and finishing, kg of rebar (thickness × density). Rebar density is blank until you set it."
+  },
+  "tall": {
+   "name": "What height adds (towers)",
+   "hint": "What a tall concrete building needs that a short one doesn’t, each worked out from its own cause: the load on a column, the rise of the elevators, the water pressure, the wind and the climb. Nothing is added to a short building. Most of the figures are placeholders (draft). Turn one off to see what it costs."
+  },
+  "foundation": {
+   "name": "Foundations & excavation",
+   "hint": "A column grid over the lowest plate sets interior and perimeter pads; a strip footing runs under the perimeter walls; without a basement, a frost wall and stub columns. Shored = vertical cut at the shoring line; unshored = workspace plus a battered slope (bigger dig, more backfill). On auto each side is shored only if it is a party wall or its yard is too narrow to slope. With a depth to shale, digging in it costs more, its sound face is held by bolts and shotcrete, and footings or caissons can stand on it. With the groundwater above the dig, the raft is checked against water uplift and anchored where the building over it is too light (indicative depths: contours.nestforge.ca). Placeholder sizes."
+  },
+  "rules": {
+   "name": "Planning & daylight limits",
+   "hint": "Raise flags, never block. Tower plate limit applies to tall buildings on tower floors (Toronto 750 m², Tall Building Design Guidelines 3.2.1). Tower floors from storey 0 = the storeys above the base, read from the plates. Unit depth from a window wall is the daylight check."
+  },
+  "building": {
+   "name": "building",
+   "hint": ""
+  },
+  "siteLayer": {
+   "name": "siteLayer",
+   "hint": ""
+  },
+  "partyShare": {
+   "name": "partyShare",
+   "hint": ""
+  },
+  "siteWorks": {
+   "name": "siteWorks",
+   "hint": ""
+  },
+  "tgs": {
+   "name": "tgs",
+   "hint": ""
+  },
+  "terraces": {
+   "name": "terraces",
+   "hint": ""
+  },
+  "amenity": {
+   "name": "amenity",
+   "hint": ""
+  },
+  "bylaw": {
+   "name": "bylaw",
+   "hint": ""
+  },
+  "spatialSeparation": {
+   "name": "spatialSeparation",
+   "hint": ""
+  },
+  "townhouse": {
+   "name": "townhouse",
+   "hint": ""
+  }
+ }
+}

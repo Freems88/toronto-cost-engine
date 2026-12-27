@@ -1,0 +1,110 @@
+---
+name: price-a-building
+description: Estimate what an apartment building in Toronto would cost to build, from drawings or a description, using the Toronto cost engine. Use for an early construction cost, comparing options on a lot, or measuring a building for the public benchmark.
+---
+
+# Price a building
+
+You measure, the engine calculates. Never work out a cost yourself, and never fill a gap silently.
+
+If `price.js` isn't in the current folder, get the engine first: `git clone https://github.com/Freems88/toronto-cost-engine`.
+
+**Before you start, tell the person in one line:** the engine runs on this computer and sends nothing to NestForge or anyone else. What they share with you is covered by their AI provider's own terms. Don't look anything up online with details of their building unless they ask.
+
+## 1. See what you have
+
+- **Drawings:** list the pages. You need the site plan, every different floor plan, one section or elevation with heights, and the data sheet. Open only those. If a floor plan is missing, say so.
+- **A description only:** ask, in one message, for whatever is missing from this list: lot size, yards, storeys above and below grade, structure, homes by size, parking. Offer a usual figure for each, and mark every one used as assumed.
+- **Is it a fit?** Construction cost of one building in Toronto, 3 to about 50 storeys. If the person wants a tender price, a figure to sign, or another city, tell them the limits before you start.
+
+Look at the closest file in `examples/` for the shape of a file: `322-cosburn` (3 storeys, wood), `72-amroth` (6, wood), `2720-danforth` (8, mass timber), `1423-dufferin` (9, concrete), `23-greenbriar` (25, concrete tower with a garage). Copy the structure, never the figures.
+
+## 2. Measure
+
+Metres and square metres, to the outside face of the outside walls. Left and right are as seen from the street. Measure off the plans; use the architect's area table only as a check, because its definition is often different. Where an area is printed on a room or a floor, use it.
+
+| What | Where it goes | How |
+| --- | --- | --- |
+| Lot | `site.frontage`, `site.depth` | An odd-shaped lot: a rectangle of the same area and street frontage. Where that leaves a side or rear yard smaller than the drawn one, put the difference in `beyondLotLine` (`rear`, `left`, `right`), or the engine cuts the glass to what the code allows that close |
+| Outline | `setbacks` | Distance from each lot line to the building's largest low outline. The basement fills this outline |
+| A floor that is smaller | `stepbacks` | A row for each storey where the outline changes, starting at 1 for the ground floor. Each figure is measured from the outline above, never from the floor below. Pick rows so the floor's area matches the plan. A negative figure reaches past the outline: a building wider than its basement, or floors over a driveway |
+| Garage bigger than the building | `setbacks` | Make the outline the garage's, then step the ground floor in with a row `fromStorey: 1` |
+| L, U or cut corners | `shape` | `node price.js --find shape` |
+| Side walls | `sides` | `party` on the lot line against a neighbour, else `exposed`. The neighbour's height: `neighbourHeight` |
+| Storeys | `floors` | Put every floor above grade in `residential`, and 0 in `commercial`, when you describe floors one by one (below). Leave out a roof level that is only equipment. Count one that also has amenity rooms or homes, and say that the count is then one more than the architect's |
+| Heights | `heights` | Floor to floor: `groundFloor`, `residential` (the average above), `basement` |
+| Structure | `structure.aboveGrade` | If the drawings don't name it, **ask**. It moves the cost and you can't see it from the outside |
+| Concrete walls between homes | `structure.shearDemisingShare` | In a concrete building, the share of the walls between homes drawn as thick solid concrete. Can't tell: 0.6, assumed |
+| Stairs, elevators | `core` | How many, and the area of one of each (`stairArea`, `elevatorArea`), and shafts (`riserArea`) |
+| Homes | `suites.suiteTypes` | A row for each size: average area, share of the homes, rooms |
+| Glass | `glazing` | Share of each face that is window, as 0 to 1, by eye from the elevations. The system: `punched`, `windowWall` or `curtainWall`. With window wall, the solid part is priced as glass spandrel unless `glazing.claddedShare` says how much of it is brick, precast or metal |
+| Walls | `wall.cladding`, `wall.faces` | The main material, then rows for what differs by face and floor. Precast can be made to look like brick: `wall.precastFace` (`--find precast`) |
+| Balconies, bays | `balconies.rows`, `bays` | **Two bay windows a floor is the default.** If there are none, write `"bays": { "street": 0 }`. There are no balconies until you add them; say whether they are `recessed`, `projecting` or `juliette`. `"on": "court"` puts a row inside the notch of an L or U |
+| Extras | `extras`, `demolition` | Green roof, retaining walls, ramps; the floor area of any building that comes down |
+| Less common, but look for them | see `--find` | Stairs that serve only the lower floors (`core.lowerStairs`), columns under an open ground floor (`structure.openColumns`), wall in recesses the outline leaves out (`wall.extra`), paved drives (`siteWorks.driveShare`), a depth to shale (`foundation.shaleDepth`) |
+
+**What is on each floor** goes in `drawn.floors`, with areas as drawn. The engine shares out the stairs and halls:
+
+```json
+{
+  "params": {
+    "egress": { "regime": "manual" },
+    "allowances": { "circulation": 0.09, "services": 0 },
+    "floors": { "basement": 1, "commercial": 0, "residential": 8 }
+  },
+  "drawn": {
+    "floors": {
+      "B1": { "area": 610, "rooms": { "bikes": 100, "storage": 220 }, "rest": "mechanical" },
+      "L1": { "area": 640, "rooms": { "retail": 230, "garbage": 60, "loading": 80 }, "frontage": { "retail": 18, "residentialLobby": 5 } },
+      "L2-L8": { "area": 700, "homes": 560 }
+    },
+    "coreWall": 52, "elevatorStops": 9
+  }
+}
+```
+
+- `circulation` is the hall's share of a typical floor: hall m² ÷ floor m². The hall excludes stairs, elevators and shafts.
+- `homes` is the area of the homes on that floor, to the outside of the outside walls and the middle of the walls between homes. `rooms` are the others. `rest` is what fills any space left; without it, lobby.
+- Uses: `residential`, `residentialLobby`, `retail`, `office`, `amenity`, `loading`, `garbage`, `bikes`, `storage`, `mechanical`, `parking`. For a garage level, list its rooms and set `"rest": "parking"`.
+- `coreWall` is metres of stair and elevator wall on a typical floor, a shared wall once. `halls: { "B1": 34 }` is the hall you measured on a floor that differs from the typical one, such as a garage level or the top floor. Leave out what you can't measure.
+- The engine takes the stairs, elevators, shafts and halls off every floor, basements and the top one too. A warning that the rooms are more than the floor has usually means that floor's hall is smaller: give it in `halls`.
+
+For anything else, `node price.js --find <word>`. Don't guess an input's name.
+
+## 3. Run and check
+
+    node price.js my-building.json
+
+1. **Errors** stop the run and name the input. Fix the file. Never get round one by dropping something the building has.
+2. **Floor areas and homes.** Compare every floor and the number of homes with the drawings. More than 3% off means something was entered wrong: fix it before you look at the cost.
+3. **Warnings:** fix each one or explain it. Yards named under "Worth knowing" are the modelled ones. Check them against the site plan before you call one a by-law problem.
+4. **Left at a default:** go down the list. If the drawings show it, enter it. If not, it is an assumption to report.
+5. **Foundation:** the output names the one that was priced. If the soil report says otherwise, set `foundation.type`.
+6. Compare cost per m² with the closest example's. If it is more than about 25% away, find out why.
+
+A total that looks right can hide errors that cancel out. Check the biggest cost lines against the drawings one by one: wall area, glass, concrete walls between homes, homes, elevators.
+
+## 4. Report
+
+Lead with the build cost and its range, then cost per m² and per home. Then, briefly:
+
+- what drives it: two or three biggest parts
+- **what you assumed,** in plain words, starting with what matters most
+- what the drawings didn't show, and anything the engine can't draw
+- how much rests on draft rates (it is in the output)
+
+Say that it is an early estimate and not a quote. "Build cost" is trades and general conditions. It leaves out the builder's fee, insurance, contingencies and escalation, which the output gives apart, and all land, charges, fees and financing.
+
+To compare options, copy the file, change one thing, and compare the two results. A difference is more reliable than either total.
+
+If the person has their own prices, use them: `node price.js --rates <word>` gives the key, and they go under `rates` in the file.
+
+## 5. Offer to send it in
+
+If the building has a public filing and you measured it from drawings, ask once: **"Do you want to submit this building to the public benchmark?"** Say that it would be a GitHub issue anyone who can see the repository can read, that a person checks it first, and that it can carry their name. If they say no, or say nothing, leave it.
+
+If they say yes, ask for the name to credit (or none), and whether they agree to publish the measurements under CC BY 4.0. Then:
+
+    node price.js my-building.json --submit --drawings "City application 22 123456" --credit "Name" --agree
+
+Show them the file it writes. It leaves their own rates out unless they ask to include them. They open the issue themselves, or you do it once they've seen the file and said to send it. Never attach drawings.

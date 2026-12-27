@@ -1,0 +1,266 @@
+{
+ "name": "322 Cosburn Avenue",
+ "about": "Three-storey walk-up, wood frame, 12 homes. The two halves are modelled as one building on one lot. The double wall between them is priced as an ordinary wall between homes. Wood frame and brick are assumed, because the plans don't say. There are no sprinklers, because the code doesn't require them for three storeys at this size (OBC Part 9). The basement is longer than the floors above; the extra is split between front and rear. The 3rd floor's setback is modelled at the rear. Six flights of stairs are inside the homes. The window wells and the rear balcony are not priced. The cost includes 44 m² of retaining wall outside and 12 m² of separate sheds, measured or scaled off the drawings and priced at draft rates. The cost includes taking down 74 m² of older buildings, measured above grade (assumed).",
+ "measuredFrom": "City applications B0013/23TEY, A0605/26TEY and A0617/26TEY",
+ "estimateDate": "2026-12-22",
+ "params": {
+  "site": {
+   "frontage": 10.668,
+   "depth": 30.48
+  },
+  "setbacks": {
+   "front": 4.526143,
+   "rear": 7.246143,
+   "left": 1.2,
+   "right": 0.6
+  },
+  "sides": {
+   "left": "exposed",
+   "right": "exposed"
+  },
+  "floors": {
+   "basement": 1,
+   "commercial": 0,
+   "residential": 3
+  },
+  "heights": {
+   "basement": 2.972,
+   "groundFloor": 3.124,
+   "residential": 3.3055,
+   "groundAboveGrade": 0.686,
+   "parapet": 0.306,
+   "mechTransferExtra": 0
+  },
+  "bays": {
+   "street": 0
+  },
+  "stepbacks": [
+   {
+    "fromStorey": 1,
+    "front": 0.291857,
+    "rear": 0.291857
+   },
+   {
+    "fromStorey": 2,
+    "front": 0.291857,
+    "rear": 0.291857,
+    "left": -0.449856,
+    "right": -0.449856
+   },
+   {
+    "fromStorey": 3,
+    "front": 0.291857,
+    "rear": 0.634823,
+    "left": -0.449856,
+    "right": -0.449856
+   }
+  ],
+  "useMix": {
+   "basement": [
+    {
+     "use": "residential"
+    }
+   ],
+   "ground": [
+    {
+     "use": "residential"
+    }
+   ]
+  },
+  "egress": {
+   "regime": "private",
+   "exteriorStair": false,
+   "homeStairs": [
+    {
+     "place": "inside",
+     "from": "L1",
+     "to": "L2",
+     "count": 4
+    },
+    {
+     "place": "inside",
+     "from": "L2",
+     "to": "L3",
+     "count": 2
+    },
+    {
+     "place": "outside",
+     "from": "B1",
+     "to": "grade",
+     "count": 1,
+     "x": 0.23,
+     "y": -0.71,
+     "dir": "front",
+     "width": 0.914
+    },
+    {
+     "place": "outside",
+     "from": "B1",
+     "to": "grade",
+     "count": 1,
+     "x": 0.23,
+     "y": 19.034,
+     "dir": "back",
+     "width": 0.914
+    },
+    {
+     "place": "outside",
+     "from": "B1",
+     "to": "grade",
+     "count": 1,
+     "x": 7.67,
+     "y": -0.71,
+     "dir": "front",
+     "width": 0.914
+    },
+    {
+     "place": "outside",
+     "from": "B1",
+     "to": "grade",
+     "count": 1,
+     "x": 7.67,
+     "y": 19.034,
+     "dir": "back",
+     "width": 0.914
+    },
+    {
+     "place": "outside",
+     "from": "grade",
+     "to": "L1",
+     "count": 1,
+     "x": 2.49,
+     "y": -2.34,
+     "dir": "back",
+     "width": 1.22
+    },
+    {
+     "place": "outside",
+     "from": "grade",
+     "to": "L1",
+     "count": 1,
+     "x": 5.13,
+     "y": -2.34,
+     "dir": "back",
+     "width": 1.22
+    },
+    {
+     "place": "outside",
+     "from": "grade",
+     "to": "L1",
+     "count": 2,
+     "x": 1.72,
+     "y": 19.314,
+     "dir": "front",
+     "width": 2.51
+    }
+   ]
+  },
+  "core": {
+   "stairs": 0,
+   "elevators": 0,
+   "riserArea": 0
+  },
+  "allowances": {
+   "services": 0
+  },
+  "structure": {
+   "aboveGrade": "woodFrame",
+   "timberFromStorey": 1
+  },
+  "wall": {
+   "backup": "woodStud",
+   "cladding": "brick"
+  },
+  "sprinklers": {
+   "system": false,
+   "windowSprinklers": 0
+  },
+  "mobility": {
+   "bikeRequired": false
+  },
+  "suites": {
+   "suiteTypes": [
+    {
+     "id": "st",
+     "name": "Studio (31 m² on average)",
+     "count": 4,
+     "mix": 0.333333,
+     "area": 30.74,
+     "partitionLength": 9,
+     "rooms": {
+      "bedroom": 0,
+      "den": 0,
+      "closet": 1,
+      "fullBath": 1,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    },
+    {
+     "id": "1b",
+     "name": "1 bedroom (38 m² on average)",
+     "count": 2,
+     "mix": 0.166667,
+     "area": 37.83,
+     "partitionLength": 20,
+     "rooms": {
+      "bedroom": 1,
+      "den": 0,
+      "closet": 2,
+      "fullBath": 1,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    },
+    {
+     "id": "2b",
+     "name": "2 bedroom (53 m² on average)",
+     "count": 2,
+     "mix": 0.166667,
+     "area": 53.11,
+     "partitionLength": 27,
+     "rooms": {
+      "bedroom": 2,
+      "den": 0,
+      "closet": 3,
+      "fullBath": 2,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    },
+    {
+     "id": "3b",
+     "name": "3 bedroom (92 m² on average)",
+     "count": 4,
+     "mix": 0.333333,
+     "area": 91.82,
+     "partitionLength": 34,
+     "rooms": {
+      "bedroom": 3,
+      "den": 0,
+      "closet": 4,
+      "fullBath": 2,
+      "powder": 0,
+      "kitchen": 1,
+      "laundry": 1
+     }
+    }
+   ]
+  },
+  "demolition": {
+   "area": 74
+  },
+  "extras": {
+   "retainingWalls": 44,
+   "outbuildings": 12
+  }
+ },
+ "expected": {
+  "homes": 12,
+  "floorArea": 677,
+  "buildCost": 2900755
+ }
+}

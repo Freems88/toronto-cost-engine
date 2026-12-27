@@ -1,0 +1,74 @@
+# Toronto cost engine
+
+An early estimate of what an apartment building costs to build in Toronto, worked out from its shape. You describe the building: the lot, the storeys, what is on each floor, the walls and windows. The engine measures it and prices it, by part of the building and by trade.
+
+It is set up for people working with an AI. Point Claude (or another assistant) at this folder, give it drawings or a description, and ask what the building would cost. The steps it should follow are in [the skill](.claude/skills/price-a-building/SKILL.md).
+
+## Your information stays with you
+
+- **The engine runs on your computer and sends nothing**, to NestForge or anyone else. It makes no network calls, has no account and keeps no usage counts. A test fails if that ever changes.
+- **Your AI is separate.** Its provider sees whatever you give it, drawings included, under that provider's own terms.
+- **We only get what you choose to send.** If you submit a building, you open a GitHub issue yourself, or tell your AI to. Anyone who can see this repository can see the issue.
+
+## What it is for
+
+- A first cost for a building of 3 to about 50 storeys: walk-ups, mid-rises, mass timber, towers.
+- Comparing options on the same lot: one more storey, wood or concrete, a garage or none.
+- Seeing where the money goes, and what each figure rests on.
+
+## What it isn't for
+
+- **A tender, a loan, or anything someone has to sign.** Nobody has checked your building. Don't rely on it for a decision without a professional who has.
+- **Prices to the dollar.** Well over half the cost of a typical building rests on draft rates. Each one is marked.
+- **Anywhere but Toronto,** unless you replace the rates.
+- **Land, charges, fees, financing or profit.** This is the cost of construction only.
+- **Several buildings at once,** and shapes that are far from a rectangle, an L or a U. Those come out approximate.
+
+## Start
+
+You need [Node.js](https://nodejs.org) 18 or later. There is nothing to install.
+
+    node price.js examples/1423-dufferin.json     price a worked building
+    node price.js my-building.json                price yours
+    node price.js --find balcony                  look up an input
+    node price.js --rates brick                   look up a rate
+    npm test                                      check the engine works here
+
+A building is one small file. This is the least it takes:
+
+```json
+{
+  "name": "Corner site, six storeys",
+  "params": {
+    "site": { "frontage": 30, "depth": 40 },
+    "setbacks": { "front": 1, "rear": 7.5, "left": 0, "right": 3 },
+    "sides": { "left": "party", "right": "exposed" },
+    "floors": { "basement": 1, "commercial": 0, "residential": 6 },
+    "structure": { "aboveGrade": "concrete" }
+  }
+}
+```
+
+Everything is in metres and square metres. Whatever you leave out is filled with a usual figure, and the result lists the ones that matter. A name or a choice the engine doesn't know stops the run and says what was probably meant.
+
+## Use your own rates
+
+The rates here are a starting point. Yours are better. Find a rate's key with `--rates`, then add it to the building file in dollars per metric unit:
+
+    "rates": { "B2010.cladbrick": 610, "D10.item": 42000 }
+
+Your rates stay in your file.
+
+## How good is it?
+
+- The five buildings in `examples/` were measured from City filings and priced. The tests fail if any of them moves. They check that the engine still does what it did, and say nothing about real prices.
+- We have very few real contract prices to test against. If you have one, that is the most useful thing you could send.
+- With only the lot, footprint, storeys and structure, the total was typically 14% off our fully measured version of the same building, and sometimes far more. With each floor's uses, the stairs and the halls, it was typically 4%.
+
+## Send something back
+
+Corrections and measured buildings are welcome as issues. See [CONTRIBUTING.md](CONTRIBUTING.md). A building you measured can go on the [public benchmark](https://cost.nestforge.ca/benchmark), with your name on it.
+
+## Licence
+
+The code is under [Apache 2.0](LICENSE). The buildings in `examples/` are under [CC BY 4.0](examples/LICENSE.md). Other credits are in [NOTICE](NOTICE).
