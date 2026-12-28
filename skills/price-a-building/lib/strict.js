@@ -29,7 +29,7 @@ function check(params, S) {
     if (v === null) return;
     if (o.options) { if (!o.options.includes(v)) { const c = closest(String(v), o.options); errors.push(`${p}: "${v}" is not a choice. ${c ? `Did you mean "${c}"? ` : ''}Choices: ${o.options.join(', ')}.`); } return; }
     if (o.unit === 'bool') { if (typeof v !== 'boolean') errors.push(`${p}: ${JSON.stringify(v)} should be true or false.`); return; }
-    if (['m', 'm2', 'pct', 'n', 'x'].includes(o.unit)) {
+    if (['m', 'm2', 'm3', 'pct', 'n', 'x'].includes(o.unit)) {
       if (typeof v !== 'number' || !Number.isFinite(v)) errors.push(`${p}: ${JSON.stringify(v)} should be a number (metric, no unit written).`);
       else if (o.unit === 'pct' && v > 1) errors.push(`${p}: ${v} should be a share from 0 to 1 (${v / 100} for ${v}%).`);
     }
@@ -54,9 +54,9 @@ function check(params, S) {
         if (!isObj(v)) { errors.push(`${p}: should be an object, one entry a floor.`); continue; }
         const label = new RegExp(S.dynamic[p]);
         for (const [f, x] of Object.entries(v)) {
-          if (!label.test(f)) errors.push(`${p}: "${f}" is not a floor. Use basement, commercial, residential, ground, or one floor such as L2 or B1.`);
+          if (!label.test(f)) errors.push(`${p}: "${f}" is not a floor. Use ${S.dynamic[p].includes('basement') ? 'basement, commercial, residential, ground, or ' : ''}one floor such as L2 or B1.`);
           else if (S.rows[p]) rowsOf(`${p}.${f}`, x, S.rows[p]);
-          else value(`${p}.${f}`, x, { unit: 'm2' });
+          else { value(`${p}.${f}`, x, { unit: S.byFloor[p][1] }); if (p === 'heights.byFloor' && x > 8) warnings.push(`${p}.${f} is ${x} m. That is very tall for one floor: is it in feet?`); }
         }
         continue;
       }
@@ -83,9 +83,9 @@ function check(params, S) {
     for (const t of homes) if (t.area > 250) warnings.push(`suites.suiteTypes: "${t.name || t.id}" is ${t.area} m² on average. Is it in square feet?`);
   }
   const top = (at(params, 'floors.commercial') || 0) + (at(params, 'floors.residential') || 0), under = at(params, 'floors.basement') || 0;
-  for (const f of Object.keys(params.useMix || {})) {
+  for (const [group, o] of [['useMix', params.useMix], ['heights.byFloor', at(params, 'heights.byFloor')]]) for (const f of Object.keys(isObj(o) ? o : {})) {
     const n = Number(f.slice(1));
-    if ((/^L\d+$/.test(f) && n > top) || (/^B\d+$/.test(f) && n > under)) errors.push(`useMix.${f}: the building has ${top} floors above grade and ${under} below, so there is no ${f}.`);
+    if ((/^L\d+$/.test(f) && n > top) || (/^B\d+$/.test(f) && n > under)) errors.push(`${group}.${f}: the building has ${top} floors above grade and ${under} below, so there is no ${f}.`);
   }
   const none = (g) => { const f = params.floors || {}; return f[g] === 0; };
   const defaults = WORTH.filter((p) => at(params, p) == null && !(p === 'heights.commercial' && none('commercial')) && !(p === 'heights.basement' && none('basement'))).map((p) => {

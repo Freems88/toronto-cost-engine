@@ -2,7 +2,7 @@
 
 An early estimate of what an apartment building costs to build in Toronto, worked out from its shape. You describe the building: the lot, the storeys, what is on each floor, the walls and windows. The engine measures it and prices it, by part of the building and by trade.
 
-It is a plugin for Claude. Add it once, give Claude drawings or a description, and ask what the building would cost. The steps Claude follows are in [the skill](skills/price-a-building/SKILL.md), and another assistant can follow them too.
+Give Claude this repository's link with your drawings or a description, and ask what the building would cost. If you'll use it often, add it as a plugin. The steps Claude follows are in [the skill](skills/price-a-building/SKILL.md), and another assistant can follow them too.
 
 ## Your information stays with you
 
@@ -27,11 +27,17 @@ It is a plugin for Claude. Add it once, give Claude drawings or a description, a
 
 ## Start
 
-**In Claude**, on the web or in the desktop app:
+**In a Claude chat**, with nothing to install: attach your drawings or describe the building, and paste this in.
+
+    Use github.com/Freems88/toronto-cost-engine to price this building.
+
+If Claude says it can't open the link, your account may not let chats reach GitHub. Add the plugin instead.
+
+**As a plugin**, on the web or in the desktop app, so you only have to ask:
 
 1. Open [Customize, Plugins](https://claude.ai/customize/plugins), then **Add** and **Add marketplace**.
 2. Enter `Freems88/toronto-cost-engine`, and add **Toronto cost engine**.
-3. Start a chat, attach your drawings or describe the building, and ask what it would cost to build.
+3. In any chat, ask what your building would cost to build.
 
 It updates by itself if you turn on **Sync automatically** for it there.
 
@@ -74,6 +80,8 @@ The [open set](https://cost.nestforge.ca/benchmark.json) holds the Toronto build
 
     curl -o benchmark.json https://cost.nestforge.ca/benchmark.json
     node price.js my-building.json --benchmark benchmark.json
+
+In a chat, that download is often blocked. The engine still prices the building, and says it wasn't compared. On a paid Claude plan you can allow `cost.nestforge.ca` under Settings, Capabilities, Allowed websites.
 
 `--record` writes your own building in the same format.
 

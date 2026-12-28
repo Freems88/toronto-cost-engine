@@ -12,6 +12,7 @@ Everything is metric.
 - **Floor area above grade** leaves out the basements and any enclosed car parking above grade. Buildings with and without a garage are only comparable on this one.
 - **Homes area** is the homes alone: to the outside face of outside walls, the middle of the walls between homes, and the hall side of hall walls. Halls, stairs, elevators, lobby and shared rooms are out.
 - **Storeys** are those above grade. A roof level that holds only equipment isn't one.
+- **Declare any workaround.** If a tool can't take what is drawn and an input was bent to get round it, say which one, what is drawn and what was entered. A figure that only comes out right in total isn't measured.
 - **Measure off the plans.** An architect's area table often follows a different definition, set by the zoning by-law. Use it as a check, and say why it differs.
 
 ## What the build cost includes
@@ -71,6 +72,7 @@ A set is one JSON file: `format` (`toronto-building-benchmark`), `version` (1), 
 | `below` | What the basement holds, m²: the uses above, and `cars` for parking |  |
 | `parkingAbove` | Enclosed car parking above grade, m² |  |
 | `lotArea` | Lot area, m² |  |
+| `workarounds` | Inputs that aren't as drawn, because the engine couldn't take what is drawn: a list, each with `input`, `drawn`, `entered` and `effect`. Empty: none. Left out: the file doesn't say |  |
 | `ownRates` | How many of your own rates were used, never which |  |
 
 `floor` has to add up to `floorArea`, and `cost` and `cells` to `buildCost`, each within 1%.

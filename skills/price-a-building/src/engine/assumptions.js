@@ -97,7 +97,7 @@ const BFAssumptions = (() => {
         : lvl === 'throughout' ? `every washroom wall, ${(WTa.throughout || {}).fullBath} m² per full bath and ${(WTa.throughout || {}).powder} m² per powder room (DRAFT)`
         : `${WTa.tubSurround} m² tub / shower surround per full bath` + (lvl === 'vanity' ? ` + ${WTa.vanityWall} m² vanity wall per washroom` : '') + ' (DRAFT)'));
     }
-    if (chute.count) assumptions.push(`Garbage chute: ${chute.count} chute${chute.count > 1 ? 's' : ''}, a chute room of ${(p.waste || {}).roomArea} m² on each unit floor above the garbage room (inside the services allowance), tile floor, wall tile to ${(p.waste || {}).wainscotHeight} m and a hollow metal door (DRAFT)`);
+    if (chute.count) assumptions.push(`Garbage chute: ${chute.count} chute${chute.count > 1 ? 's' : ''}, ${chute.roomsPerFloor > 1 ? `${chute.roomsPerFloor} chute rooms` : 'a chute room'} of ${(p.waste || {}).roomArea} m² on each unit floor above the garbage room (inside the services allowance), tile floor, wall tile to ${(p.waste || {}).wainscotHeight} m and a hollow metal door (DRAFT)`);
     if (suites.count > 0 && quantities.obcPart !== 9) {
       const V = p.rules || {}, vent = (p.services && p.services.ventilation) === 'exhaust' ? 'exhaust fans in washrooms and kitchens' : 'an ERV in each unit';
       assumptions.push(`Services model (placeholder rules and rates ⚑, to set): plumbing by fixture from the units' rooms, stacks at ${V.wetGroupsPerStack ?? 2} wet rooms a stack ` +
@@ -116,6 +116,9 @@ const BFAssumptions = (() => {
         ...(S.high ? [`a ${n2(S.kw)} kW emergency generator`, `${S.voice ? 'voice communication' : 'no voice communication'} (top storey ${n2(S.topFloor)} m above grade; over ${S.voiceOver} m)`] : []),
         ...(S.high || S.pump ? [`${S.pump ? 'a' : 'no'} fire pump (${S.pumpChoice === 'auto' ? 'taken with a high building; street pressure decides it' : 'your choice'})`] : [])];
       const mx = quantities.serviceSuites <= (V.multiplexServiceSuites ?? 8);
+      const ST = p.stormwater || {}, tank = quantities.stormTankVolume || 0, kind = (ST.type || 'auto') === 'auto' ? (mx ? 'none' : p.floors.basement > 0 ? 'poured' : 'buried') : ST.type;
+      if (!SL.shared && tank > 0 && kind !== 'none') assumptions.push(`Stormwater tank: ${Math.round(tank * 10) / 10} m³, ${kind === 'poured' ? 'poured in the basement' : 'buried on the site'}${(ST.type || 'auto') === 'auto' ? ' (by whether there is a basement ⚑)' : ''}${
+        ST.volume != null && ST.volume !== '' ? ', as entered' : `: the lot × ${V.stormStorage ?? 0.035} m³ a m² ⚑, from the City's rule that a 100-year storm leaves no faster than a 2-year one`}. Its rates are placeholders ⚑`);
       if (!SL.shared && !mx) parts.push(
         `${n >= (V.largeServiceSuites ?? 60) ? 'larger' : 'standard'} water and sewer services (larger from ${V.largeServiceSuites ?? 60} units)`,
         `${S.kva > (V.transformerOverKva ?? 300) ? 'a' : 'no'} transformer or vault (estimated load ${n} units × ${V.kvaPerSuite ?? 5} + ${n2(S.commercial)} m² commercial × ${V.commercialKvaPerM2 ?? 0.05} + ${S.lifts} elevators × ${V.kvaPerElevator ?? 20} = ${n2(S.kva)} kVA; over ${V.transformerOverKva ?? 300})`);

@@ -47,8 +47,8 @@ const BFInputs = (() => {
     'porches.stairWidth': ['Porch step width', 'm', pos], 'porches.tread': ['Porch step tread', 'm', pos],
     'porches.guardHeight': ['Porch guard height', 'm'],
     'shared.kitchens': ['Shared kitchens', '', count(1000)], 'shared.kitchenLength': ['Shared kitchens: cabinet run', 'm'],
-    'shared.kitchenSinks': ['Shared kitchens: sinks', '', count(1000)], 'shared.washers': ['Shared washers', '', count(1000)], 'shared.dryers': ['Shared dryers', '', count(1000)],
-    'waste.chutes': ['Garbage chutes', '', count(100)], 'waste.roomArea': ['Chute room area', 'm2'],
+    'shared.kitchenSinks': ['Shared kitchens: sinks', '', count(1000)], 'shared.washers': ['Shared washers', '', count(1000)], 'shared.dryers': ['Shared dryers', '', count(1000)], 'shared.washrooms': ['Shared washrooms', '', count(1000)],
+    'waste.chutes': ['Garbage chutes', '', count(100)], 'waste.roomsPerFloor': ['Chute rooms on a floor', '', { integer: true, positive: true, max: 100 }], 'waste.roomArea': ['Chute room area', 'm2'],
     'waste.roomWidth': ['Chute room width', 'm'], 'waste.wainscotHeight': ['Chute room wall tile height', 'm'],
     'glazing.storefront': ['Storefront glazing', '%', share], 'glazing.street': ['Street face glazing', '%', share],
     'glazing.rear': ['Rear face glazing', '%', share], 'glazing.side': ['Side glazing', '%', share], 'glazing.claddedShare': ['Cladding between window wall', '%', share],
@@ -68,6 +68,7 @@ const BFInputs = (() => {
     'parking.areaPerStall': ['Area per parking stall', 'm2', pos],
     'parking.pitStackers': ['Spaces in pit stackers', '', count()], 'parking.puzzleStackers': ['Spaces in semi-automated stackers', '', count()],
     'parking.carElevators': ['Car elevators', '', count(100)],
+    'siteWorks.fenceLength': ['Fence length', 'm'], 'stormwater.volume': ['Stormwater tank', 'm3'], 'rules.stormStorage': ['Stormwater storage per m² of lot (m³)', ''],
     'siteWorks.hardscapeShare': ['Hardscape share', '%', share], 'siteWorks.driveShare': ['Drive and parking share', '%', share],
     'siteWorks.boulevardDepth': ['Boulevard depth', 'm'], 'siteWorks.streetTreeSpacing': ['Street tree spacing', 'm'],
     'demolition.area': ['Floor area to demolish', 'm2'],
@@ -170,7 +171,7 @@ const BFInputs = (() => {
     'egress.maxPlatePerCore': ['Maximum floor area per core', 'm2', pos],
   };
   const BIKE = { unitLong: 'long-term per unit', unitShort: 'short-term per unit', retailLong: 'retail long-term', retailShort: 'retail short-term', officeLong: 'office long-term', officeShort: 'office short-term' };
-  const BLANK = new Set(['belowGrade.wallLength', 'geothermal.boreholes', 'crashWall.top', 'crashWall.turn', 'neighbourHeight.left', 'neighbourHeight.right', 'heights.p1', 'heights.groundFloor', 'shape.at', 'shape.placedAt', 'bays.toStorey', 'balconies.toStorey', 'waste.chutes', 'terraces.privateDepth',
+  const BLANK = new Set(['siteWorks.fenceLength', 'stormwater.volume', 'belowGrade.wallLength', 'geothermal.boreholes', 'crashWall.top', 'crashWall.turn', 'neighbourHeight.left', 'neighbourHeight.right', 'heights.p1', 'heights.groundFloor', 'shape.at', 'shape.placedAt', 'bays.toStorey', 'balconies.toStorey', 'waste.chutes', 'terraces.privateDepth',
     'structure.rebarDensity', 'structure.shearDemisingShare', 'structure.aboveColumnShare', 'foundation.foundingDepth', 'foundation.groundwaterDepth', 'foundation.shaleDepth',
     'partitions.overallRatio', 'partitions.parkingRatio', 'partitions.commercialRatio']);
   const SKIP = new Set(['suites', 'useMix', 'stepbacks', 'bylaw', 'spatialSeparation', 'siteLayer', 'townhouse', 'guidelines.rules']);
@@ -372,6 +373,20 @@ const BFInputs = (() => {
     }
     if (p.allowances && isObj(p.allowances.halls)) for (const [band, v] of Object.entries(p.allowances.halls)) {
       if (v != null) E.field(['allowances', 'halls', band], v, `Hall, ${band}`, { unit: 'm2', def: null }, true);
+    }
+    if (p.heights && isObj(p.heights.byFloor)) for (const [fl, v] of Object.entries(p.heights.byFloor)) {
+      if (!/^[LB]\d+$/.test(fl)) { E.report(['heights', 'byFloor', fl], v, `Height, ${fl}`, '', { value: undefined, kind: 'notGroup', problem: `${quote(fl)} is not a floor such as L8 or B1` }); continue; }
+      if (v != null) E.field(['heights', 'byFloor', fl], v, `Height, ${fl}`, { unit: 'm', positive: true, def: null }, true);
+    }
+    const GF = p.glazing && p.glazing.faces;
+    if (GF != null) {
+      const okRow = (r) => isObj(r) && toNumber(r.share) >= 0 && (r.drawn == null || typeof r.drawn === 'boolean') && (r.face == null || r.face === '' || ['street', 'rear', 'left', 'right', 'court'].includes(r.face)) && (r.floors == null || r.floors === '' || /\d/.test(String(r.floors)));
+      if (!Array.isArray(GF)) { E.report(['glazing', 'faces'], GF, 'Glass by face', '', { value: undefined, kind: 'notGroup', problem: `${quote(GF)} is not a list of rows` }); E.set(['glazing', 'faces'], []); }
+      else {
+        const keep = GF.filter((r, i) => okRow(r) || (E.report(['glazing', 'faces', i], r, `Glass by face, row ${i + 1}`, '', { value: undefined, kind: 'notGroup', problem: 'needs a share, and a face of street, rear, left, right or court (or none)' }), false));
+        if (keep.length !== GF.length) E.set(['glazing', 'faces'], keep);
+        keep.forEach((r, i) => E.field(['glazing', 'faces', i, 'share'], r.share, `Glass by face, row ${GF.indexOf(r) + 1}, share`, { max: 1, def: 0 }));
+      }
     }
     if (isObj(p.useMix)) for (const [band, rows] of Object.entries(p.useMix)) {
       if (rows == null) continue;

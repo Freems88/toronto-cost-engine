@@ -10,7 +10,7 @@ const BFQuantities = (() => {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
       egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
       wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, tall } = ctx;
-    const SH = { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, ...(p.shared || {}) };
+    const SH = { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0, ...(p.shared || {}) };
     const amenityRooms = allocs.filter((u) => u.use === 'amenity' && u.area > EPS).length;
     const { siteArea, openA, hardA, driveA, softA, fenceL, boulevardA, streetTrees, demolitionA, siteShared } = ctx.works;
     const low = floors.some((f) => f.type === 'basement') ? floors.find((f) => f.type !== 'basement') : null;
@@ -27,6 +27,7 @@ const BFQuantities = (() => {
       obcPart: SL.column && SL.serviceClass ? SL.serviceClass.obcPart : above.length - (above.length > 1 && roofEnclosure(p, above[above.length - 1]) ? 1 : 0) <= ((p.rules || {}).part9Storeys ?? 3) && (ground ? plateAreaOf(ground) : 0) <= 600 + EPS ? 9 : 3,
       serviceSuites: SL.column && SL.serviceClass ? SL.serviceClass.suites || 0 : suites.count,
       serviceSprinklered: (SL.column && SL.serviceClass ? SL.serviceClass.sprinklered : p.sprinklers && p.sprinklers.system) ? 1 : 0,
+      stormTankVolume: (p.stormwater || {}).type === 'none' ? 0 : p.stormwater && p.stormwater.volume != null && p.stormwater.volume !== '' ? +p.stormwater.volume || 0 : (siteArea || 0) * ((p.rules || {}).stormStorage ?? 0.035),
       siteHardscapeArea: siteShared ? 0 : hardA, siteDriveArea: siteShared ? 0 : driveA, siteSoftscapeArea: siteShared ? 0 : softA, siteFenceLength: siteShared ? 0 : fenceL,
       boulevardArea: siteShared ? 0 : boulevardA, streetTrees: siteShared ? 0 : streetTrees, demolitionArea: siteShared ? 0 : demolitionA,
       footprint: ground ? plateAreaOf(ground) : 0,
@@ -205,12 +206,14 @@ const BFQuantities = (() => {
       chutes: chute.count,
       chuteLength: chute.length,
       chuteRooms: chute.rooms,
+      chuteIntakes: chute.intakes,
+      chuteEquipmentSets: chute.roomsPerFloor,
       chuteRoomTileArea: chute.roomArea,
       chuteRoomWallTileArea: chute.wallTile,
       paintedDoors: suites.entryDoors + suites.interiorDoors + doors.common + doors.exteriorMan,
       ceilingPaintArea: (areasByCategory.residential ? areasByCategory.residential.net : 0) +
         (areasByCategory.common ? areasByCategory.common.net : 0) + floors.reduce((s, f) => s + f.parts.circulation, 0),
-      plumbingFixtures: suites.fixtureCount + SH.kitchenSinks + SH.washers,
+      plumbingFixtures: suites.fixtureCount + SH.kitchenSinks + SH.washers + 2 * SH.washrooms,
     };
 
     const services = (() => {
@@ -315,7 +318,7 @@ const BFQuantities = (() => {
         perSuite, perFloor, stairs, alarmDevices, corridorArea, nonSuiteArea };
     })();
     Object.assign(quantities, {
-      fixtureWc: model.F.wc || 0, fixtureLavatory: model.F.lavatory || 0, fixtureTub: model.F.tubOrShower || 0,
+      fixtureWc: (model.F.wc || 0) + SH.washrooms, fixtureLavatory: (model.F.lavatory || 0) + SH.washrooms, fixtureTub: model.F.tubOrShower || 0,
       fixtureKitchenSink: (model.F.kitchenSink || 0) + SH.kitchenSinks, fixtureDishwasher: model.F.dishwasherConnection || 0, fixtureWasher: (model.F.washerBox || 0) + SH.washers,
       suiteFloors: model.suiteFloors, wetGroups: model.wetGroups, plumbingStacks: model.stacks,
       stackLength: model.stacks * model.stackRun, suiteFeederLength: model.feederLength, homeServiceSets: model.serviceSets, alarmDevices: model.alarmDevices,
@@ -324,7 +327,7 @@ const BFQuantities = (() => {
     });
     const M = model, Q = quantities, w = [];
     if (M.n > 0) {
-      w.push(`Fixtures from the units' rooms${SH.kitchenSinks || SH.washers ? ` and the shared ones (${SH.kitchenSinks} kitchen sinks, ${SH.washers} washers)` : ''}: ${Q.fixtureWc} water closets + ${Q.fixtureLavatory} lavatories + ${Q.fixtureTub} tubs or showers + ` +
+      w.push(`Fixtures from the units' rooms${SH.kitchenSinks || SH.washers || SH.washrooms ? ` and the shared ones (${SH.kitchenSinks} kitchen sinks, ${SH.washers} washers${SH.washrooms ? `, ${SH.washrooms} washrooms with a water closet and a lavatory each` : ''})` : ''}: ${Q.fixtureWc} water closets + ${Q.fixtureLavatory} lavatories + ${Q.fixtureTub} tubs or showers + ` +
         `${Q.fixtureKitchenSink} kitchen sinks + ${Q.fixtureDishwasher} dishwashers + ${Q.fixtureWasher} washer boxes = ${Q.plumbingFixtures}`);
       w.push(`Stacks = ⌈${M.wetGroups} wet rooms (full baths, powder rooms, kitchens) ÷ ${M.suiteFloors} unit floors ÷ ${n2(M.perStack)} a stack⌉ = ${M.stacks}; ` +
         `stack length = ${M.stacks} × (top of ${M.top.label} at ${n2(M.top.z0 + M.top.height)} m − lowest floor at ${n2(M.lowZ)} m) = ${n2(Q.stackLength)} m`);

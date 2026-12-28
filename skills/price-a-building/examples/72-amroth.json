@@ -1,6 +1,6 @@
 {
  "name": "72 Amroth Avenue",
- "about": "Six-storey apartment building, wood frame, 28 homes. This covers the six-storey building only. The fourplex and duplex behind it (6 homes, 612 m²) are not included. Based on the September 2024 rezoning drawings. The City has since offered the site to outside builders, so what gets built may differ. Light wood frame is assumed, because the drawings don't name a structure. The site is T-shaped. The lot is taken as the stem of the T, where this building stands. Stairs, elevator, lobby and garbage room are scaled from the plans. The courtyard is not priced. The cost includes 64 m² of green roof, measured or scaled off the drawings and priced at draft rates.",
+ "about": "Six-storey apartment building, wood frame, 28 homes. The glass is measured roughly off each elevation, floor by floor (assumed). This covers the six-storey building only. The fourplex and duplex behind it (6 homes, 612 m²) are not included. Based on the September 2024 rezoning drawings. The City has since offered the site to outside builders, so what gets built may differ. Light wood frame is assumed, because the drawings don't name a structure. The site is T-shaped. The lot is taken as the stem of the T, where this building stands. Stairs, elevator, lobby and garbage room are scaled from the plans. The courtyard is not priced. The cost includes 64 m² of green roof, measured or scaled off the drawings and priced at draft rates.",
  "measuredFrom": "City application 24 113744 STE 19 OZ",
  "estimateDate": "2026-12-22",
  "params": {
@@ -114,6 +114,52 @@
   "waste": {
    "chutes": 0
   },
+  "glazing": {
+   "faces": [
+    {
+     "face": "street",
+     "floors": "1",
+     "share": 0.35
+    },
+    {
+     "face": "street",
+     "floors": "2",
+     "share": 0.3
+    },
+    {
+     "face": "street",
+     "floors": "3-6",
+     "share": 0.4
+    },
+    {
+     "face": "rear",
+     "floors": "1",
+     "share": 0.24
+    },
+    {
+     "face": "rear",
+     "floors": "2",
+     "share": 0.32
+    },
+    {
+     "face": "rear",
+     "floors": "3-6",
+     "share": 0.38
+    },
+    {
+     "face": "left",
+     "floors": "1-6",
+     "share": 0.1,
+     "drawn": true
+    },
+    {
+     "face": "right",
+     "floors": "1-6",
+     "share": 0.09,
+     "drawn": true
+    }
+   ]
+  },
   "sprinklers": {
    "system": true,
    "windowSprinklers": 0
@@ -200,6 +246,6 @@
  "expected": {
   "homes": 28,
   "floorArea": 2331,
-  "buildCost": 8060674
+  "buildCost": 8030098
  }
 }

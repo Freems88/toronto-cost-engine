@@ -57,7 +57,8 @@ const BFSiteWorks = (() => {
       for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (bandA(mid) < pavedA) lo = mid; else hi = mid; }
       ({ near: sitePaved, far: sitePlanted } = bandSplit(siteOpen, ground.rects, hi));
     }
-    const fenceL = siteRing ? ringEdges(siteRing).filter((e) => e.face !== 'street').reduce((a, e) => a + segOutside(e.a, e.b, groundRects), 0) : siteOpen.reduce((a, r) => a + (r.x0 < EPS ? r.y1 - r.y0 : 0) + (r.x1 > p.site.frontage - EPS ? r.y1 - r.y0 : 0)
+    const fenceDrawn = SW.fenceLength != null && SW.fenceLength !== '' ? Math.max(0, +SW.fenceLength || 0) : null;
+    const fenceL = fenceDrawn != null ? fenceDrawn : siteRing ? ringEdges(siteRing).filter((e) => e.face !== 'street').reduce((a, e) => a + segOutside(e.a, e.b, groundRects), 0) : siteOpen.reduce((a, r) => a + (r.x0 < EPS ? r.y1 - r.y0 : 0) + (r.x1 > p.site.frontage - EPS ? r.y1 - r.y0 : 0)
       + (r.y1 > p.site.depth - EPS ? r.x1 - r.x0 : 0), 0);
     const streets = lotStreets(p);
     const measuredBlvd = SW.boulevardMeasured !== false && streets && streets.front ? streets.front : null;
@@ -70,7 +71,7 @@ const BFSiteWorks = (() => {
       siteRing ? `Open site = site outline ${n2(siteArea)} (${siteFrom === 'parcel' ? 'the picked parcel' : siteFrom === 'outline' ? 'as entered' : 'the lot'}) − ground floor ${n2(fpInSite)} = ${n2(openA)} m²`
         : `Open site = lot ${n2(p.site.frontage * p.site.depth)} − ground floor ${n2(ground ? plateAreaOf(ground) : 0)} = ${n2(openA)} m²`,
       `Hardscape ${Math.round((SW.hardscapeShare || 0) * 100)}% = ${n2(hardA)} m²; drive and parking ${Math.round((SW.driveShare || 0) * 100)}% = ${n2(driveA)} m²; softscape the rest = ${n2(softA)} m² (placeholder shares)`,
-      `Fencing along the open site's side and rear ${siteRing ? 'sides of the site outline' : 'lot lines'} = ${n2(fenceL)} m`,
+      fenceDrawn != null ? `Fencing as entered = ${n2(fenceL)} m` : `Fencing along the open site's side and rear ${siteRing ? 'sides of the site outline' : 'lot lines'} = ${n2(fenceL)} m`,
       `Boulevard = ${n2(p.site.frontage)} m frontage × ${n2(blvdDepth)} m${measuredBlvd ? ` (measured in front: right-of-way ${n2(measuredBlvd.row)} m − ${n2(measuredBlvd.pavement)} m pavement (placeholder ⚑), ÷ 2)` : ''} = ${n2(boulevardA)} m²; street trees ⌊${n2(p.site.frontage)} ÷ ${n2(SW.streetTreeSpacing || 0)}⌋ = ${streetTrees}`,
       `Demolition: existing floor area entered = ${n2(demolitionA)} m² (above-grade floors; any basement is in the rate${demolitionA > 0 ? '' : '; 0 = nothing to demolish'})`,
     ];

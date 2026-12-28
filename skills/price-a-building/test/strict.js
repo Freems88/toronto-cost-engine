@@ -28,6 +28,17 @@ stops((f) => { f.params.suites = { suiteTypes: [{ id: '1b', area: 50, mix: 0.5 }
 stops((f) => { f.rates = { 'B2010.cladbricks': 600 }; }, /Did you mean "B2010\.cladbrick"/);
 stops((f) => { f.params.foundation = { type: 'caissons' }; }, /need foundation\.shaleDepth/);
 stops((f) => { f.param = {}; }, /Did you mean "params"/);
+stops((f) => { f.params.heights = { byFloor: { roof: 6 } }; }, /"roof" is not a floor/);
+stops((f) => { f.params.heights = { byFloor: { L9: 6 } }; }, /there is no L9/);
+stops((f) => { f.params.glazing = { faces: [{ face: 'west', share: 0.2 }] }; }, /"west" is not a choice/);
+stops((f) => { f.stage = 'Finished'; }, /stage: "Finished" is not a choice/);
+stops((f) => { f.structureAssumed = 'yes'; }, /structureAssumed: true or false/);
+stops((f) => { f.workarounds = 'none'; }, /workarounds: should be a list/);
+stops((f) => { f.workarounds = [{ input: 'wall.extra', drawn: 'a curve' }]; }, /row 1: entered should be a line of text/);
+stops((f) => { f.workarounds = [{ input: 'wall.curve', drawn: 'a', entered: 'b' }]; }, /no input called "wall\.curve"/);
+stops((f) => { f.workarounds = [{ input: 'wall.extra', drawn: 'a', entered: 'b', why: 'c' }]; }, /there is no "why"/);
+const bent = copy(); bent.workarounds = [{ input: 'heights.residential', drawn: 'a sloped roof', entered: 'its average height' }];
+assert.ok(price(bent).workarounds.length === 1 && price(bent).buildCost.amount === price(copy()).buildCost.amount && !price(copy()).workaroundsDeclared, 'a workaround is said and moves nothing'); n++;
 const feet = copy(); feet.params.site = { frontage: 160, depth: 200 };
 assert.ok(price(feet).warnings.some((x) => /in feet/.test(x)), 'a lot in feet is questioned'); n++;
 
@@ -50,6 +61,6 @@ assert.strictEqual(cli('--submit', '--agree').status, 1); n++;
 assert.strictEqual(cli('--submit', '--agree', '--drawings', 'City application 1').status, 0); n++;
 const sent = JSON.parse(fs.readFileSync(path.join(dir, 'mine.submission.json'), 'utf8'));
 assert.ok(!JSON.stringify(sent).includes('cladbrick') && sent.ratesIncluded === false && sent.licence === 'CC-BY-4.0'); n++;
-for (const w of ['balcony', 'stairs', 'windows', 'structure', 'garage']) { const o = spawnSync(process.execPath, [path.join(__dirname, '..', 'price.js'), '--find', w], { encoding: 'utf8' }).stdout; assert.ok(o.length > 40 && !/Nothing matches/.test(o), `--find ${w}`); n++; }
+for (const w of ['balcony', 'stairs', 'windows', 'structure', 'garage', 'height', 'washroom', 'fence']) { const o = spawnSync(process.execPath, [path.join(__dirname, '..', 'price.js'), '--find', w], { encoding: 'utf8' }).stdout; assert.ok(o.length > 40 && !/Nothing matches/.test(o), `--find ${w}`); n++; }
 fs.rmSync(dir, { recursive: true });
 console.log(`strict: ${n} checks passed`);

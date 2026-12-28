@@ -2,7 +2,7 @@
 const BFRoofs = (() => {
   const inNode = typeof module !== 'undefined' && typeof require === 'function';
   const { ringArea, ringBbox, ringClipRect, ringAreaIn, slantPart, bbox, diffList, edgeRect, intervalsMinus, bandSplit, rArea, rInter, faceLine, ringInset, ringOf, plateAreaOf, clipConvex, diffConvex, ringsArea, edgeLine, edgeNormal, lineIn, segLine } = inNode ? require('../plan.js') : BFPlan;
-  const { mixFor, hasSuites, roofEnclosure } = inNode ? require('../uses.js') : BFUses;
+  const { mixFor, hasSuites } = inNode ? require('../uses.js') : BFUses;
   const { EPS, n2, overPlate, onPartyLine } = inNode ? require('./common.js') : BFCommon;
 
   const insideStrip = (e, t = 0.01) => (e.face === 'street' ? { x0: e.a, x1: e.b, y0: e.coord, y1: e.coord + t }
@@ -87,7 +87,7 @@ const BFRoofs = (() => {
     exposedArea -= standing;
     const roofKind = !above ? 'roof' : hasSuites(p, above) ? 'private'
       : mixFor(p, above).some((m) => m.use === 'amenity') ? 'amenity'
-        : p.amenity && p.amenity.roofDeck && roofEnclosure(p, above) ? 'amenity' : 'roof';
+        : deckBeside(p, above) ? 'amenity' : 'roof';
     const roofFormula = above
       ? `${plateF} − ${n2(fl.rects.reduce((a, x) => a + overPlate(x, above.rects), 0))} under ${above.label}` + (standing > EPS ? ` − ${n2(standing)} under ${above.label} bays` : '')
       : plateF;
@@ -111,8 +111,10 @@ const BFRoofs = (() => {
       geom: { kind: 'h', z: fl.z1, rects: exposedRects } });
   }
 
+  const DECK_BESIDE = new Set(['mechanical', 'storage', 'residentialLobby', 'garbage', 'bikes']);
+  const deckBeside = (p, above) => !!(p.amenity && p.amenity.roofDeck) && above.type === 'residential' && above.storey > 1 && mixFor(p, above).every((m) => DECK_BESIDE.has(m.use));
   const kindBeside = (p, above) => (!above ? 'roof' : hasSuites(p, above) ? 'private' : mixFor(p, above).some((m) => m.use === 'amenity') ? 'amenity'
-    : p.amenity && p.amenity.roofDeck && roofEnclosure(p, above) ? 'amenity' : 'roof');
+    : deckBeside(p, above) ? 'amenity' : 'roof');
   const grown = (ring, d) => (d > EPS ? ringInset(ring, () => -d) : ring);
 
   function cutRoof(ctx, fl, above, base, plateF) {
@@ -146,7 +148,7 @@ const BFRoofs = (() => {
     if (above && above.taper) return taperStrips(ctx, fl, above, base, plateF);
     const under = aboveRects.length ? ringAreaIn(fl.ring, aboveRects) : 0, area = ringArea(fl.ring) - under;
     if (!(area > EPS)) return;
-    const amenity = !!above && (mixFor(p, above).some((m) => m.use === 'amenity') || (p.amenity && p.amenity.roofDeck && roofEnclosure(p, above)));
+    const amenity = !!above && (mixFor(p, above).some((m) => m.use === 'amenity') || deckBeside(p, above));
     const holes = aboveRects.map((x) => ringClipRect(fl.ring, x)).filter((h) => h.length >= 3 && Math.abs(ringArea(h)) > EPS);
     add({ ...base, tag: 'roof', area, formula: above ? `${plateF} − ${n2(under)} under ${above.label}` : plateF,
       amenityDeck: amenity ? { room: above.rects, plate: fl.rect, roomFloor: above.label } : undefined,
@@ -272,8 +274,9 @@ const BFRoofs = (() => {
     }
   }
 
-  function amenityDecks({ p, surfaces, add, suites }) {
+  function amenityDecks({ p, surfaces, add, suites, warnings }) {
     const Pa = p.amenity;
+    if (Pa.roofDeck && warnings && !surfaces.some((x) => x.amenityDeck)) warnings.push('The shared roof deck is not in the price: it needs open roof beside a top floor that holds only mechanical, storage, lobby, garbage or bike rooms.');
     for (const s of surfaces.filter((x) => x.amenityDeck)) {
       if (s.amenityDeck.roomRing) {
         const { roomRing, plateRing, roomFloor } = s.amenityDeck, avail = s.area, need = Math.max(Pa.outdoorMin, Pa.outdoorPerSuite * suites.count), deck = Math.min(avail, need);

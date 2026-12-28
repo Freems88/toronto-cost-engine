@@ -554,9 +554,14 @@
    "label": "Chutes (blank = one if there is a garbage room)",
    "unit": "n"
   },
+  "waste.roomsPerFloor": {
+   "default": 1,
+   "label": "Chute rooms on a floor (the chutes share one)",
+   "unit": "n"
+  },
   "waste.roomArea": {
    "default": 3,
-   "label": "Chute room per floor",
+   "label": "Area of a chute room",
    "unit": "m2"
   },
   "waste.roomWidth": {
@@ -592,6 +597,11 @@
   "shared.dryers": {
    "default": 0,
    "label": "Shared dryers",
+   "unit": "n"
+  },
+  "shared.washrooms": {
+   "default": 0,
+   "label": "Shared washrooms (a toilet and a sink each)",
    "unit": "n"
   },
   "glazing.storefront": {
@@ -808,6 +818,11 @@
    "default": 0,
    "label": "Car elevators",
    "unit": "n"
+  },
+  "siteWorks.fenceLength": {
+   "default": null,
+   "label": "Fence at the side and rear lot lines (blank = all of the open ones; 0 = none)",
+   "unit": "m"
   },
   "siteWorks.hardscapeShare": {
    "default": 0.35,
@@ -1076,6 +1091,27 @@
     "yes",
     "no"
    ]
+  },
+  "stormwater.type": {
+   "default": "auto",
+   "label": "Where it is",
+   "options": [
+    "auto",
+    "poured",
+    "buried",
+    "none"
+   ],
+   "optionLabels": {
+    "auto": "By size and basement",
+    "poured": "Poured concrete, in the building",
+    "buried": "Buried on the site",
+    "none": "None"
+   }
+  },
+  "stormwater.volume": {
+   "default": null,
+   "label": "What it holds (blank = by the size of the lot)",
+   "unit": "m3"
   },
   "geothermal.boreholes": {
    "default": null,
@@ -1915,6 +1951,11 @@
   "tall.pumpedPerStorey": {
    "default": 0.018
   },
+  "rules.stormStorage": {
+   "default": 0.035,
+   "label": "Stormwater held, m³ per m² of lot, where no volume is given",
+   "unit": "x"
+  },
   "rules.treeSoilDepth": {
    "default": 1
   },
@@ -2383,6 +2424,33 @@
     ]
    }
   },
+  "glazing.faces": {
+   "about": "Glass that differs from the building's shares, by face and storey, read off the elevations. The last row that fits a wall wins. The code's limit near a lot line still applies, unless the row says `drawn: true`: the drawings show this much glass there, so it is priced as drawn and flagged.",
+   "fields": {
+    "face": [
+     "Face (blank = every face); court: the walls inside a notch, otherwise at the rear share",
+     [
+      "street",
+      "rear",
+      "left",
+      "right",
+      "court"
+     ]
+    ],
+    "floors": [
+     "Storeys, such as \"1\" or \"2-7\" (blank = every storey)",
+     ""
+    ],
+    "share": [
+     "Window, as a share of the whole wall there",
+     "pct"
+    ],
+    "drawn": [
+     "true where the drawings show windows the code's usual limit wouldn't allow",
+     "bool"
+    ]
+   }
+  },
   "wall.extra": {
    "about": "Outside wall the modelled outline leaves out (jogs, recesses, stair towers).",
    "fields": {
@@ -2545,7 +2613,18 @@
  },
  "dynamic": {
   "useMix": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
-  "allowances.halls": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$"
+  "allowances.halls": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
+  "heights.byFloor": "^[LB]\\d{1,2}$"
+ },
+ "byFloor": {
+  "allowances.halls": [
+   "The hall on a floor, in place of the usual share: { \"B1\": 34 }",
+   "m2"
+  ],
+  "heights.byFloor": [
+   "The height of a floor that differs from the rest, floor to floor, as drawn: { \"L8\": 3.85, \"L9\": 6 }",
+   "m"
+  ]
  },
  "groups": {
   "site": {
@@ -2583,6 +2662,10 @@
   "services": {
    "name": "Services",
    "hint": "A Part 9 multiplex (three storeys or fewer, 600 m² or less) is priced with a standard 400 A underground hydro service. Where the street can’t carry it, Toronto Hydro needs an upgrade (a transformer or a line extension), several times the cost: set it once you know. Larger (Part 3) buildings add a central water loop, a booster pump, high-building systems, a larger water service or a transformer where each one’s cause is met (placeholder thresholds, listed in the assumptions). A fire pump comes in with a high building (homes on a floor over 18 m); street pressure really decides it, so set it once a hydrant flow test is known."
+  },
+  "stormwater": {
+   "name": "Stormwater tank",
+   "hint": "The City asks most new buildings to hold back a big storm. By size: poured with the basement where there is one, else buried on the site; a small multiplex has none. The volume and the rates are placeholders (draft): enter what the drawings show."
   },
   "geothermal": {
    "name": "Geothermal boreholes",

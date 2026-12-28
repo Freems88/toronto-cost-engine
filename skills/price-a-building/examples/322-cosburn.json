@@ -163,6 +163,71 @@
   "allowances": {
    "services": 0
   },
+  "glazing": {
+   "faces": [
+    {
+     "face": "left",
+     "floors": "1",
+     "share": 0.128,
+     "drawn": true
+    },
+    {
+     "face": "left",
+     "floors": "2",
+     "share": 0.08,
+     "drawn": true
+    },
+    {
+     "face": "left",
+     "floors": "3",
+     "share": 0.062,
+     "drawn": true
+    },
+    {
+     "face": "right",
+     "floors": "1",
+     "share": 0.128,
+     "drawn": true
+    },
+    {
+     "face": "right",
+     "floors": "2",
+     "share": 0.08,
+     "drawn": true
+    },
+    {
+     "face": "right",
+     "floors": "3",
+     "share": 0.062,
+     "drawn": true
+    },
+    {
+     "face": "street",
+     "floors": "1",
+     "share": 0.2
+    },
+    {
+     "face": "street",
+     "floors": "2-3",
+     "share": 0.36
+    },
+    {
+     "face": "rear",
+     "floors": "1",
+     "share": 0.2
+    },
+    {
+     "face": "rear",
+     "floors": "2",
+     "share": 0.24
+    },
+    {
+     "face": "rear",
+     "floors": "3",
+     "share": 0.3
+    }
+   ]
+  },
   "structure": {
    "aboveGrade": "woodFrame",
    "timberFromStorey": 1
@@ -261,6 +326,6 @@
  "expected": {
   "homes": 12,
   "floorArea": 677,
-  "buildCost": 2900755
+  "buildCost": 2903143
  }
 }

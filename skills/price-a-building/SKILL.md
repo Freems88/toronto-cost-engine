@@ -35,17 +35,21 @@ Metres and square metres, to the outside face of the outside walls. Left and rig
 | Garage bigger than the building | `setbacks` | Make the outline the garage's, then step the ground floor in with a row `fromStorey: 1` |
 | L, U or cut corners | `shape` | `node price.js --find shape` |
 | Side walls | `sides` | `party` on the lot line against a neighbour, else `exposed`. The neighbour's height: `neighbourHeight` |
-| Storeys | `floors` | Put every floor above grade in `residential`, and 0 in `commercial`, when you describe floors one by one (below). Leave out a roof level that is only equipment. Count one that also has amenity rooms or homes, and say that the count is then one more than the architect's |
-| Heights | `heights` | Floor to floor: `groundFloor`, `residential` (the average above), `basement` |
+| Storeys | `floors` | Put every floor above grade in `residential`, and 0 in `commercial`, when you describe floors one by one (below). Enter a roof level of equipment as the top floor, all `mechanical`: it is priced and not counted as a storey. One that also has amenity rooms or homes counts, so say that the count is then one more than the architect's |
+| Heights | `heights` | Floor to floor: `groundFloor`, `residential` (the usual floor above), `basement`. A floor that differs gets its own in `heights.byFloor`: `{ "L8": 3.85, "L9": 6 }`. Don't average: it puts the wrong amount of glass and wall on the building |
 | Structure | `structure.aboveGrade` | If the drawings don't name it, **ask**. It moves the cost and you can't see it from the outside |
 | Concrete walls between homes | `structure.shearDemisingShare` | In a concrete building, the share of the walls between homes drawn as thick solid concrete. Can't tell: 0.6, assumed |
 | Stairs, elevators | `core` | How many, and the area of one of each (`stairArea`, `elevatorArea`), and shafts (`riserArea`) |
 | Homes | `suites.suiteTypes` | A row for each size: average area, share of the homes, rooms |
-| Glass | `glazing` | Share of each face that is window, as 0 to 1, by eye from the elevations. The system: `punched`, `windowWall` or `curtainWall`. With window wall, the solid part is priced as glass spandrel unless `glazing.claddedShare` says how much of it is brick, precast or metal |
+| Glass | `glazing` | Share of each face that is window, as 0 to 1, by eye from the elevations: `street`, `rear`, `side`. These cover the ground floor too. Where a face or a floor differs, such as one blank side or a ground floor with less, add rows: `"faces": [{ "face": "right", "share": 0 }, { "floors": "1", "share": 0.2 }]`. Never give two sides one average share. The engine cuts glass near a lot line to what the code usually allows: where the drawings do show windows there, add `"drawn": true` to that row. The system: `punched`, `windowWall` or `curtainWall`. With window wall, the solid part is priced as glass spandrel unless `glazing.claddedShare` says how much of it is brick, precast or metal |
 | Walls | `wall.cladding`, `wall.faces` | The main material, then rows for what differs by face and floor. Precast can be made to look like brick: `wall.precastFace` (`--find precast`) |
+| Garbage | `waste` | `chutes`: how many are drawn. They share one room a floor of `roomArea`; more than one room, `roomsPerFloor` |
+| Shared rooms | `shared` | Washrooms outside the homes, shared kitchens and laundry, as drawn |
+| Stormwater tank | `stormwater` | `type`: `poured` (a concrete tank in the basement), `buried` (chambers or a tank under the site) or `none`; `volume` in m³ where a drawing or the servicing report prints it. Left alone, one is sized from the lot |
+| Roof terrace | `amenity.roofDeck` | `true` where people can use the roof beside the top level. Its size follows the by-law unless `amenity.outdoorMin` and `outdoorPerSuite` say otherwise |
 | Balconies, bays | `balconies.rows`, `bays` | **Two bay windows a floor is the default.** If there are none, write `"bays": { "street": 0 }`. There are no balconies until you add them; say whether they are `recessed`, `projecting` or `juliette`. `"on": "court"` puts a row inside the notch of an L or U |
 | Extras | `extras`, `demolition` | Green roof, retaining walls, ramps; the floor area of any building that comes down |
-| Less common, but look for them | see `--find` | Stairs that serve only the lower floors (`core.lowerStairs`), columns under an open ground floor (`structure.openColumns`), wall in recesses the outline leaves out (`wall.extra`), paved drives (`siteWorks.driveShare`), a depth to shale (`foundation.shaleDepth`) |
+| Less common, but look for them | see `--find` | Stairs that serve only the lower floors (`core.lowerStairs`), columns under an open ground floor (`structure.openColumns`), wall in recesses the outline leaves out (`wall.extra`), no fence, or a shorter one (`siteWorks.fenceLength`), paved drives (`siteWorks.driveShare`), a depth to shale (`foundation.shaleDepth`) |
 
 **What is on each floor** goes in `drawn.floors`, with areas as drawn. The engine shares out the stairs and halls:
 
@@ -73,6 +77,18 @@ Metres and square metres, to the outside face of the outside walls. Left and rig
 - `coreWall` is metres of stair and elevator wall on a typical floor, a shared wall once. `halls: { "B1": 34 }` is the hall you measured on a floor that differs from the typical one, such as a garage level or the top floor. Leave out what you can't measure.
 - The engine takes the stairs, elevators, shafts and halls off every floor, basements and the top one too. A warning that the rooms are more than the floor has usually means that floor's hall is smaller: give it in `halls`.
 
+Beside `params`, say where the building stands (`"stage"`: Built, Under construction, Approved or In review) and, if the drawings don't name the structure, `"structureAssumed": true`.
+
+**If you have to bend an input, say so in the file.** Sometimes the engine can't take what is drawn, and the only way to a sensible total is an input that isn't what the drawings show. First look for a real input: `--find`. If there is none, enter the nearest thing and declare it beside `params`:
+
+```json
+"workarounds": [
+  { "input": "wall.extra", "drawn": "a curved front, 24 m long", "entered": "a straight front of 20 m and 4 m of extra wall", "effect": "Wall and glass right in total, not by floor." }
+]
+```
+
+It is printed with the price and goes wherever the file goes. Bending an input and not declaring it is the one thing that makes a building useless to the next person, however good the total looks. If nothing was bent, write `"workarounds": []`. An assumption isn't a workaround: that is for what the drawings don't show.
+
 For anything else, `node price.js --find <word>`. Don't guess an input's name.
 
 ## 3. Run and check
@@ -99,6 +115,7 @@ Lead with the build cost and its range, then cost per m² and per home. Then, br
 
 - what drives it: two or three biggest parts
 - **what you assumed,** in plain words, starting with what matters most
+- **every workaround,** and what it does to the result
 - what the drawings didn't show, and anything the engine can't draw
 - how much rests on draft rates, and any open questions in the rates that the output lists
 

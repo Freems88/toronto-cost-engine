@@ -9,6 +9,8 @@ labels: building
 
 **Anything you had to assume or couldn't read:**
 
+**Any input that isn't as drawn, because the engine couldn't take it** (the file's `workarounds`):
+
 **The file** written by `node price.js my-building.json --submit ...`:
 
 ```json

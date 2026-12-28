@@ -5,6 +5,11 @@ const part3 = (p, q) => (q.obcPart !== 9 && q.suiteCount > 0 ? 1 : 0);
 const homeSet = (p, q) => part3(p, q) * (q.suiteCount > 0 ? (q.homeServiceSets ?? q.suiteCount) / q.suiteCount : 0);
 const per = (key) => (p, q) => (part3(p, q) ? (q[key] || 0) / q.suiteCount : 0);
 const largeService = (p, q) => !mxService(p, q) && q.serviceSuites >= ((p.rules && p.rules.largeServiceSuites) ?? 60);
+const stormTank = (kind) => (p, q) => {
+  const t = (p.stormwater && p.stormwater.type) || 'auto', V = q.stormTankVolume || 0;
+  const is = t === 'auto' ? (mxService(p, q) ? null : p.floors && p.floors.basement > 0 ? 'poured' : 'buried') : t;
+  return is !== 'poured' && is !== 'buried' || !(V > 0) ? 0 : kind === 'gear' ? 1 : is === kind ? V : 0;
+};
 const transformer = (p, q) => !mxService(p, q) && q.serviceLoadKva > ((p.rules && p.rules.transformerOverKva) ?? 300);
 
 const MASS_TIMBER = { 'structure.aboveGrade': 'massTimber' };
@@ -517,7 +522,10 @@ const ASSEMBLIES = {
     name: 'Site servicing connections (water, sanitary, storm), by the scale they serve',
     components: [
       { id: 'base',  name: 'Water, sanitary and storm connections', unit: 'no.', factor: (p, q) => (!mxService(p, q) ? 1 : 0), trade: 'site-services' },
-      { id: 'large', name: 'Larger water and sewer services and stormwater tank (many units)', unit: 'no.', factor: (p, q) => (largeService(p, q) ? 1 : 0), trade: 'site-services' },
+      { id: 'large', name: 'Larger water and sewer services (many units)', unit: 'no.', factor: (p, q) => (largeService(p, q) ? 1 : 0), trade: 'site-services' },
+      { id: 'tankpoured', name: 'Stormwater tank poured in the building, per m³ it holds', unit: 'm3', factor: stormTank('poured'), trade: 'site-services' },
+      { id: 'tankburied', name: 'Stormwater tank buried on the site (precast or chambers), per m³ it holds', unit: 'm3', factor: stormTank('buried'), trade: 'site-services' },
+      { id: 'tankgear', name: 'Stormwater tank controls, pump, hatches and pipes', unit: 'no.', factor: stormTank('gear'), trade: 'site-services' },
       { id: 'part9', name: 'Water and sewer connections, multiplex (City fees and private side)', unit: 'no.', factor: (p, q) => (mxService(p, q) ? 1 : 0), trade: 'site-services' },
       { id: 'fire', name: 'Fire line for a sprinkler system, multiplex (a larger water service)', unit: 'no.', factor: (p, q) => (mxService(p, q) && q.serviceSprinklered ? 1 : 0), trade: 'site-services' },
     ],
@@ -622,10 +630,10 @@ const ASSEMBLIES = {
   G20rp: { name: 'Ramp outside',
     components: [{ id: 'item', name: 'Concrete ramp on grade, curbs, drain and handrails', unit: 'm2', factor: 1, trade: 'landscape' }] },
   D1095e: {
-    name: 'Chute controls, sorter, compactor and bins, per chute',
+    name: 'Chute controls, per chute; compactor, bins and sorter, per garbage room',
     components: [
       { id: 'controls',  name: 'Chute controls and interlocks',  unit: 'no.', factor: 1, trade: 'waste-chute' },
-      { id: 'equipment', name: 'Compactor, bins and sorter',     unit: 'no.', factor: 1, trade: 'waste-chute' },
+      { id: 'equipment', name: 'Compactor, bins and sorter',     unit: 'no.', factor: (p, q) => (q && q.chutes > 0 ? q.chuteEquipmentSets / q.chutes : 0), trade: 'waste-chute' },
     ],
   },
   C20r: {

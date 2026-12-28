@@ -37,7 +37,7 @@ const BuiltForm = (() => {
       residential: [{ use: 'residential' }],
       ground: [{ use: 'residentialLobby', area: 30, frontage: 3 }, { use: 'residential' }],
     },
-    heights: { basement: 3.0, p1: null, p1Services: 0.6, commercial: 4.5, residential: 3.0, groundFloor: null, parapet: 1.0, groundAboveGrade: 0, soffitEdge: 0.3,
+    heights: { basement: 3.0, p1: null, p1Services: 0.6, commercial: 4.5, residential: 3.0, groundFloor: null, byFloor: {}, parapet: 1.0, groundAboveGrade: 0, soffitEdge: 0.3,
       mechTransferExtra: 0.45, mechTransferAt: '' },
     bays: {
       street: 2, rear: 0, left: 0, right: 0,
@@ -55,14 +55,14 @@ const BuiltForm = (() => {
     porches: { streetWidth: 0, streetDepth: 0, streetAlign: 'centre', rearWidth: 0, rearDepth: 0, rearAlign: 'centre',
       stairWidth: 0.914, tread: 0.28, guardHeight: 0.9, canopy: false },
     finishes: { suiteFloor: 'resilient', kitchenTile: false, suiteWallTile: 'tub' },
-    waste: { chutes: null, roomArea: 3, roomWidth: 1.5, wainscotHeight: 1.2 },
-    shared: { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0 },
+    waste: { chutes: null, roomsPerFloor: 1, roomArea: 3, roomWidth: 1.5, wainscotHeight: 1.2 },
+    shared: { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0 },
     glazing: { storefront: 0.8, street: 0.4, rear: 0.3, side: 0.2, windowWidth: 1.4, pattern: 'stacked', groupSize: 2, groupGap: 0.1, system: 'punched', panes: 'double', interiorArea: 0, claddedShare: 0 },
     core: { lowerStairs: [], stairs: 2, stairArea: 16, scissor: false, scissorArea: 24, elevators: 1, elevatorArea: 7, elevatorStops: 0, riserArea: 2, serviceArea: 0, stairRiser: 0.185, stairGoing: 0.28, popup: false },
     allowances: { circulation: 0.08, walls: 0.03, services: 0.01, halls: {} },
     partitions: { overallRatio: 1.5, parkingRatio: 0.5, commercialRatio: 1.0, stairWidth: 2.6, coreWallLength: 0, checkTolerance: 0.2, homesAcross: 0, homesAcrossFrom: 2 },
     parking: { areaPerStall: 32, pitStackers: 0, puzzleStackers: 0, carElevators: 0 },
-    siteWorks: { hardscapeShare: 0.35, driveShare: 0, boulevardDepth: 3.0, boulevardMeasured: true, streetTreeSpacing: 8 },
+    siteWorks: { fenceLength: null, hardscapeShare: 0.35, driveShare: 0, boulevardDepth: 3.0, boulevardMeasured: true, streetTreeSpacing: 8 },
     demolition: { area: 0 },
     extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, elevatorStops: 0, openFloorBeams: 0, retainingWalls: 0, windowWells: 0,
       ramps: 0, canopies: 0, outbuildings: 0, commercialKitchens: 0, pools: 0 },
@@ -70,6 +70,7 @@ const BuiltForm = (() => {
     heritage: { length: 0, height: 0, pieces: null, openings: 0.25, method: 'held', support: 'ballast', caissonSpacing: 4, caissonToe: 3, caissonMin: 6,
       masonry: 'brick', condition: 'typical', windows: 'replica' },
     services: { hydroUpgrade: false, heating: 'auto', ventilation: 'erv', firePump: 'auto' },
+    stormwater: { type: 'auto', volume: null },
     geothermal: { boreholes: null, depth: 259, spacing: 5.5, metresPerM2: 0.71, plantKept: 0.1, utilityOwned: false },
     tgs: { birdGlass: false, treeSoil: false, coolRoof: false, lowFlow: false, wallInsulation: false, roofInsulation: false, airSealing: false },
     mobility: {
@@ -138,7 +139,7 @@ const BuiltForm = (() => {
       waterMax: 550, waterMin: 250, loopHeight: 100, hoseMin: 690, hoseMax: 1207, standpipeMax: 2070,
       windFrom: 45, labourPerFloor: 0.01, labourFromStoreys: 15,
       pumpedShare: 0.2, pumpedPerStorey: 0.018 },
-    rules: { treeSoilDepth: 1, part9Storeys: 3, maxTowerPlate: 750, tallFromStoreys: 12, scissorFromStoreys: 6, towerFromStorey: 0, maxSuiteDepth: 12, centralPlantSuites: 100, boosterOverStoreys: 6, highBuildingFloor: 18, voiceOver: 36, standpipeStoreys: 3, standpipeHeight: 14, generatorKw: 100, generatorKwPerM: 6.5, largeServiceSuites: 60, transformerOverKva: 300, kvaPerSuite: 5, commercialKvaPerM2: 0.05, kvaPerElevator: 20, parcelFit: 0.05, retailMinFrontage: 20, multiplexServiceSuites: 8,
+    rules: { stormStorage: 0.035, treeSoilDepth: 1, part9Storeys: 3, maxTowerPlate: 750, tallFromStoreys: 12, scissorFromStoreys: 6, towerFromStorey: 0, maxSuiteDepth: 12, centralPlantSuites: 100, boosterOverStoreys: 6, highBuildingFloor: 18, voiceOver: 36, standpipeStoreys: 3, standpipeHeight: 14, generatorKw: 100, generatorKwPerM: 6.5, largeServiceSuites: 60, transformerOverKva: 300, kvaPerSuite: 5, commercialKvaPerM2: 0.05, kvaPerElevator: 20, parcelFit: 0.05, retailMinFrontage: 20, multiplexServiceSuites: 8,
       wetGroupsPerStack: 2, suiteFeederRun: 20, alarmDevicesPerSuite: 2, alarmDevicesPerFloor: 4, serviceVolts: 208,
       smallHomeServices: 0.5, smallHomeArea: 20, smallHomeFullArea: 30 },
     bylaw: { type: 'auto', setbacks: SETBACK_DATA },
@@ -211,7 +212,7 @@ const BuiltForm = (() => {
     const mob = Mobility.count({ p, suites, areasByUse, TH });
     const stacked = (+p.parking.pitStackers || 0) + (+p.parking.puzzleStackers || 0);
     if (mob.stalls > 0 && stacked > mob.stalls) warnings.push(`Parking: ${stacked} spaces in stackers, but the parking area gives ${mob.stalls} stalls. Lower the area per stall, or the number in stackers.`);
-    Roofs.amenityDecks({ p, surfaces, add, suites });
+    Roofs.amenityDecks({ p, surfaces, add, suites, warnings });
     Roofs.terraceGuards({ p, surfaces });
 
     const above = floors.filter((f) => f.type !== 'basement');

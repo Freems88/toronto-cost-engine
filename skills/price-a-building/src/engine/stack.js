@@ -23,7 +23,8 @@ const BFStack = (() => {
     const s = [];
     const f = p.floors;
     const P1 = p1Height(p, SL);
-    const hB = (i) => (i === 1 ? P1.h : p.heights.basement);
+    const own = (label) => { const h = +((p.heights.byFloor || {})[label]); return h > 0 ? h : null; };
+    const hB = (i) => own(`B${i}`) ?? (i === 1 ? P1.h : p.heights.basement);
     let z = f.basement > 0 ? Math.max(0, +p.heights.groundAboveGrade || 0) : 0;
     for (let i = f.basement; i >= 1; i--) { z -= hB(i); }
     for (let i = f.basement; i >= 1; i--) {
@@ -34,13 +35,13 @@ const BFStack = (() => {
     const MT = mechTransfers(p), up = (st, base) => base + (MT.storeys.includes(st) ? MT.extra : 0);
     const tag = (st) => (MT.storeys.includes(st) ? { mechTransfer: true } : {});
     for (let i = 0; i < f.commercial; i++, storey++) {
-      const h = up(storey, p.heights.commercial);
+      const h = own(`L${storey}`) ?? up(storey, p.heights.commercial);
       s.push({ type: 'commercial', label: `L${storey}`, storey, z0: z, h, ...tag(storey) });
       z += h;
     }
     const gf = +p.heights.groundFloor > 0 ? +p.heights.groundFloor : null;
     for (let i = 0; i < f.residential; i++, storey++) {
-      const h = up(storey, storey === 1 && gf ? gf : p.heights.residential);
+      const h = own(`L${storey}`) ?? up(storey, storey === 1 && gf ? gf : p.heights.residential);
       s.push({ type: 'residential', label: `L${storey}`, storey, z0: z, h, ...tag(storey) });
       z += h;
     }

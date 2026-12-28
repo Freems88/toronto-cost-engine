@@ -1,6 +1,6 @@
 {
  "name": "2720–2734 Danforth Avenue",
- "about": "Eight-storey mass timber building, 64 homes. The two street buildings are modelled as arms of the rear building, with the same floor area and wall length. We assumed all of it is mass timber. The street buildings have lower floors (3.13 m) and a pitched roof. They are modelled at the rear building's floor height, with a flat roof. The street building's outside stair and walkways are not priced. Stairs inside a home count as part of the home. The heritage storefronts are priced as plain brick. The share of glass is the tool's default. The rooftop mechanical room is priced at a normal floor height, not the 5.0 m drawn. The stairs, elevators and hall are scaled from the plan. We assumed one- and two-storey neighbours. The cost includes 436 m² of green roof, measured or scaled off the drawings and priced at draft rates. The cost includes taking down 1,284 m² of older buildings, measured above grade (assumed).",
+ "about": "Eight-storey mass timber building, 64 homes. The two street buildings are modelled as arms of the rear building, with the same floor area and wall length. We assumed all of it is mass timber. The street buildings have lower floors (3.13 m) and a pitched roof. They are modelled at the rear building's floor height, with a flat roof. The street building's outside stair and walkways are not priced. Stairs inside a home count as part of the home. The heritage storefronts are priced as plain brick. The glass is measured roughly off each elevation (assumed). The rooftop mechanical room is priced at a normal floor height, not the 5.0 m drawn. The stairs, elevators and hall are scaled from the plan. We assumed one- and two-storey neighbours. The cost includes 436 m² of green roof, measured or scaled off the drawings and priced at draft rates. The cost includes taking down 1,284 m² of older buildings, measured above grade (assumed).",
  "measuredFrom": "City applications 20 113131 STE 19 OZ and 26 127354 STE 19 SA",
  "estimateDate": "2026-12-22",
  "params": {
@@ -115,6 +115,30 @@
   },
   "allowances": {
    "circulation": 0.055
+  },
+  "glazing": {
+   "faces": [
+    {
+     "face": "left",
+     "floors": "1-8",
+     "share": 0
+    },
+    {
+     "face": "right",
+     "floors": "1-8",
+     "share": 0
+    },
+    {
+     "face": "street",
+     "floors": "2-7",
+     "share": 0.31
+    },
+    {
+     "face": "street",
+     "floors": "8",
+     "share": 0.45
+    }
+   ]
   },
   "structure": {
    "aboveGrade": "massTimber",
@@ -238,6 +262,6 @@
  "expected": {
   "homes": 64,
   "floorArea": 5284,
-  "buildCost": 23440063
+  "buildCost": 23425008
  }
 }

@@ -1,6 +1,6 @@
 {
  "name": "1423 Dufferin Street",
- "about": "Nine-storey concrete building on a narrow lot, 60 homes. A concrete structure is assumed, because the drawings don't name one. 60% of the walls between homes are priced as poured concrete, the average of 11 towers whose plans we measured. The code sheet says noncombustible. The split between brick and metal panel on the sides is scaled from the elevations. The share of glass is the tool's default. The courtyard is modelled at the same size on every floor. The ground floor is smaller, and the difference is taken off at the street. The stairs and hall are scaled from the plan. We assumed two juliette balconies at each end of a floor. We assumed two-storey neighbours on both sides. The cost includes 125 m² of green roof, measured or scaled off the drawings and priced at draft rates. The cost includes taking down 330 m² of older buildings, measured above grade (assumed).",
+ "about": "Nine-storey concrete building on a narrow lot, 60 homes. A concrete structure is assumed, because the drawings don't name one. 60% of the walls between homes are priced as poured concrete, the average of 11 towers whose plans we measured. The code sheet says noncombustible. The split between brick and metal panel on the sides is scaled from the elevations. The glass is measured roughly off each elevation, floor by floor (assumed). The courtyard is modelled at the same size on every floor. The ground floor is smaller, and the difference is taken off at the street. The stairs and hall are scaled from the plan. We assumed two juliette balconies at each end of a floor. We assumed two-storey neighbours on both sides. The cost includes 125 m² of green roof, measured or scaled off the drawings and priced at draft rates. The cost includes taking down 330 m² of older buildings, measured above grade (assumed).",
  "measuredFrom": "City applications 25 240145 STE 09 OZ and 26 210726 STE 09 SA",
  "estimateDate": "2026-12-22",
  "params": {
@@ -170,6 +170,84 @@
   "waste": {
    "chutes": 0
   },
+  "glazing": {
+   "faces": [
+    {
+     "face": "street",
+     "floors": "1",
+     "share": 0.45
+    },
+    {
+     "face": "street",
+     "floors": "2-5",
+     "share": 0.5
+    },
+    {
+     "face": "street",
+     "floors": "6",
+     "share": 0.35
+    },
+    {
+     "face": "street",
+     "floors": "7-8",
+     "share": 0.5
+    },
+    {
+     "face": "street",
+     "floors": "9",
+     "share": 0
+    },
+    {
+     "face": "rear",
+     "floors": "1",
+     "share": 0.03
+    },
+    {
+     "face": "rear",
+     "floors": "2-6",
+     "share": 0.5,
+     "drawn": true
+    },
+    {
+     "face": "rear",
+     "floors": "7",
+     "share": 0.35,
+     "drawn": true
+    },
+    {
+     "face": "rear",
+     "floors": "8",
+     "share": 0.5,
+     "drawn": true
+    },
+    {
+     "face": "rear",
+     "floors": "9",
+     "share": 0
+    },
+    {
+     "face": "left",
+     "floors": "1-9",
+     "share": 0
+    },
+    {
+     "face": "right",
+     "floors": "1-9",
+     "share": 0
+    },
+    {
+     "face": "court",
+     "floors": "1-8",
+     "share": 0.27,
+     "drawn": true
+    },
+    {
+     "face": "court",
+     "floors": "9",
+     "share": 0
+    }
+   ]
+  },
   "sprinklers": {
    "system": true,
    "windowSprinklers": 0
@@ -245,6 +323,6 @@
  "expected": {
   "homes": 60,
   "floorArea": 4706,
-  "buildCost": 19436582
+  "buildCost": 19417122
  }
 }

@@ -20,7 +20,7 @@ const odd = args.find((a) => a.startsWith('--') && !KNOWN.includes(a));
 if (odd) fail(`There is no ${odd}. Options: ${KNOWN.join(' ')}`);
 const $ = (v) => `$${Math.round(v).toLocaleString('en-CA')}`, n = (v, d = 0) => Number(v).toLocaleString('en-CA', { maximumFractionDigits: d }), pad = (s, w) => String(s).padEnd(w), left = (s, w) => String(s).padStart(w);
 
-const UNIT = { m: 'm', m2: 'm²', pct: 'share, 0 to 1', n: 'count', x: 'number', bool: 'true / false' };
+const UNIT = { m: 'm', m2: 'm²', m3: 'm³', pct: 'share, 0 to 1', n: 'count', x: 'number', bool: 'true / false' };
 if (has('--find')) {
   const words = (after('--find') || '').toLowerCase().split(/\s+/).filter(Boolean).map((w) => (w.length > 4 ? w.replace(/(?:ies|es|y|s)$/, '') : w)), hit = (s) => words.length && words.every((w) => s.toLowerCase().includes(w));
   let count = 0;
@@ -29,6 +29,7 @@ if (has('--find')) {
     count++; console.log(`${p}  ${o.label || ''}  [${o.options ? o.options.join(' | ') : UNIT[o.unit] || 'see INPUTS.md'}]  default: ${o.default == null ? 'blank' : JSON.stringify(o.default)}`);
   }
   for (const [p, r] of Object.entries(schema.rows)) if (hit(`${p} ${r.about} ${Object.keys(r.fields).join(' ')}`)) { count++; console.log(`${p}  ${r.about}\n  fields: ${Object.entries(r.fields).map(([k, [l, u]]) => `${k} (${l}${Array.isArray(u) ? `: ${u.join(' | ')}` : UNIT[u] ? `, ${UNIT[u]}` : ''})`).join('; ')}`); }
+  for (const [p, [l, u]] of Object.entries(schema.byFloor)) if (hit(`${p} ${l}`)) { count++; console.log(`${p}  ${l}  [${UNIT[u]}]  default: blank`); }
   for (const [g, G] of Object.entries(schema.groups)) if (G.hint && hit(`${g} ${G.name}`)) console.log(`\nAbout ${g}: ${G.hint}`);
   if (!count) console.log('Nothing matches. Try one shorter word.');
   process.exit(0);
@@ -92,7 +93,7 @@ if (has('--benchmark')) {
 const GROUPS = { A: 'Foundations and basement', B1: 'Structure above grade', B2: 'Outside walls and windows', B3: 'Roofs', C: 'Interiors', D1: 'Elevators', D2: 'Plumbing', D3: 'Heating and cooling', D4: 'Fire protection', D5: 'Electrical', E: 'Kitchens, appliances and equipment', F: 'Demolition and special work', G: 'Site work and services', Z: 'General conditions and height' };
 function words(o) {
   const b = o.building, c = o.buildCost, L = [];
-  L.push(o.name, `${b.storeys} floors above grade, ${b.basements} below, ${b.homes} homes, ${n(b.floorArea)} m² of floor (${n(b.floorArea * 10.7639)} ft²)`, '');
+  L.push(o.name, `${b.storeys} storeys${b.roofLevels ? ` and ${b.roofLevels > 1 ? `${b.roofLevels} roof levels` : 'a roof level'} of equipment` : ''} above grade, ${b.basements} below, ${b.homes} homes, ${n(b.floorArea)} m² of floor (${n(b.floorArea * 10.7639)} ft²)`, '');
   L.push(`Build cost (trades and general conditions): ${$(c.amount)}, range ${$(c.low)} to ${$(c.high)}`);
   L.push(`  ${$(c.perM2)} per m² (${$(c.perM2 / 10.7639)} per ft²)${c.perHome ? `, ${$(c.perHome)} per home` : ''}`);
   L.push(`Foundation priced: ${b.foundation}${b.foundationChosen ? '' : ', chosen by the engine'}`);
@@ -116,6 +117,8 @@ function words(o) {
     if (B.buildings.every((x) => x.costKind === 'estimate')) L.push('  All estimates from this same engine: a match checks your measuring, not the prices');
   }
   L.push('', 'Floor areas, to check against the drawings', `  ${b.floors.map((f) => `${f.floor} ${n(f.area)}`).join(', ')} m²`);
+  list('WORKAROUNDS: inputs bent because the engine can\'t take what is drawn', o.workarounds.map((w) => `${w.input}: drawn as ${w.drawn}; entered as ${w.entered}.${w.effect ? ` ${w.effect}` : ''}`));
+  if (!o.workaroundsDeclared) L.push('', 'Workarounds: the file doesn\'t say. List any input that isn\'t as drawn under "workarounds", or write "workarounds": [] for none.');
   list('WARNINGS: fix or explain each one', o.warnings);
   list('Left at a default: say what they are if the drawings show them', o.leftAtDefault);
   list('Worth knowing', o.flags);

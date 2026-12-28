@@ -332,6 +332,8 @@ const BFFlags = (() => {
       if (groups.size) flags.push(`Spatial separation (OBC 3.2.3.1, sprinklered): glazing cut to the code's limit on ${capped.length} wall${capped.length > 1 ? 's' : ''} facing a lot line: ` +
         [...groups.values()].map((g) => `${names[g.face]} at ${n2(g.ld)} m, ${pc(g.allowed)} allowed vs ${pc(g.asked)} asked (${g.floors.join(', ')})`).join('; ') +
         `. The rest is opaque wall. A wall facing a lane or flanking street measures to its centre line (Lot & neighbours: past the lot line).`);
+      const kept = spatial.filter((x) => x.asDrawn);
+      if (kept.length) flags.push(`Windows kept as drawn on ${kept.length} wall${kept.length > 1 ? 's' : ''} (${[...new Set(kept.map((x) => names[x.face]))].join(', ')}) where the code's usual limit near a lot line allows less glass (OBC 3.2.3.1). The drawings may rest on an agreement with the neighbour or another approved solution: worth checking.`);
       const woodAt = (fl) => (S.aboveGrade === 'woodFrame' || S.aboveGrade === 'massTimber') && storeyOf[fl] >= S.timberFromStorey;
       const nc = spatial.filter((x) => x.ncConstruction && (p.wall.backup === 'woodStud' || woodAt(x.floor)));
       if (nc.length) flags.push(`Noncombustible construction (OBC 3.2.3.7): walls allowed 10% openings or less must be built noncombustible, but ${p.wall.backup === 'woodStud' ? 'the backup is wood stud' : `the structure is ${S.aboveGrade === 'woodFrame' ? 'wood frame' : 'mass timber'}`} on ${[...new Set(nc.map((x) => `${names[x.face]} ${x.floor}`))].join(', ')}. ` +

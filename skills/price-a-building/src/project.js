@@ -3,7 +3,7 @@ const Project = (() => {
   const FORMAT = 'builtform-project', VERSION = 1;
   const STAGES = ['built', 'construction', 'permit'];
   const clone = (v) => (v == null ? v : JSON.parse(JSON.stringify(v)));
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = (now = new Date()) => { const at = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now).map((x) => [x.type, x.value])); return `${at.year}-${at.month}-${at.day}`; };
   const inputs = () => (typeof module !== 'undefined' && typeof require === 'function' ? require('./inputs.js') : BFInputs);
   const packages = () => (typeof module !== 'undefined' && typeof require === 'function' ? require('./packages.js') : PackageEditor);
   const templateOf = (project, region) => {
@@ -178,7 +178,7 @@ const Project = (() => {
     return { a: parse(data.a), b: parse(patch(data.a, data.d)) };
   }
 
-  return { FORMAT, VERSION, make, serialize, parse, evaluate, compare, forLink, diff, patch, toLink, toCompareLink, fromLink };
+  return { FORMAT, VERSION, today, make, serialize, parse, evaluate, compare, forLink, diff, patch, toLink, toCompareLink, fromLink };
 })();
 
 if (typeof module !== 'undefined') module.exports = Project;

@@ -16,7 +16,7 @@ const BFWalls = (() => {
     const SSP = p.spatialSeparation || {}, OB = SSP.openings;
     const tableFor = (fl) => fl.uses.map((u) => (OB.tableOf || {})[u.use]).find(Boolean) || 'D';
     const builtAs = (table, pct) => (OB.construction ? OB.construction(table, pct) : null) || { frr: 0, ncConstruction: false, ncCladding: false };
-    function spatialCap(fl, e, L, hasBays, asked) {
+    function spatialCap(fl, e, L, hasBays, asked, asDrawn) {
       const streetChecked = e.face === 'street' && (p.beyondLotLine || {}).street != null;
       if (!OB || (e.face === 'street' && !streetChecked) || fl.type === 'basement' || !(L > EPS)) return null;
       const lot = e.face === 'left' ? { x0: 0, x1: e.coord, y0: e.a, y1: e.b }
@@ -30,9 +30,9 @@ const BFWalls = (() => {
       const table = tableFor(fl);
       const al = OB.allowed(table, ld, area);
       const limit = al.pct * area;
-      const factor = asked > limit + EPS ? limit / asked : 1;
+      const over = asked > limit + EPS, factor = over && !asDrawn ? limit / asked : 1;
       const rec = { floor: fl.label, face: e.face, ld, area, table: al.table, ldCol: al.ldCol, areaRow: al.areaRow,
-        allowed: al.pct, asked: asked / area, factor, ...builtAs(table, al.pct) };
+        allowed: al.pct, asked: asked / area, factor, ...(over && asDrawn ? { asDrawn: true } : {}), ...builtAs(table, al.pct) };
       spatial.push(rec);
       return rec;
     }
@@ -108,6 +108,7 @@ const BFWalls = (() => {
         if (e.meets === 'own') add({ ...base, face, tag: 'partyWall', exposure: 'party', area: L * fl.h, formula: `${n2(L)} × ${n2(fl.h)} (a blank wall against the building beside it)`, geom });
         continue;
       }
+      const drawn = (p.glazing.faces || []).filter((x) => (!x.face || x.face === (e.outer ? face : 'court')) && (x.floors == null || x.floors === '' || storeysOf(x.floors).has(fl.storey))).pop();
       if (onPartyLine(p, face, e.coord)) {
         const nh = p.neighbourHeight[face] == null ? Infinity : p.neighbourHeight[face];
         const partyH = Math.max(0, Math.min(fl.z1, nh) - fl.z0);
@@ -118,12 +119,14 @@ const BFWalls = (() => {
             (share < 1 ? ` × ${r3(share)} (the shared wall of a pair: half in each building)` : ''),
           geom: { ...geom, z1: fl.z0 + partyH } });
         if (expH > EPS) {
-          const ll = OB ? { floor: fl.label, face, ld: 0, area: L * expH, table: (OB.tables[tableFor(fl)] || {}).name, allowed: 0, asked: 0,
-            factor: 1, lotLine: true, ...builtAs(tableFor(fl), 0) } : null;
+          const g = drawn && drawn.drawn === true ? +drawn.share : 0, shown = { ...geom, z0: fl.z0 + partyH };
+          const ll = OB ? { floor: fl.label, face, ld: 0, area: L * expH, table: (OB.tables[tableFor(fl)] || {}).name, allowed: 0, asked: g,
+            factor: 1, lotLine: true, ...(g > 0 ? { asDrawn: true } : {}), ...builtAs(tableFor(fl), 0) } : null;
           if (ll) spatial.push(ll);
-          add({ ...base, face, tag: 'wall', exposure: 'lot-line', area: L * expH,
-            formula: `${n2(L)} × ${n2(expH)} (above neighbour; lot line, no openings)`,
-            geom: { ...geom, z0: fl.z0 + partyH }, ...(ll && ll.frr ? { rated: ll.frr } : {}), ...(ll && ll.ncCladding ? { ncClad: true } : {}) });
+          add({ ...base, face, tag: 'wall', exposure: 'lot-line', area: L * expH * (1 - g),
+            formula: `${n2(L)} × ${n2(expH)}${g > 0 ? ` × (1 − ${r3(g)}) (above neighbour; lot line, windows as drawn)` : ' (above neighbour; lot line, no openings)'}`,
+            geom: shown, ...(ll && ll.frr ? { rated: ll.frr } : {}), ...(ll && ll.ncCladding ? { ncClad: true } : {}) });
+          if (g > 0) add({ ...base, face, tag: 'glazing', exposure: 'lot-line', area: L * expH * g, formula: `${n2(L)} × ${n2(expH)} × ${r3(g)} (above neighbour; as drawn)`, geom: shown, ratio: g });
         }
         continue;
       }
@@ -141,11 +144,12 @@ const BFWalls = (() => {
       const segs = face === 'street' && e.outer
         ? sliceSegs(streetAt, streetAt + L)
         : [{ use: null, len: L, g: windowless ? 0 : glazingRatio(p, e.outer ? face : 'rear', fl.type) }];
+      if (drawn) for (const sg of segs) sg.g = +drawn.share;
       if (face === 'street' && e.outer) streetAt += L;
       const k = L > EPS ? plainLen / L : 0;
       const ss = spatialCap(fl, e, L, fBays.length > 0,
         segs.reduce((a, sg) => a + sg.len * k * fl.h * sg.g, 0) +
-        fBays.length * bay.wallLen * fl.h * p.bays.glazing + recLen * fl.h * B.glazing);
+        fBays.length * bay.wallLen * fl.h * p.bays.glazing + recLen * fl.h * B.glazing, !!(drawn && drawn.drawn === true));
       const ssF = ss ? ss.factor : 1;
       const capNote = (g0) => (ssF < 1 ? ` (${n2(g0)} capped, OBC ${n2(ss.ld)} m)` : '');
       const firstOfEdge = surfaces.length;

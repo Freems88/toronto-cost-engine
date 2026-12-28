@@ -3531,17 +3531,41 @@ const RATE_SET = {
    "source": "Our rough estimate, to be confirmed"
   },
   "G30.base": {
-   "rate": 150000,
-   "low": 110000,
-   "high": 200000,
+   "rate": 105000,
+   "low": 75000,
+   "high": 145000,
    "unit": "no.",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
   "G30.large": {
-   "rate": 120000,
-   "low": 50000,
-   "high": 250000,
+   "rate": 90000,
+   "low": 35000,
+   "high": 200000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "G30.tankpoured": {
+   "rate": 800,
+   "low": 500,
+   "high": 1300,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "G30.tankburied": {
+   "rate": 1000,
+   "low": 600,
+   "high": 1800,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "G30.tankgear": {
+   "rate": 20000,
+   "low": 10000,
+   "high": 40000,
    "unit": "no.",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"

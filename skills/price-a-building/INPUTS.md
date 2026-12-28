@@ -105,6 +105,15 @@ A Part 9 multiplex (three storeys or fewer, 600 m² or less) is priced with a st
 | `services.ventilation` | Unit ventilation (Part 3) | `erv` An ERV in each unit; `exhaust` Exhaust fans (washrooms, kitchen), air from the corridor | `erv` |
 | `services.firePump` | Fire pump | `auto`; `yes`; `no` | `auto` |
 
+## Stormwater tank (`stormwater`)
+
+The City asks most new buildings to hold back a big storm. By size: poured with the basement where there is one, else buried on the site; a small multiplex has none. The volume and the rates are placeholders (draft): enter what the drawings show.
+
+| Input | What it is | Unit or choices | Default |
+| --- | --- | --- | --- |
+| `stormwater.type` | Where it is | `auto` By size and basement; `poured` Poured concrete, in the building; `buried` Buried on the site; `none` None | `auto` |
+| `stormwater.volume` | What it holds (blank = by the size of the lot) | m³ | blank |
+
 ## Geothermal boreholes (`geothermal`)
 
 Used when heating is set to geothermal boreholes. The cost follows the metres drilled: boreholes × depth. Every figure here is a placeholder. A flag says when the boreholes don’t fit the site or cover only part of the need. Enter the pump room as mechanical area below grade.
@@ -140,6 +149,8 @@ Used when heating is set to geothermal boreholes. The cost follows the metres dr
 | `heights.groundAboveGrade` | Ground floor above grade (with a basement) | m | `0` |
 | `heights.soffitEdge` | Soffit edge depth under an overhang | m | `0.3` |
 | `heights.mechTransferExtra` | Mechanical transfer floor, extra height (under each stepback; 0 = none) | m | `0.45` |
+
+**`heights.byFloor`** (m, one entry a floor): The height of a floor that differs from the rest, floor to floor, as drawn: { "L8": 3.85, "L9": 6 }
 
 Rarely changed, by name and default: `heights.mechTransferAt` ().
 
@@ -272,6 +283,7 @@ Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chose
 | `shared.kitchenSinks` | Sinks | count | `0` |
 | `shared.washers` | Shared washers | count | `0` |
 | `shared.dryers` | Shared dryers | count | `0` |
+| `shared.washrooms` | Shared washrooms (a toilet and a sink each) | count | `0` |
 
 ## Parking (`parking`)
 
@@ -354,6 +366,15 @@ Each face’s glazing is a share of its wall. Punched windows sit on a 0.9 m sil
 | `glazing.panes` | Glazing: double or triple | `double` Double glazed (the code level); `triple` Triple glazed | `double` |
 | `glazing.interiorArea` | Interior glazing (allowance) | m² | `0` |
 | `glazing.claddedShare` | Cladding between window wall, share of the solid part | share, 0 to 1 | `0` |
+
+**`glazing.faces`**: Glass that differs from the building's shares, by face and storey, read off the elevations. The last row that fits a wall wins. The code's limit near a lot line still applies, unless the row says `drawn: true`: the drawings show this much glass there, so it is priced as drawn and flagged.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `face` | Face (blank = every face); court: the walls inside a notch, otherwise at the rear share | `street`; `rear`; `left`; `right`; `court` |
+| `floors` | Storeys, such as "1" or "2-7" (blank = every storey) | text |
+| `share` | Window, as a share of the whole wall there | share, 0 to 1 |
+| `drawn` | true where the drawings show windows the code's usual limit wouldn't allow | true / false |
 
 ## Bay windows (`bays`)
 
@@ -523,7 +544,8 @@ The chute drops from the top unit floor to the garbage room, with a chute room (
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
 | `waste.chutes` | Chutes (blank = one if there is a garbage room) | count | blank |
-| `waste.roomArea` | Chute room per floor | m² | `3` |
+| `waste.roomsPerFloor` | Chute rooms on a floor (the chutes share one) | count | `1` |
+| `waste.roomArea` | Area of a chute room | m² | `3` |
 | `waste.roomWidth` | Chute room width | m | `1.5` |
 | `waste.wainscotHeight` | Wall tile height in chute rooms | m | `1.2` |
 
@@ -550,6 +572,8 @@ Rarely changed, by name and default: `partitions.checkTolerance` (0.2).
 | `allowances.circulation` | Circulation | share, 0 to 1 | `0.08` |
 | `allowances.walls` | Walls & structure | share, 0 to 1 | `0.03` |
 | `allowances.services` | Services (shafts, closets, chute rooms) | share, 0 to 1 | `0.01` |
+
+**`allowances.halls`** (m², one entry a floor): The hall on a floor, in place of the usual share: { "B1": 34 }
 
 ## Structure (for trade quantities) (`structure`)
 
@@ -674,6 +698,7 @@ Raise flags, never block. Tower plate limit applies to tall buildings on tower f
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
+| `rules.stormStorage` | Stormwater held, m³ per m² of lot, where no volume is given | number | `0.035` |
 | `rules.maxTowerPlate` | Max tower floorplate | m² | `750` |
 | `rules.tallFromStoreys` | Tall building above (storeys) | count | `12` |
 | `rules.scissorFromStoreys` | Scissor stairs make sense from (storeys) | count | `6` |
@@ -702,6 +727,7 @@ Rarely changed, by name and default: `building.side` (left).
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
+| `siteWorks.fenceLength` | Fence at the side and rear lot lines (blank = all of the open ones; 0 = none) | m | blank |
 | `siteWorks.hardscapeShare` | Paving, share of the open site | share, 0 to 1 | `0.35` |
 | `siteWorks.driveShare` | Asphalt drive or surface parking, share of the open site | share, 0 to 1 | `0` |
 | `siteWorks.boulevardDepth` | Depth of the city boulevard rebuilt along the street | m | `3` |

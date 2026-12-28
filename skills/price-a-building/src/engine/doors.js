@@ -23,20 +23,22 @@ const BFDoors = (() => {
     const suiteFloorsAbove = garbageFloor
       ? floors.filter((f) => f.z0 > garbageFloor.z0 + EPS && f.uses.some((u) => u.use === 'residential' && u.area > EPS)) : [];
     const chuteCount = Ws.chutes == null || Ws.chutes === '' ? (suiteFloorsAbove.length ? 1 : 0) : Math.max(0, Math.round(+Ws.chutes || 0));
-    const chute = { count: chuteCount, floors: chuteCount ? suiteFloorsAbove.length : 0, rooms: 0, length: 0, roomArea: 0, wallTile: 0, working: [] };
+    const chute = { count: chuteCount, floors: chuteCount ? suiteFloorsAbove.length : 0, roomsPerFloor: Math.min(chuteCount, Math.max(1, Math.round(+Ws.roomsPerFloor || 1))), rooms: 0, intakes: 0, length: 0, roomArea: 0, wallTile: 0, working: [] };
     if (chuteCount && suiteFloorsAbove.length) {
       const top = Math.max(...suiteFloorsAbove.map((f) => f.z0 + f.height));
       const ra = Math.max(0, +Ws.roomArea || 0), rw = Math.max(0.1, +Ws.roomWidth || 1.5), wh = Math.max(0, +Ws.wainscotHeight || 0);
       const doorW = 0.9;
       const run = Math.max(0, 2 * (rw + ra / rw) - doorW);
-      chute.rooms = chuteCount * suiteFloorsAbove.length;
+      chute.rooms = chute.roomsPerFloor * suiteFloorsAbove.length;
+      chute.intakes = chuteCount * suiteFloorsAbove.length;
       chute.length = chuteCount * (top - garbageFloor.z0);
       chute.roomArea = chute.rooms * ra;
       chute.wallTile = chute.rooms * run * wh;
       chute.working = [
         `Chutes: ${chuteCount}${Ws.chutes == null || Ws.chutes === '' ? ' (one where there is a garbage room with units above it; DRAFT rule)' : ''}`,
         `Chute length = ${chuteCount} × (top of ${suiteFloorsAbove[suiteFloorsAbove.length - 1].label} at ${n2(top)} m − garbage room floor ${garbageFloor.label} at ${n2(garbageFloor.z0)} m) = ${n2(chute.length)} m`,
-        `Chute rooms and intakes = ${chuteCount} × ${suiteFloorsAbove.length} unit floors above the garbage room = ${chute.rooms}`,
+        `Chute rooms = ${chute.roomsPerFloor} × ${suiteFloorsAbove.length} unit floors above the garbage room = ${chute.rooms}`,
+        `Intakes = ${chuteCount} × ${suiteFloorsAbove.length} unit floors = ${chute.intakes}; compactor, bins and sorter = one set a garbage room = ${chute.roomsPerFloor}`,
         `Chute room floor tile = ${chute.rooms} × ${n2(ra)} m² = ${n2(chute.roomArea)} m²`,
         `Chute room wall tile = ${chute.rooms} × (2 × (${n2(rw)} + ${n2(ra)} ÷ ${n2(rw)}) − ${doorW} door) × ${n2(wh)} m high = ${n2(chute.wallTile)} m²`,
       ];
