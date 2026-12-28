@@ -2,7 +2,7 @@
 
 An early estimate of what an apartment building costs to build in Toronto, worked out from its shape. You describe the building: the lot, the storeys, what is on each floor, the walls and windows. The engine measures it and prices it, by part of the building and by trade.
 
-Give Claude this repository's link with your drawings or a description, and ask what the building would cost. If you'll use it often, add it as a plugin. The steps Claude follows are in [the skill](skills/price-a-building/SKILL.md), and another assistant can follow them too.
+Give Claude this repository's link with your drawings or a description, and ask what the building would cost. The steps Claude follows are in [the skill](skills/price-a-building/SKILL.md), and another assistant can follow them too.
 
 ## Your information stays with you
 
@@ -27,26 +27,13 @@ Give Claude this repository's link with your drawings or a description, and ask 
 
 ## Start
 
-**In a Claude chat**, with nothing to install: attach your drawings or describe the building, and paste this in.
+**With Claude**, in a chat or in Claude Code, with nothing to install: attach your drawings or describe the building, and paste this in.
 
     Use github.com/Freems88/toronto-cost-engine to price this building.
 
-If Claude says it can't open the link, your account may not let chats reach GitHub. Add the plugin instead.
+If Claude says it can't open the link, open Settings, then Capabilities, turn on Allow network egress, and choose Package managers only (it includes GitHub). At a company, an admin may have to do it.
 
 You get the build cost and its range, then two tables: the cost by trade, and the cost by element (foundations, structure, outside walls, plumbing and so on, each with its quantity and unit cost). Comparing it with the benchmark is extra.
-
-**As a plugin**, on the web or in the desktop app, so you only have to ask:
-
-1. Open [Customize, Plugins](https://claude.ai/customize/plugins), then **Add** and **Add marketplace**.
-2. Enter `Freems88/toronto-cost-engine`, and add **Toronto cost engine**.
-3. In any chat, ask what your building would cost to build.
-
-It updates by itself if you turn on **Sync automatically** for it there.
-
-**In Claude Code:**
-
-    /plugin marketplace add Freems88/toronto-cost-engine
-    /plugin install toronto-cost-engine@nestforge
 
 **By hand, or with another AI:** you need [Node.js](https://nodejs.org) 18 or later. There is nothing to install.
 
