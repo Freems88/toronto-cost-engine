@@ -18,6 +18,7 @@ const BFInputs = (() => {
     'shape.width': ['Notch width', 'm'], 'shape.depth': ['Notch depth', 'm'],
     'shape.fromStorey': ['Notch from storey', '', { integer: true, min: 1 }],
     'shape.placedAt': ['Notch placed on the plate at storey', '', { integer: true, min: 1 }],
+    'shape.throughFrom': ['Courtyard right through from storey', '', { integer: true, min: 1 }],
     'shape.at': ['Rear courtyard from the left end', 'm'],
     'plateCap.area': ['Max tower plate', 'm2'], 'plateCap.podium': ['Podium storeys', '', count(200)],
     'shape.taperLeft': ['Taper, left side in at the rear', 'm', { anySign: true, min: -50, max: 50 }], 'shape.taperRight': ['Taper, right side in at the rear', 'm', { anySign: true, min: -50, max: 50 }],
@@ -171,7 +172,7 @@ const BFInputs = (() => {
     'egress.maxPlatePerCore': ['Maximum floor area per core', 'm2', pos],
   };
   const BIKE = { unitLong: 'long-term per unit', unitShort: 'short-term per unit', retailLong: 'retail long-term', retailShort: 'retail short-term', officeLong: 'office long-term', officeShort: 'office short-term' };
-  const BLANK = new Set(['siteWorks.fenceLength', 'stormwater.volume', 'belowGrade.wallLength', 'geothermal.boreholes', 'crashWall.top', 'crashWall.turn', 'neighbourHeight.left', 'neighbourHeight.right', 'heights.p1', 'heights.groundFloor', 'shape.at', 'shape.placedAt', 'bays.toStorey', 'balconies.toStorey', 'waste.chutes', 'terraces.privateDepth',
+  const BLANK = new Set(['siteWorks.fenceLength', 'stormwater.volume', 'belowGrade.wallLength', 'geothermal.boreholes', 'crashWall.top', 'crashWall.turn', 'neighbourHeight.left', 'neighbourHeight.right', 'heights.p1', 'heights.groundFloor', 'shape.at', 'shape.placedAt', 'shape.throughFrom', 'bays.toStorey', 'balconies.toStorey', 'waste.chutes', 'terraces.privateDepth',
     'structure.rebarDensity', 'structure.shearDemisingShare', 'structure.aboveColumnShare', 'foundation.foundingDepth', 'foundation.groundwaterDepth', 'foundation.shaleDepth',
     'partitions.overallRatio', 'partitions.parkingRatio', 'partitions.commercialRatio']);
   const SKIP = new Set(['suites', 'useMix', 'stepbacks', 'bylaw', 'spatialSeparation', 'siteLayer', 'townhouse', 'guidelines.rules']);
@@ -377,6 +378,10 @@ const BFInputs = (() => {
     if (p.heights && isObj(p.heights.byFloor)) for (const [fl, v] of Object.entries(p.heights.byFloor)) {
       if (!/^[LB]\d+$/.test(fl)) { E.report(['heights', 'byFloor', fl], v, `Height, ${fl}`, '', { value: undefined, kind: 'notGroup', problem: `${quote(fl)} is not a floor such as L8 or B1` }); continue; }
       if (v != null) E.field(['heights', 'byFloor', fl], v, `Height, ${fl}`, { unit: 'm', positive: true, def: null }, true);
+    }
+    if (p.structure && isObj(p.structure.openToBelow)) for (const [fl, v] of Object.entries(p.structure.openToBelow)) {
+      if (!/^[LB]\d+$/.test(fl)) { E.report(['structure', 'openToBelow', fl], v, `Open to below, ${fl}`, '', { value: undefined, kind: 'notGroup', problem: `${quote(fl)} is not a floor such as L2 or B1` }); continue; }
+      if (v != null) E.field(['structure', 'openToBelow', fl], v, `Open to below, ${fl}`, { unit: 'm2', def: 0 }, true);
     }
     const GF = p.glazing && p.glazing.faces;
     if (GF != null) {

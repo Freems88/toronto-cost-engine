@@ -22,10 +22,13 @@ const BFRoofs = (() => {
     const recessed = fl.balconies.filter((b) => b.type === 'recessed');
     const recSizes = new Map();
     for (const b of recessed) recSizes.set(b.w * b.d, (recSizes.get(b.w * b.d) || 0) + 1);
-    const plate = plateArea + fl.bays.length * bay.area - recessed.reduce((a, b) => a + b.w * b.d, 0);
+    const whole = plateArea + fl.bays.length * bay.area - recessed.reduce((a, b) => a + b.w * b.d, 0);
+    const asked = idx === 0 ? 0 : Math.max(0, +(ctx.p.structure.openToBelow || {})[fl.label] || 0), open = asked < whole - EPS ? asked : 0;
+    if (asked > open) ctx.warnings.push(`${fl.label}: ${n2(asked)} m² open to below is the whole floor (${n2(whole)} m²) or more; left as built`);
+    const plate = whole - open;
     add({ ...base, tag: idx === 0 ? 'slabOnGrade' : 'floorSlab', area: plate, ...(idx === 0 && SL.onGarage ? { byGarage: true } : {}),
       formula: plateF + (fl.bays.length ? ` + ${fl.bays.length} bays × ${n2(bay.area)}` : '') +
-        [...recSizes].map(([a, n]) => ` − ${n} recessed balconies × ${n2(a)}`).join('') +
+        [...recSizes].map(([a, n]) => ` − ${n} recessed balconies × ${n2(a)}`).join('') + (open ? ` − ${n2(open)} open to below` : '') +
         (idx === 0 && SL.onGarage ? ' (on the shared garage: the slab is the garage\'s slab at grade, priced in the Site column)' : ''),
       geom: fl.ring ? { kind: 'h', z: fl.z0, rects: [], ring: fl.ring, outline: fl.ring.map((a, i) => { const b = fl.ring[(i + 1) % fl.ring.length]; return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] }; }) }
         : { kind: 'h', z: fl.z0, rects: fl.rects, ...(fl.rects.length > 1 ? { outline: fl.edges.map((e) => faceLine(e.r, e.face)) } : {}) } });

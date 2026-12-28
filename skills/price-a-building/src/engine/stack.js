@@ -56,7 +56,7 @@ const BFStack = (() => {
     const notchFrom = notchOf(p) ? Math.max(1, (p.shape && p.shape.fromStorey) || 1) : 0;
     const auto = [];
     for (let st = 2; st <= S; st++) {
-      const changes = key(outlineAt(p, st)) !== key(outlineAt(p, st - 1)) || (notchFrom > 1 && st === notchFrom);
+      const changes = key(outlineAt(p, st)) !== key(outlineAt(p, st - 1)) || (notchFrom > 1 && st === notchFrom) || (notchFrom > 0 && st === throughStorey(p));
       if (changes && st - 1 >= 2) auto.push(st - 1);
     }
     const raw = Array.isArray(H.mechTransferAt) ? H.mechTransferAt : String(H.mechTransferAt || '').split(/[\s,;]+/);
@@ -92,6 +92,12 @@ const BFStack = (() => {
       y0: p.setbacks.front + sb.front, y1: p.site.depth - p.setbacks.rear - sb.rear };
   }
   const notchStorey = (p) => Math.max(1, p.shape.placedAt || p.shape.fromStorey || 1);
+  const throughStorey = (p) => (p.shape && p.shape.type === 'U' && p.shape.throughFrom ? Math.max(1, p.shape.throughFrom, p.shape.fromStorey || 1) : null);
+  function throughCut(p, notch, rect) {
+    const side = p.shape.side || 'rear';
+    return side === 'rear' || side === 'street' ? { ...notch, y0: Math.min(notch.y0, rect.y0), y1: Math.max(notch.y1, rect.y1) }
+      : { ...notch, x0: Math.min(notch.x0, rect.x0), x1: Math.max(notch.x1, rect.x1) };
+  }
   function notchOf(p) {
     const S = p.shape || {};
     if ((S.type !== 'L' && S.type !== 'U') || !(S.width > 0) || !(S.depth > 0)) return null;
@@ -179,7 +185,8 @@ const BFStack = (() => {
         if (c < C.c - EPS) cutCapped.push(fl.label);
         if (corners.length) return { ...fl, ...cutPlate(rect, c, corners), cut: { c, corners }, rect, rects: [rect], z1: fl.z0 + fl.h };
       }
-      const cut = notch && (fl.storey >= Math.max(1, p.shape.fromStorey || 1) || (p.shape.type === 'L' && p.shape.notchOnLotLine) || p.shape.notchBelow) ? notch : null;
+      const cut = notch && (fl.storey >= Math.max(1, p.shape.fromStorey || 1) || (p.shape.type === 'L' && p.shape.notchOnLotLine) || p.shape.notchBelow)
+        ? (throughStorey(p) && fl.storey >= throughStorey(p) ? throughCut(p, notch, rect) : notch) : null;
       const rects = cut ? rDiff(rect, cut) : [rect];
       if (!rects.length || rects.reduce((a, x) => a + rArea(x), 0) <= EPS) throw new Error(`${fl.label}: the ${p.shape.type}-shape notch leaves no floor`);
       const edges = fl.type === 'basement' ? plateEdges(rects) : splitMeets(plateEdges(rects), fl.storey, p.wall && p.wall.meets,

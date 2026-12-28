@@ -200,6 +200,7 @@ An L or U is the plate less a notch, from the storey you give up; the notch is p
 | `shape.width` | Notch width (along the side it opens to) | m | `0` |
 | `shape.depth` | Notch depth (into the plate) | m | `0` |
 | `shape.fromStorey` | From storey | count | `1` |
+| `shape.throughFrom` | With shape U: the storey from which the courtyard is cut right through the plate, leaving two towers on one base | count | blank |
 | `shape.taperLeft` | Tapered: left side in at the rear (− out) | m | `0` |
 | `shape.taperRight` | Tapered: right side in at the rear (− out) | m | `0` |
 | `shape.cut` | Cut corners: cut along each wall | m | `0` |
@@ -623,6 +624,8 @@ Turns areas into the units trades price in: m³ of ready-mix and placing, m² of
 | `depth` | Depth | m |
 | `round` | Diameter, if round | m |
 | `floor` | Storey they stand on | count |
+
+**`structure.openToBelow`** (m², one entry a floor): Part of a floor that is not built, open to the double-height space below: { "L2": 240 }. It is not floor area; the walls round it stay
 
 Rarely changed, by name and default: `structure.plankThickness` (0.203), `structure.plankTopping` (0.05), `structure.plankSpan` (9), `structure.deckConcrete` (0.127), `structure.encapsulateAbove` (6), `structure.glulamBeamWidth` (0.265), `structure.glulamBeamDepth` (0.6), `structure.glulamColumnSize` (0.4), `structure.columnsPerWall` (0.87).
 

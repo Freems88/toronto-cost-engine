@@ -198,6 +198,11 @@
   "shape.placedAt": {
    "default": null
   },
+  "shape.throughFrom": {
+   "default": null,
+   "label": "With shape U: the storey from which the courtyard is cut right through the plate, leaving two towers on one base",
+   "unit": "n"
+  },
   "shape.at": {
    "default": null
   },
@@ -2614,7 +2619,8 @@
  "dynamic": {
   "useMix": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
   "allowances.halls": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
-  "heights.byFloor": "^[LB]\\d{1,2}$"
+  "heights.byFloor": "^[LB]\\d{1,2}$",
+  "structure.openToBelow": "^[LB]\\d{1,2}$"
  },
  "byFloor": {
   "allowances.halls": [
@@ -2624,6 +2630,10 @@
   "heights.byFloor": [
    "The height of a floor that differs from the rest, floor to floor, as drawn: { \"L8\": 3.85, \"L9\": 6 }",
    "m"
+  ],
+  "structure.openToBelow": [
+   "Part of a floor that is not built, open to the double-height space below: { \"L2\": 240 }. It is not floor area; the walls round it stay",
+   "m2"
   ]
  },
  "groups": {
