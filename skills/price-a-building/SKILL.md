@@ -111,9 +111,12 @@ A total that looks right can hide errors that cancel out. Check the biggest cost
 
 ## 4. Report
 
-Lead with the build cost and its range, then cost per m² and per home. Then, briefly:
+Lead with the build cost and its range, then cost per m² and per home, and one line on the two or three biggest parts.
 
-- what drives it: two or three biggest parts
+**Then always show both tables the run prints, whole: cost by element and cost by trade.** Copy them as they are. They are the same build cost cut two ways, so each adds up to it; say so, so nobody adds them together. Show them even when nobody asked for a breakdown, and even when the building was also compared with the benchmark. If the person wants every line, run it again with `--full`.
+
+Then, briefly:
+
 - **what you assumed,** in plain words, starting with what matters most
 - **every workaround,** and what it does to the result
 - what the drawings didn't show, and anything the engine can't draw

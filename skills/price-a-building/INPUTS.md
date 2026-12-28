@@ -463,6 +463,7 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.outbuildings` | Small separate sheds | m² | `0` |
 | `extras.commercialKitchens` | Commercial kitchens | count | `0` |
 | `extras.pools` | Pools | count | `0` |
+| `extras.sloshTank` | Water tank that steadies a tower in the wind (inside volume) | m³ | `0` |
 
 ## Egress approach (`egress`)
 
@@ -642,7 +643,7 @@ What a tall concrete building needs that a short one doesn’t, each worked out 
 | `tall.labour` | Labour lost to hoisting and crew travel | true / false | `true` |
 | `tall.pumping` | Concrete pumping | true / false | `true` |
 
-Rarely changed, by name and default: `tall.wallsFromStoreys` (15), `tall.coreWallPerStorey` (0.001639344262295082), `tall.shearWallPerStorey` (0.0021803278688524593), `tall.loadFactor` (1.3), `tall.edgeTributary` (3.5), `tall.columnSteel` (0.02), `tall.elevatorTime` (35), `tall.elevatorBaseSpeed` (1.75), `tall.elevatorSpeeds` ([1,1.75,2.5,3.5,4,5,6,7,8]), `tall.waterMax` (550), `tall.waterMin` (250), `tall.loopHeight` (100), `tall.hoseMin` (690), `tall.hoseMax` (1207), `tall.standpipeMax` (2070), `tall.windFrom` (45), `tall.labourPerFloor` (0.01), `tall.labourFromStoreys` (15), `tall.pumpedShare` (0.2), `tall.pumpedPerStorey` (0.018).
+Rarely changed, by name and default: `tall.wallsFromStoreys` (15), `tall.coreWallPerStorey` (0.001639344262295082), `tall.shearWallPerStorey` (0.0021803278688524593), `tall.loadFactor` (1.3), `tall.edgeTributary` (3.5), `tall.columnSteel` (0.02), `tall.strengthFrom` (0.27), `tall.strengthTo` (0.61), `tall.elevatorTime` (35), `tall.elevatorBaseSpeed` (1.75), `tall.elevatorSpeeds` ([1,1.75,2.5,3.5,4,5,6,7,8]), `tall.waterMax` (550), `tall.waterMin` (250), `tall.loopHeight` (100), `tall.hoseMin` (690), `tall.hoseMax` (1207), `tall.standpipeMax` (2070), `tall.windFrom` (45), `tall.labourPerFloor` (0.01), `tall.labourFromStoreys` (15), `tall.pumpedShare` (0.2), `tall.pumpedPerStorey` (0.018).
 
 ## Foundations & excavation (`foundation`)
 

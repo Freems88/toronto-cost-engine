@@ -90,7 +90,12 @@ if (has('--benchmark')) {
 }
 
 // ---------- in words ----------
-const GROUPS = { A: 'Foundations and basement', B1: 'Structure above grade', B2: 'Outside walls and windows', B3: 'Roofs', C: 'Interiors', D1: 'Elevators', D2: 'Plumbing', D3: 'Heating and cooling', D4: 'Fire protection', D5: 'Electrical', E: 'Kitchens, appliances and equipment', F: 'Demolition and special work', G: 'Site work and services', Z: 'General conditions and height' };
+// a table that reads in a terminal and pastes into a chat as one
+function table(first, rows, total) {
+  const cells = [[first, 'Cost', 'Share', 'Quantity', 'Cost per unit'], ...rows.map((x) => [`${x.code} ${x.name}`, $(x.cost), `${(x.share * 100).toFixed(1)}%`, x.unit ? `${n(x.quantity)} ${n(x.quantity) === '1' ? x.unit.replace(/s$/, '') : x.unit}` : '', x.unit ? (x.perUnit < 20 ? `$${x.perUnit.toFixed(2)}` : $(x.perUnit)) : '']), ['Build cost', $(total), '100.0%', '', '']];
+  const w = cells[0].map((_, i) => Math.max(...cells.map((r) => r[i].length))), line = (r) => `| ${r.map((c, i) => (i === 1 || i === 2 || i === 4 ? left(c, w[i]) : pad(c, w[i]))).join(' | ')} |`;
+  return [line(cells[0]), `| ${w.map((x, i) => (i === 1 || i === 2 || i === 4 ? `${'-'.repeat(x - 1)}:` : '-'.repeat(x))).join(' | ')} |`, ...cells.slice(1).map(line)];
+}
 function words(o) {
   const b = o.building, c = o.buildCost, L = [];
   L.push(o.name, `${b.storeys} storeys${b.roofLevels ? ` and ${b.roofLevels > 1 ? `${b.roofLevels} roof levels` : 'a roof level'} of equipment` : ''} above grade, ${b.basements} below, ${b.homes} homes, ${n(b.floorArea)} m² of floor (${n(b.floorArea * 10.7639)} ft²)`, '');
@@ -99,13 +104,8 @@ function words(o) {
   L.push(`Foundation priced: ${b.foundation}${b.foundationChosen ? '' : ', chosen by the engine'}`);
   L.push(`With fee and insurance: ${$(o.withFeeAndInsurance.amount)}. With contingencies and escalation too: ${$(o.withContingenciesAndEscalation.amount)}`);
   L.push(`Rests on: ${Object.entries(o.restsOn).filter((x) => x[1] >= 0.005).map(([k, v]) => `${Math.round(v * 100)}% ${k}`).join(', ')}. Early estimate, Toronto, dollars of ${o.estimateDate}. Not a quote.`, '');
-  const g = {};
-  for (const e of o.elements) { const k = GROUPS[e.code.slice(0, 2)] || GROUPS[e.code[0]] || 'Other'; g[k] = (g[k] || 0) + e.cost; }
-  L.push('By part of the building');
-  const parts = Object.values(GROUPS).filter((k) => g[k]);
-  for (const k of parts) L.push(`  ${pad(k, 38)} ${left($(g[k]), 14)}  ${left(Math.round(g[k] / c.amount * 100), 3)}%`);
-  L.push('', 'By trade package');
-  for (const p of o.packages.filter((x) => x.cost)) L.push(`  ${pad(p.name.slice(0, 50), 50)} ${left($(p.cost), 14)}`);
+  L.push('Cost by element (show the person this table)', '', ...table('Element', o.breakdown.elements, c.amount));
+  L.push('', 'Cost by trade (show the person this table)', '', ...table('Trade', o.breakdown.trades, c.amount));
   const lines = o.elements.flatMap((e) => e.lines.map((x) => ({ ...x, code: e.code }))).sort((x, y) => y.cost - x.cost), top = has('--full') ? lines : lines.slice(0, 12);
   L.push('', has('--full') ? 'Every cost line' : 'Biggest cost lines (--full for all)');
   for (const x of top) L.push(`  ${pad(x.key, 22)} ${pad(x.name.slice(0, 46), 46)} ${left(n(x.quantity), 9)} ${pad(x.unit, 6)} × $${n(x.rate, 2)} = ${$(x.cost)}${x.status === 'placeholder' ? '  draft' : ''}`);

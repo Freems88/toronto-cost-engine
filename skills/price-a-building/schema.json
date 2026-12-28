@@ -924,6 +924,11 @@
    "label": "Pools",
    "unit": "n"
   },
+  "extras.sloshTank": {
+   "default": 0,
+   "label": "Water tank that steadies a tower in the wind (inside volume)",
+   "unit": "m3"
+  },
   "crashWall.length": {
    "default": 0,
    "label": "Length along the tracks, with its returns (0 = none)",
@@ -1904,6 +1909,12 @@
   "tall.columnSteel": {
    "default": 0.02
   },
+  "tall.strengthFrom": {
+   "default": 0.27
+  },
+  "tall.strengthTo": {
+   "default": 0.61
+  },
   "tall.elevatorTime": {
    "default": 35
   },
@@ -2595,6 +2606,35 @@
     "floor": [
      "Storey they stand on",
      "n"
+    ]
+   }
+  },
+  "contracts.prices": {
+   "about": "A part of the building with a known contract price, in place of the engine's rates. The amount is escalated from its date to the estimate's with the built-in index for each division, then spread over the lines it covers. It is fixed: it doesn't follow the building when the inputs change. Convert another currency at the contract's date first, and check the contract's scope against the lines.",
+   "fields": {
+    "name": [
+     "What it is",
+     ""
+    ],
+    "amount": [
+     "Amount in dollars, in the money of its date",
+     "x"
+    ],
+    "date": [
+     "Its month, such as \"2024-08\"",
+     ""
+    ],
+    "divisions": [
+     "Share of it in each division, such as { \"07\": 0.45, \"08\": 0.55 }",
+     ""
+    ],
+    "items": [
+     "Cost lines it is spread over, such as [\"B2020.curtainwall\"]",
+     ""
+    ],
+    "includes": [
+     "Lines it covers too, set to $0",
+     ""
     ]
    }
   },

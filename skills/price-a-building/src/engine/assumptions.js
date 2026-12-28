@@ -66,7 +66,8 @@ const BFAssumptions = (() => {
         [Q.platformLifts, `${Q.platformLifts} platform lift${Q.platformLifts > 1 ? 's' : ''}`], [Q.otherElevatorStops, `${Q.otherElevatorStops} stops of other elevators`],
         [Q.openFloorBeamArea, `beams under ${a(Q.openFloorBeamArea)} of floor over open ground`], [Q.retainingWallArea, `${a(Q.retainingWallArea)} of retaining walls outside`],
         [Q.windowWells, `${Q.windowWells} window well${Q.windowWells > 1 ? 's' : ''}`], [Q.rampArea, `${a(Q.rampArea)} of ramps outside`], [Q.outbuildingArea, `${a(Q.outbuildingArea)} of small sheds`],
-        [Q.commercialKitchens, `${Q.commercialKitchens} commercial kitchen${Q.commercialKitchens > 1 ? 's' : ''}`], [Q.pools, `${Q.pools} pool${Q.pools > 1 ? 's' : ''}`]].filter(([v]) => v > 0).map(([, t]) => t);
+        [Q.commercialKitchens, `${Q.commercialKitchens} commercial kitchen${Q.commercialKitchens > 1 ? 's' : ''}`], [Q.pools, `${Q.pools} pool${Q.pools > 1 ? 's' : ''}`],
+        [Q.sloshTankVolume, `a ${n2(Q.sloshTankVolume)} m³ water tank that steadies the tower in the wind`]].filter(([v]) => v > 0).map(([, t]) => t);
       if (bits.length) assumptions.push(`Extras as entered, at draft rates ⚑: ${bits.join('; ')}`);
     }
     if (quantities.crashWallConcrete > EPS) assumptions.push(`Railway crash wall ⚑: ${n2(quantities.crashWallArea)} m² of wall ${n2(p.crashWall.thickness)} m thick, ${n2(quantities.crashWallConcrete)} m³ of concrete over the basement wall it replaces; reinforced like the building's other walls (a draft: the real steel is an engineer's)`);

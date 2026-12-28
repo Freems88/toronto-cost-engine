@@ -13,7 +13,7 @@ const plain = run({}), base = cost(plain);
 const LINES = [['greenRoof', 'B3010gr', 120, 30000], ['roofScreens', 'B3010sc', 40, 20000], ['openFloorBeams', 'B1010ob', 200, 100000], ['platformLifts', 'D10p', 2, 90000],
   ['elevatorStops', 'D10e', 3, 120000], ['solarPanels', 'D50pv', 100, 50000], ['commercialKitchens', 'E1093', 1, 200000], ['pools', 'F104p', 1, 400000],
   ['outbuildings', 'F104s', 25, 30000], ['retainingWalls', 'G20rw', 30, 15000], ['windowWells', 'G20ww', 4, 10000], ['ramps', 'G20rp', 50, 20000], ['canopies', 'B3010c', 6, 17100]];
-ok(LINES.length === Object.keys(BF.DEFAULTS.extras).length, 'every extra has a line here');
+ok(LINES.length + 1 === Object.keys(BF.DEFAULTS.extras).length, 'every extra has a line here');
 for (const [, code] of LINES) near(row(base, code), 0, `${code}: nothing unless entered`);
 const all = run({ extras: Object.fromEntries(LINES.map(([k, , n]) => [k, n])) }), c = cost(all);
 for (const [k, code, , $] of LINES) near(row(c, code), $, `${k}: ${code}`);
@@ -22,6 +22,13 @@ near(trades(c) - trades(base), 1102100, 'the extras and nothing else', 1);
 for (const k of ['gea', 'elevatorStops', 'concreteVolume', 'roofArea', 'siteOpenArea']) ok(all.quantities[k] === plain.quantities[k], `${k} does not move`);
 ok(all.assumptions.some((a) => /Extras as entered/.test(a)) && !plain.assumptions.some((a) => /Extras as entered/.test(a)), 'listed with the assumptions when there are any');
 const neg = run({ extras: { greenRoof: -5 } }); ok(neg.quantities.greenRoofArea === 0 && neg.inputIssues.length === 1, 'a negative area is corrected and said');
+
+{
+  const w = run({ extras: { sloshTank: 600 } }), e = cost(w).elements.find((x) => x.code === 'B1010sd'), qty = (id) => e.components.find((x) => x.key === `B1010sd.${id}`).qty;
+  near(qty('supply'), 225, 'its concrete'); near(qty('form'), 858.6, 'its forms, with the 6% every form carries for curbs and small pieces'); near(qty('lining'), 510, 'its lining'); near(qty('screens'), 600, 'its screens, by what it holds');
+  near(qty('rebar'), 24750, 'its steel, 110 kg a m³ at 8 storeys'); near(w.quantities.concretePlacedAbove - plain.quantities.concretePlacedAbove, 225, 'placed above grade');
+  near(row(base, 'B1010sd'), 0, 'nothing unless entered'); ok(w.quantities.gea === plain.quantities.gea, 'no floor area moves');
+}
 
 {
   const rows = [{ count: 5, round: 1.2, height: 6 }, { count: 2, width: 1, depth: 0.5, height: 4 }], w = run({ structure: { openColumns: rows } }), d = (k) => w.quantities[k] - plain.quantities[k];

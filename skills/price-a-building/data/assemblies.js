@@ -611,6 +611,17 @@ const ASSEMBLIES = {
       { id: 'place',   name: 'Place concrete',                unit: 'm3', factor: (p, q) => (q.crashWallArea ? q.crashWallConcrete / q.crashWallArea : 0), trade: 'concrete-place' },
     ],
   },
+  B1010sd: {
+    name: 'Water tank that steadies the tower (sloshing damper)',
+    components: [
+      { id: 'form',    name: 'Tank formwork (walls, both faces, and the slab between chambers)', unit: 'm2', factor: 1.35, trade: 'formwork' },
+      ...rebarPair('Tank reinforcing steel', (p, q) => rebarFactor(p, q, tankConcrete(p, q))),
+      { id: 'supply',  name: 'Ready-mix concrete, delivered', unit: 'm3', factor: tankConcrete, trade: 'concrete-supply' },
+      { id: 'place',   name: 'Place concrete',                unit: 'm3', factor: tankConcrete, trade: 'concrete-place' },
+      { id: 'lining',  name: 'Waterproof lining inside',      unit: 'm2', factor: 0.85, trade: 'waterproofing' },
+      { id: 'screens', name: 'Steel screens, hatches, fill, drain and level gauge', unit: 'm3', factor: 1, trade: 'misc-metals' },
+    ],
+  },
   D10p: { name: 'Platform lift',
     components: [{ id: 'item', name: 'Vertical platform lift, with its pit and enclosure', unit: 'no.', factor: 1, trade: 'elevators' }] },
   D10e: { name: 'Elevators apart from the main ones, per stop',
@@ -784,11 +795,12 @@ function rebarPair(name, factor, extra = {}) {
     { id: 'rebarplace', name: name + ', placing', unit: 'kg', factor, trade: 'rebar-place', per: 'supply', ...extra },
   ];
 }
-const REBAR_HEIGHT = [[10, 1], [20, 1.15], [30, 1.3], [40, 1.4], [Infinity, 1.5]];
+const REBAR_HEIGHT = [[10, 1], [20, 1.15], [30, 1.3], [40, 1.4], [50, 1.5], [60, 1.6], [70, 1.7], [Infinity, 1.8]];
 function bothFaces(p, q) { const a = (q && q.partyWallArea) || 0; return a > 0 ? 1 + ((q.partyWallPairedArea || 0) / a) : 1; }
 function studStairShare(p, q) {
   return p.structure && p.structure.stairWalls === 'stud' && q.coreWallArea ? q.stairWallArea / q.coreWallArea : 0;
 }
+function tankConcrete(p, q) { return q && q.sloshTankVolume ? q.sloshTankConcrete / q.sloshTankVolume : 0; }
 function rebarFactor(p, q, thickness) {
   if (p.structure.rebarDensity == null) return null;
   const up = p.structure.rebarByHeight === false ? 1 : REBAR_HEIGHT.find(([n]) => (q.storeysAbove || 0) <= n)[1];

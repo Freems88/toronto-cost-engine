@@ -84,6 +84,19 @@ const Costing = (() => {
       base: it.rate, date, factor: f, series: S.name, place, locFactor: lf };
   }
 
+  function contractPrices(prices, lines, esc, estDate) {
+    for (const K of prices || []) {
+      const all = lines.flatMap((l) => l.components), on = all.filter((c) => K.items.includes(c.key) && c.qty > 0), qty = on.reduce((a, c) => a + c.qty, 0);
+      if (!(qty > 0)) continue;
+      const parts = Object.entries(K.divisions || {}), whole = parts.reduce((a, [, s]) => a + s, 0);
+      const by = (div) => escalationFactor(K.date, estDate, seriesFor(esc, div, K.date, estDate).esc);
+      const factor = whole > 0 ? parts.reduce((a, [d, s]) => a + s / whole * by(d), 0) : by(null), rate = K.amount * factor / qty;
+      const set = (c, r, source) => { if (c.status !== 'yours') Object.assign(c, { rate: r, status: 'list', source, contract: K.name, baseRate: r / factor, rateDate: ym(K.date), escalation: factor, escSeries: parts.length ? `divisions ${parts.map(([d]) => d).join(' and ')}` : null, rateLocation: null, locationFactor: 1, cost: c.qty * r, low: c.qty * r, high: c.qty * r }); };
+      for (const c of on) set(c, rate, `${K.name}: a contract price, escalated from its date and spread evenly over what it covers`);
+      for (const c of all) if ((K.includes || []).includes(c.key) && c.qty > 0) set(c, 0, `In the contract price: ${K.name}`);
+    }
+  }
+
   const pick = (o, path) => path.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const active = (when, p) => !when || Object.entries(when).every(([k, v]) => (Array.isArray(v) ? v.includes(pick(p, k)) : pick(p, k) === v));
 
@@ -410,7 +423,7 @@ const Costing = (() => {
       return shared && rateSet.items[shared] ? { id: shared, name: rateSet.items[shared].name || null } : { id: key, name: null };
     };
 
-    const lines = elements.map((e) => {
+    const priced = elements.map((e) => {
       const qty = typeof e.driver === 'function' ? e.driver(q) : q[e.driver];
       const asm = assemblies[e.code], mix = q.wallMix && q.wallMix[e.code];
       const defs = asm ? asm.components : [{ id: 'item', name: e.name, unit: e.unit, factor: 1, trade: e.trade || 'tbc' }];
@@ -421,7 +434,7 @@ const Costing = (() => {
         const key = `${e.code}.${c.id}`;
         const home = tradeToPkg[c.trade] || 'unassigned';
         const r = resolveRate(key, c.trade, rates, rateSet, estDate, esc, loc, pkgMf[home]);
-        const priced = r != null && cqty != null;
+        const has = r != null && cqty != null;
         const sc = scope[key] || {}, it = itemOf(key, c.trade);
         return {
           key, id: c.id, name: c.name, unit: c.unit, factor, qty: cqty, trade: c.trade, item: it.id, itemName: it.name, per: c.per || null,
@@ -430,13 +443,17 @@ const Costing = (() => {
           rate: r ? r.rate : null, status: r ? r.status : null, source: r ? r.source : null,
           baseRate: r ? r.base : null, rateDate: r ? r.date : null, escalation: r ? r.factor : 1, escSeries: r ? r.series || null : null,
           rateLocation: r ? r.place : null, locationFactor: r ? r.locFactor : 1,
-          cost: priced ? cqty * r.rate : null, low: priced ? cqty * r.low : null, high: priced ? cqty * r.high : null,
+          cost: has ? cqty * r.rate : null, low: has ? cqty * r.low : null, high: has ? cqty * r.high : null,
         };
       });
       for (const c of components) if (c.per) {
         const base = components.find((x) => x.id === c.per);
         c.basis = base ? { name: base.name, unit: base.unit, qty: base.qty } : null;
       }
+      return { e, qty, asm, components };
+    });
+    contractPrices(p.contracts && p.contracts.prices, priced, esc, estDate);
+    const lines = priced.map(({ e, qty, asm, components }) => {
       const pr = components.filter((c) => c.cost != null);
       const sum = (k) => pr.reduce((a, c) => a + c[k], 0);
       return {

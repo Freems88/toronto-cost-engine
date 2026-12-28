@@ -7,9 +7,13 @@ const BFTall = (() => {
   const G = 9.81;
 
   const columnStress = (fc, rho) => 0.8 * ((0.85 - 0.0015 * fc) * 0.65 * fc * (1 - rho) + 0.85 * 400 * rho);
-  function column(kN, size, T) {
-    for (const fc of GRADES) if (columnStress(fc, T.columnSteel) * size * size * 1000 >= kN - EPS) return { fc, size };
-    const top = GRADES[GRADES.length - 1], need = Math.sqrt(kN / (columnStress(top, T.columnSteel) * 1000));
+  function gradeAt(share, base, T) {
+    const i = GRADES.indexOf(base), k = (T.strengthTo - share) / Math.max(EPS, T.strengthTo - T.strengthFrom);
+    return GRADES[Math.max(0, Math.min(i, Math.ceil(i * k - 1e-9)))];
+  }
+  function column(kN, size, T, top = GRADES[GRADES.length - 1]) {
+    for (const fc of GRADES) if (fc <= top && columnStress(fc, T.columnSteel) * size * size * 1000 >= kN - EPS) return { fc, size };
+    const need = Math.sqrt(kN / (columnStress(top, T.columnSteel) * 1000));
     return { fc: top, size: Math.max(size, Math.ceil(need / 0.05 - 1e-6) * 0.05) };
   }
 
@@ -27,12 +31,16 @@ const BFTall = (() => {
     }
     const grid = p.foundation.columnGrid, perFloor = p.foundation.floorLoad * T.loadFactor, edge = grid * T.edgeTributary;
     const carriedBy = (area, from) => up.slice(from).reduce((a, f) => a + (area > EPS ? Math.min(1, f.area / area) : 0), 0);
+    let ground = null;
     up.forEach((f, i) => {
       const carried = carriedBy(f.area, i), kN = carried * edge * perFloor;
-      out.storeys[f.label] = { carried, kN, ...column(kN, S.aboveColumnSize, T) };
+      if (!ground) ground = column(kN, S.aboveColumnSize, T).fc;
+      out.storeys[f.label] = { carried, kN, ...column(kN, S.aboveColumnSize, T, gradeAt(i / n, ground, T)) };
     });
+    for (let i = n - 2; i >= 0; i--) { const lower = out.storeys[up[i].label], over = out.storeys[up[i + 1].label]; if (up[i].area <= up[i + 1].area * 1.05) lower.size = Math.max(lower.size, over.size); }
     const base = out.storeys[up[0].label];
     out.working.push(`A column on the outside face carries ${n2(grid)} × ${n2(T.edgeTributary)} m of each floor over it at ${n2(p.foundation.floorLoad)} × ${n2(T.loadFactor)} = ${n2(edge * perFloor)} kN a floor: ${n2(base.carried)} floors at the ground = ${n2(base.kN)} kN, so ${base.fc} MPa and ${n2(base.size * 1000)} mm square`);
+    if (ground > GRADES[0]) out.working.push(`Strength comes down with height: ${ground} MPa for the first ${n2(T.strengthFrom * 100)}% of the storeys, then evenly to 35 MPa at ${n2(T.strengthTo * 100)}%`);
     const low = floors.filter((f) => f.type === 'basement');
     if (low.length) {
       const b = low[0].area, share = b > EPS ? Math.min(1, up[Math.min(1, n - 1)].area / b) : 1;
@@ -91,7 +99,7 @@ const BFTall = (() => {
     return { volume, share, working: volume > EPS ? [`Pumped concrete: ${n2(T.pumpedShare * 100)}% of ${n2(below)} m³ below grade + ${n2(share * 100)}% of ${n2(aboveVolume)} m³ above (${n2(T.pumpedShare * 100)}% and ${n2(T.pumpedPerStorey * 100)} points more a storey, to all of it, averaged by floor area) = ${n2(volume)} m³`] : [] };
   }
 
-  return { GRADES, HIGH, columnStress, column, structure, measure, pumping };
+  return { GRADES, HIGH, columnStress, gradeAt, column, structure, measure, pumping };
 })();
 
 if (typeof module !== 'undefined') module.exports = BFTall;

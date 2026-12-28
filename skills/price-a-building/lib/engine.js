@@ -67,6 +67,15 @@ function storeysOf(r) {
   while (n > 1 && above[n - 1].uses.every((u) => u.use === 'mechanical')) n--;
   return { storeys: n, roofLevels: above.length - n };
 }
+// the build cost twice over: by element, each over its own quantity, and by trade package. Each adds to the build cost, but for rounding.
+function breakdownOf(E, build) {
+  const s = RollUp.sheetOf(E), by = { element: {}, trade: {} }, add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+  for (const e of E.cost.elements) for (const c of e.components || []) if (c.cost) { add(by.element, RollUp.level2(e.code), c.cost); add(by.trade, RollUp.sheetPackage(c, e.code), c.cost); }
+  const row = (code, name, cost, unit, quantity) => ({ code, name, cost: Math.round(cost), share: Math.round(cost / build * 1000) / 1000, ...(unit && quantity ? { quantity, unit, perUnit: Math.round(cost / quantity * 100) / 100 } : {}) });
+  const packs = region.template.packages.flatMap((p) => (p.id === 'forming' ? Object.entries(RollUp.FORMING).map(([id, name]) => ({ ...p, id, name })) : [p])).sort((a, b) => a.mf.localeCompare(b.mf));
+  return { elements: RollUp.LEVEL2.filter(([k]) => by.element[k]).map(([k, name, unit]) => row(k, name, by.element[k], unit, s.level2Qty[k])),
+    trades: packs.filter((p) => by.trade[p.id]).map((p) => row(p.mf, p.name, by.trade[p.id], (RollUp.PACKAGE_MEASURE[p.id] || [])[0], s.packageQty[p.id])) };
+}
 const EVALUATED = Symbol('evaluated');   // the engine's own result, kept off the printed price
 function price(file) {
   const errors = [];
@@ -99,6 +108,7 @@ function price(file) {
     buildCost: { ...money(build), perM2: Math.round(build.amount / q.gea), perHome: q.suiteCount ? Math.round(build.amount / q.suiteCount) : null },
     withFeeAndInsurance: money(hard), withContingenciesAndEscalation: money(all),
     restsOn: Object.fromEntries(Object.entries(shares).map(([k, v]) => [{ sme: 'our working rates', list: 'published prices', placeholder: 'draft rates', yours: 'your rates' }[k] || k, Math.round(v / total * 1000) / 1000])),
+    breakdown: breakdownOf(E, build.amount),
     packages: cost.packages.map((p) => ({ id: p.id, name: p.name, division: p.mf, cost: Math.round(p.cost) })),
     elements: cost.elements.map((e) => ({ code: e.code, name: e.name, unit: e.unit, quantity: e.qty, cost: Math.round(e.cost),
       lines: e.components.filter((x) => x.cost).map((x) => ({ key: x.key, name: x.name, unit: x.unit, quantity: x.qty, rate: x.rate, status: x.status, cost: Math.round(x.cost) })) })),

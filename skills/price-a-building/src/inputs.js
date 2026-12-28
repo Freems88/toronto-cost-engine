@@ -77,7 +77,7 @@ const BFInputs = (() => {
     'extras.platformLifts': ['Platform lifts', '', count(100)], 'extras.elevatorStops': ['Stops of other elevators', '', count()],
     'extras.openFloorBeams': ['Floor on beams over open ground', 'm2'], 'extras.retainingWalls': ['Retaining walls outside', 'm2'],
     'extras.windowWells': ['Window wells', '', count()], 'extras.ramps': ['Ramps outside', 'm2'], 'extras.canopies': ['Canopies over the doors', 'm2'], 'extras.outbuildings': ['Small separate sheds', 'm2'],
-    'extras.commercialKitchens': ['Commercial kitchens', '', count(100)], 'extras.pools': ['Pools', '', count(100)],
+    'extras.commercialKitchens': ['Commercial kitchens', '', count(100)], 'extras.pools': ['Pools', '', count(100)], 'extras.sloshTank': ['Water tank that steadies a tower', 'm3'],
     'crashWall.length': ['Railway crash wall, length', 'm'], 'crashWall.height': ['Railway crash wall, height', 'm', { max: 100 }], 'crashWall.thickness': ['Railway crash wall, thickness', 'm', { max: 5 }],
     'crashWall.top': ['Railway crash wall, its top above grade', 'm', { max: 100 }], 'crashWall.turn': ['Railway crash wall, length round the corner', 'm'],
     'heritage.length': ['Heritage wall kept, length', 'm'], 'heritage.height': ['Heritage wall kept, height', 'm', { max: 100 }],
@@ -89,6 +89,7 @@ const BFInputs = (() => {
     'tall.wallsFromStoreys': ['Tall building: walls thicken past storey', '', count(200)], 'tall.coreWallPerStorey': ['Tall building: core wall growth a storey', 'm', { max: 0.05 }],
     'tall.shearWallPerStorey': ['Tall building: shear wall growth a storey', 'm', { max: 0.05 }], 'tall.loadFactor': ['Tall building: load factor', '', pos],
     'tall.edgeTributary': ['Tall building: floor depth an outside column carries', 'm', pos], 'tall.columnSteel': ['Tall building: steel in a column', '%', { max: 0.08 }],
+    'tall.strengthFrom': ['Tall building: concrete strength steps down from', '%', { max: 1 }], 'tall.strengthTo': ['Tall building: concrete at 35 MPa from', '%', { max: 1 }],
     'tall.elevatorTime': ['Elevator time for the full rise (s)', '', pos], 'tall.elevatorBaseSpeed': ['Elevator speed in the rate per stop (m/s)', ''],
     'tall.waterMax': ['Most water pressure at a fixture (kPa)', '', pos], 'tall.waterMin': ['Least water pressure at the top of a zone (kPa)', ''],
     'tall.loopHeight': ['Height of one water loop', 'm', pos], 'tall.hoseMin': ['Least pressure at a hose valve (kPa)', ''], 'tall.hoseMax': ['Most pressure at a hose valve (kPa)', '', pos],
@@ -343,6 +344,16 @@ const BFInputs = (() => {
       else HP.forEach((r, i) => {
         for (const [k, what] of [['length', 'length'], ['from', 'bottom'], ['to', 'top']]) E.field(['heritage', 'pieces', i, k], r[k] == null && k === 'from' ? 0 : r[k], `Heritage wall piece ${i + 1}, ${what}`, { unit: 'm', def: 0 });
       });
+    }
+    const CP = p.contracts && p.contracts.prices;
+    if (CP != null) {
+      const okRow = (r) => isObj(r) && toNumber(r.amount) > 0 && /^\d{4}-(0[1-9]|1[0-2])/.test(String(r.date)) && Array.isArray(r.items) && r.items.length > 0 && (r.includes == null || Array.isArray(r.includes))
+        && (r.divisions == null || (isObj(r.divisions) && Object.values(r.divisions).every((v) => toNumber(v) >= 0)));
+      if (!Array.isArray(CP)) { E.report(['contracts', 'prices'], CP, 'Contract prices', '', { value: undefined, kind: 'notGroup', problem: 'is not a list of contracts' }); E.set(['contracts', 'prices'], []); }
+      else if (!CP.every(okRow)) {
+        CP.forEach((r, i) => { if (!okRow(r)) E.report(['contracts', 'prices', i], r, `Contract price ${i + 1}`, '', { value: undefined, kind: 'notGroup', problem: 'needs an amount, its month and the cost lines it covers' }); });
+        E.set(['contracts', 'prices'], CP.filter(okRow));
+      }
     }
     const WX = p.wall && p.wall.extra;
     if (WX != null) {

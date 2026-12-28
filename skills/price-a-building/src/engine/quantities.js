@@ -6,6 +6,8 @@ const BFQuantities = (() => {
   const Tall = inNode ? require('./tall.js') : BFTall;
   const { roofEnclosure, stairPopup } = inNode ? require('../uses.js') : BFUses;
 
+  const SLOSH = { concrete: 0.375 };
+
   function measure(ctx) {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
       egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
@@ -65,7 +67,7 @@ const BFQuantities = (() => {
       pitStackerSpaces: +p.parking.pitStackers || 0, puzzleStackerSpaces: +p.parking.puzzleStackers || 0, carElevators: +p.parking.carElevators || 0,
       greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), otherElevatorStops: X('elevatorStops'),
       openFloorBeamArea: X('openFloorBeams'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
-      commercialKitchens: X('commercialKitchens'), pools: X('pools'),
+      commercialKitchens: X('commercialKitchens'), pools: X('pools'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
       ...crash,
       geaExParking: gea - (areasByUse.parking ? areasByUse.parking.gross : 0),
       ...fnd.q, ...(siteRing || !floors.length ? { siteOpenArea: openA } : {}), ...(siteShared ? { siteOpenArea: 0, siteConnections: SL.ownService ? 1 : 0 } : {}),
@@ -286,7 +288,7 @@ const BFQuantities = (() => {
         + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow;
       const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + Q.balconyArea * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)
-        + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow;
+        + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete;
       const pumped = Tall.pumping({ p, above, below, aboveVolume });
       Object.assign(quantities, { concretePlacedBelow: below, concretePlacedAbove: aboveVolume, pumpedConcrete: pumped.volume, pumpedShareAbove: pumped.share });
       height.working.push(...pumped.working);

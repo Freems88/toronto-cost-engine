@@ -20,6 +20,15 @@ near(T.column(10000, 0.45, D).size, 0.6, 'then the column grows, in 50 mm steps'
 const r = tower(40), q = r.quantities, S = r.params.structure;
 near(S.coreWallThicknessAs, 0.25 + 2.5 / 61, 'core walls'); near(S.shearWallThicknessAs, 0.225 + 25 * 0.133 / 61, 'shear walls');
 ok(tower(40, { structure: { coreWallThickness: 0.3 } }).params.structure.coreWallThicknessAs === 0.3, 'a thickness of your own stands');
+ok(T.gradeAt(0, 60, D) === 60 && T.gradeAt(0.27, 60, D) === 60 && T.gradeAt(0.44, 60, D) === 50 && T.gradeAt(0.61, 60, D) === 35 && T.gradeAt(0.9, 60, D) === 35, 'strength by height');
+ok(T.gradeAt(0.27, 45, D) === 45 && T.gradeAt(0.5, 45, D) === 40, 'from the ground\'s own grade: 2 steps × 0.11 ÷ 0.34 = 0.65, one step over 35');
+near(T.column(5000, 0.45, D, 35).size, 0.55, 'sized for the strength used there');
+{
+  const fl = Array.from({ length: 40 }, (_, i) => ({ label: `L${i + 1}`, type: 'residential', area: 750 })), P = JSON.parse(JSON.stringify(BF.DEFAULTS)); P.structure.aboveGrade = 'concrete';
+  const st = Object.values(T.structure({ p: P, floors: fl, DEFAULTS: BF.DEFAULTS }).storeys);
+  ok(st.every((x, i) => !i || (x.fc <= st[i - 1].fc && x.size <= st[i - 1].size + 1e-9)) && st[0].fc > st[39].fc && st[0].size > st[39].size, 'both come down going up');
+}
+for (const [n, k] of [[50, 1.5], [60, 1.6], [75, 1.8]]) { const x = cost(tower(n)).elements.find((e) => e.code === 'C1010c').components, z = (id) => x.find((y) => y.key === `C1010c.${id}`).qty; near(z('rebar') / z('supply'), 110 * k, `steel at ${n} storeys`, 0.01); }
 ok(Math.abs(T.HIGH.reduce((a, g) => a + q[`concrete${g}`], 0) - q.highStrengthConcrete) < 1e-6 && q.highStrengthConcrete > 0, 'the grades add back');
 near(q.elevatorSpeed, 3.5, 'speed'); near(q.elevatorExtraSpeed, 3.5, 'speed over the usual');
 near(q.extraWaterZones, 2, 'zones'); near(q.expressRiserLength, 458.716, 'express risers', 0.001); near(q.boosterExtraLift, 55.838, 'booster lift', 0.001);

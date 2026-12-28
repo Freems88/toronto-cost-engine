@@ -3,7 +3,7 @@ const RATE_SET = {
  "name": "Toronto rates, 2026 (mostly placeholders)",
  "currency": "CAD",
  "date": "2026-11-13",
- "updated": "2026-12-25",
+ "updated": "2026-12-28",
  "location": "Toronto",
  "locationIndex": {},
  "escalation": {
@@ -1255,6 +1255,9 @@ const RATE_SET = {
      "fixed": 154
     },
     "B1010cw.form": {
+     "fixed": 154
+    },
+    "B1010sd.form": {
      "fixed": 154
     },
     "A10.form": {
@@ -3327,6 +3330,22 @@ const RATE_SET = {
    "low": 250,
    "high": 900,
    "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B1010sd.lining": {
+   "rate": 150,
+   "low": 100,
+   "high": 250,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B1010sd.screens": {
+   "rate": 300,
+   "low": 100,
+   "high": 700,
+   "unit": "m3",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },

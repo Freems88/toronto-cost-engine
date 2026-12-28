@@ -168,6 +168,7 @@ const Elements = (() => {
     { code: 'B3010sc',name: 'Screens on the roof (noise, wind or equipment)', unit: 'm2', driver: 'roofScreenArea', trade: 'misc-metals' },
     { code: 'B1010ob',name: 'Beams that hold the building over open ground (per m² held)', unit: 'm2', driver: 'openFloorBeamArea', trade: 'structural-steel' },
     { code: 'B1010cw',name: 'Railway crash wall (concrete over the basement wall it replaces)', unit: 'm2', driver: 'crashWallArea', trade: 'concrete' },
+    { code: 'B1010sd',name: 'Water tank that steadies the tower in the wind (sloshing damper, per m³ inside)', unit: 'm3', driver: 'sloshTankVolume', trade: 'concrete' },
     { code: 'D10p',  name: 'Platform lifts', unit: 'no.', driver: 'platformLifts', trade: 'elevators' },
     { code: 'D10e',  name: 'Elevators apart from the main ones (bikes, garage, shops)', unit: 'stop', driver: 'otherElevatorStops', trade: 'elevators' },
     { code: 'D50pv', name: 'Solar panels', unit: 'm2', driver: 'solarPanelArea', trade: 'electrical' },
