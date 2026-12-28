@@ -26,7 +26,7 @@ const glulamFacePerM2 = (p) => {
 
 const heritageNewWall = (p) => (p.wall.cladding === 'kept' ? 0 : 1);
 const heritagePer = (key) => (p, q) => (q.heritageWallArea > 0 ? q[key] / q.heritageWallArea : 0);
-const heritageWork = (condition, masonry) => ({ 'heritage.method': 'held', 'heritage.condition': condition, 'heritage.masonry': masonry });
+const heritageWork = (condition, masonry) => ({ 'heritage.method': ['held', 'whole'], 'heritage.condition': condition, 'heritage.masonry': masonry });
 
 const ASSEMBLIES = {
   F10hs: {
@@ -41,7 +41,7 @@ const ASSEMBLIES = {
   F10hr: {
     name: 'Restoration of the solid wall, windows in its openings, ties to the new structure',
     components: [
-      { id: 'ties',         name: 'Permanent ties to the new structure', unit: 'm2', factor: 1, trade: 'heritage-restoration' },
+      { id: 'ties',         name: 'Permanent ties to the new structure', unit: 'm2', factor: 1, when: { 'heritage.method': ['held', 'rebuilt'] }, trade: 'heritage-restoration' },
       { id: 'bricklight',   name: 'Brick restoration, light (clean, part repointed)', unit: 'm2', factor: heritagePer('heritageSolidArea'), when: heritageWork('light', 'brick'), trade: 'heritage-restoration' },
       { id: 'brick',        name: 'Brick restoration, typical (clean, repoint, some brick replaced)', unit: 'm2', factor: heritagePer('heritageSolidArea'), when: heritageWork('typical', 'brick'), trade: 'heritage-restoration' },
       { id: 'brickheavy',   name: 'Brick restoration, heavy (much brick, lintels and sills replaced)', unit: 'm2', factor: heritagePer('heritageSolidArea'), when: heritageWork('heavy', 'brick'), trade: 'heritage-restoration' },
@@ -512,6 +512,62 @@ const ASSEMBLIES = {
     name: 'Labour lost to hoisting and crew travel (tall building)',
     components: [{ id: 'item', name: 'Labour lost, per m² of floor above grade for each 1%', unit: 'm2·%', factor: 1, trade: 'height-labour' }],
   },
+  A10kr: { name: 'Caissons under a raft',
+    components: [{ id: 'item', name: 'Caisson, complete', unit: 'm3', factor: 1, trade: 'caissons' }] },
+  B1010or: {
+    name: 'Outrigger walls of a very tall tower',
+    components: [
+      { id: 'form',   name: 'Outrigger wall formwork (both faces)', unit: 'm2', factor: (p, q) => (q.outriggerConcrete ? q.outriggerForms / q.outriggerConcrete : 0), trade: 'formwork' },
+      ...rebarPair('Outrigger reinforcing steel, 300 kg a m³ ⚑', 300),
+      { id: 'supply', name: 'Ready-mix concrete, delivered', unit: 'm3', factor: 1, trade: 'concrete-supply' },
+      { id: 'mpa60',  name: '60 MPa concrete, over the usual mix', unit: 'm3', factor: 1, trade: 'concrete-supply' },
+      { id: 'place',  name: 'Place concrete', unit: 'm3', factor: 1, trade: 'concrete-place' },
+    ],
+  },
+  B1010td: { name: 'Steel weight that steadies the tower',
+    components: [{ id: 'item', name: 'Steel weight, its hangers, dampers and controls, installed', unit: 't', factor: 1, trade: 'misc-metals' }] },
+  B2010t: { name: 'Wall and window test',
+    components: [{ id: 'item', name: 'Full-size wall sample built and tested at a laboratory', unit: 'no.', factor: 1, trade: 'windows' }] },
+  C1020l: { name: 'Doors closing off the elevator lobbies',
+    components: [{ id: 'item', name: 'Rated door, frame and hardware', unit: 'no.', factor: 1, trade: 'doors' }, { id: 'holdopen', name: 'Magnetic hold-open on the fire alarm, and smoke seals', unit: 'no.', factor: 1, trade: 'doors' }] },
+  D30s: { name: 'Stair fans part way up',
+    components: [{ id: 'item', name: 'Fan, duct, controls and a door across the stair', unit: 'no.', factor: 1, trade: 'hvac' }] },
+  D40b: {
+    name: 'Backup fire pumps',
+    components: [
+      { id: 'base',   name: 'Fire pump, controller, transfer switch and connections', unit: 'no.', factor: 1, trade: 'fire-protection' },
+      { id: 'height', name: 'Fire pump, by the height it lifts to (shared between the zones)', unit: 'm', factor: (p, q) => (q.backupFirePumps ? (q.firePumpLift || 0) / q.backupFirePumps : 0), trade: 'fire-protection' },
+    ],
+  },
+  D50x: {
+    name: 'Electrical room part way up a very tall tower',
+    components: [
+      { id: 'room',  name: 'High-voltage switchgear, distribution panel and controls', unit: 'no.', factor: 1, trade: 'electrical' },
+      { id: 'kva',   name: 'Dry transformers, by the load they carry', unit: 'kVA', factor: (p, q) => (q.ownLoadKva || 0) / ((q.upperElectricalRooms || 0) + 1), trade: 'electrical' },
+      { id: 'cable', name: 'High-voltage cable up the building, two runs, fire-rated', unit: 'm', factor: (p, q) => (q.upperElectricalRooms ? q.upperCableLength / q.upperElectricalRooms : 0), trade: 'electrical' },
+    ],
+  },
+  D50a9: { name: 'Aircraft warning lights',
+    components: [{ id: 'item', name: 'Red obstruction light, wired and monitored', unit: 'no.', factor: 1, trade: 'electrical' }] },
+  Z20c: { name: 'Crane of a very tall tower',
+    components: [{ id: 'item', name: 'Mast, wall ties and climbs, per m over 200 m', unit: 'm', factor: 1, trade: 'height-access' }] },
+  Z20s: { name: 'Climbing screens',
+    components: [{ id: 'item', name: 'Screens round the top floors, rented and climbed, per m² of exterior wall they pass', unit: 'm2', factor: 1, trade: 'height-access' }] },
+  G30w: { name: 'Second water main connection',
+    components: [{ id: 'item', name: 'Fire-size connection to a second main, valves and street work', unit: 'no.', factor: 1, trade: 'site-services' }] },
+  E1099r: { name: 'Roof anchors',
+    components: [{ id: 'item', name: 'Anchor, set in the slab, flashed and tested', unit: 'no.', factor: 1, trade: 'special' }] },
+  E1099d: { name: 'Davit bases and arms',
+    components: [
+      { id: 'base', name: 'Davit base, bolted through the slab, flashed and tested', unit: 'no.', factor: 1, trade: 'special' },
+      { id: 'arm',  name: 'Davit arm, moved from base to base', unit: 'no.', factor: (p, q) => (q.davitBases ? q.davitArms / q.davitBases : 0), trade: 'special' },
+    ] },
+  E1099f: { name: 'BMU (building maintenance unit)',
+    components: [
+      { id: 'item',   name: 'BMU: telescopic arm, cradle, base and power', unit: 'no.', factor: 1, trade: 'special' },
+      { id: 'travel', name: 'BMU ropes, hoists and guides, per m it reaches down', unit: 'm', factor: (p, q) => (q.facadeMachines ? q.bmuTravel / q.facadeMachines : 0), trade: 'special' },
+      { id: 'track',  name: 'BMU track along the roof, where it runs on one', unit: 'm', factor: (p, q) => (q.facadeMachines ? q.bmuTrack / q.facadeMachines : 0), trade: 'special' },
+    ] },
   D10h: {
     name: 'Firefighters’ elevator (premium, high building)',
     components: [
@@ -634,6 +690,10 @@ const ASSEMBLIES = {
     components: [{ id: 'item', name: 'Pool shell, lining, filters, heater and deck', unit: 'no.', factor: 1, trade: 'special' }] },
   F104s: { name: 'Small separate shed',
     components: [{ id: 'item', name: 'Slab, posts, walls or screens, roof', unit: 'm2', factor: 1, trade: 'special' }] },
+  F10hm: { name: 'Old brick house moved aside and back',
+    components: [{ id: 'item', name: 'Steel beams and jacks, both moves, and setting it down on the new structure', unit: 'm2', factor: 1, trade: 'heritage-support' }] },
+  F10hk: { name: 'Old building that stays: renewed inside and on the roof',
+    components: [{ id: 'item', name: 'Roof, floors strengthened, rooms and services renewed, ready for a tenant', unit: 'm2', factor: 1, trade: 'heritage-restoration' }] },
   G20rw: { name: 'Retaining walls outside, per m² of wall',
     components: [{ id: 'item', name: 'Concrete wall with its footing, digging, drainage and backfill', unit: 'm2', factor: 1, trade: 'landscape' }] },
   G20ww: { name: 'Window well',
@@ -795,7 +855,14 @@ function rebarPair(name, factor, extra = {}) {
     { id: 'rebarplace', name: name + ', placing', unit: 'kg', factor, trade: 'rebar-place', per: 'supply', ...extra },
   ];
 }
-const REBAR_HEIGHT = [[10, 1], [20, 1.15], [30, 1.3], [40, 1.4], [50, 1.5], [60, 1.6], [70, 1.7], [Infinity, 1.8]];
+const REBAR_HEIGHT = [[10, 1], [15.5, 1.15], [25.5, 1.3], [35.5, 1.4], [45.5, 1.5], [55.5, 1.6], [65.5, 1.7], [75.5, 1.8]];
+function rebarByHeight(n) {
+  const i = REBAR_HEIGHT.findIndex(([at]) => n <= at);
+  if (i < 0) return REBAR_HEIGHT[REBAR_HEIGHT.length - 1][1];
+  if (i === 0) return REBAR_HEIGHT[0][1];
+  const [a, x] = REBAR_HEIGHT[i - 1], [b, y] = REBAR_HEIGHT[i];
+  return x + (y - x) * (n - a) / (b - a);
+}
 function bothFaces(p, q) { const a = (q && q.partyWallArea) || 0; return a > 0 ? 1 + ((q.partyWallPairedArea || 0) / a) : 1; }
 function studStairShare(p, q) {
   return p.structure && p.structure.stairWalls === 'stud' && q.coreWallArea ? q.stairWallArea / q.coreWallArea : 0;
@@ -803,7 +870,7 @@ function studStairShare(p, q) {
 function tankConcrete(p, q) { return q && q.sloshTankVolume ? q.sloshTankConcrete / q.sloshTankVolume : 0; }
 function rebarFactor(p, q, thickness) {
   if (p.structure.rebarDensity == null) return null;
-  const up = p.structure.rebarByHeight === false ? 1 : REBAR_HEIGHT.find(([n]) => (q.storeysAbove || 0) <= n)[1];
+  const up = p.structure.rebarByHeight === false ? 1 : rebarByHeight(q.storeysAbove || 0);
   return thickness * p.structure.rebarDensity * up;
 }
 function concreteSlab(name, thickness, edgeKey, areaKey) {

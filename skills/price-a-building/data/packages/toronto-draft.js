@@ -4,7 +4,7 @@ const PACKAGE_TEMPLATE = {
   name: 'Toronto mid-rise (placeholder)',
   packages: [
     { id: 'gc',         name: 'General conditions',                mf: '01', trades: ['general-conditions'] },
-    { id: 'height',     name: 'Working at height (labour lost, all trades)', mf: '01', trades: ['height-labour'] },
+    { id: 'height',     name: 'Working at height (labour lost, taller crane, climbing screens)', mf: '01', trades: ['height-labour', 'height-access'] },
     { id: 'demolition', name: 'Demolition',                        mf: '02', trades: ['demolition'] },
     { id: 'heritage',   name: 'Heritage wall: support and restoration', mf: '02', trades: ['heritage-support', 'heritage-restoration'] },
     { id: 'forming',    name: 'Concrete forming, placing & finishing', mf: '03', trades: ['formwork', 'concrete-place', 'concrete-finish', 'concrete'] },

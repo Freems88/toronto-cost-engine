@@ -100,7 +100,7 @@ const BFRollUp = (() => {
       const m = PACKAGE_MEASURE[pack]; if (m && m[1](c)) { packageQty[pack] = (packageQty[pack] || 0) + c.qty; cellQty[id] = (cellQty[id] || 0) + c.qty; }
     }
     for (const id of Object.keys(cells)) if (!(cells[id] = r0(cells[id]))) delete cells[id];
-    const some = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v > 0).map(([k, v]) => [k, v < 10 ? Math.round(v * 100) / 100 : r1(v)]));
+    const some = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v > 0).map(([k, v]) => [k, v < 1 ? +v.toPrecision(3) : v < 10 ? Math.round(v * 100) / 100 : r1(v)]));
     return { cells,
       elementQty: some(Object.fromEntries(E.cost.elements.filter((e) => e.cost && e.qty != null && e.unit !== '$').map((e) => [e.code, e.qty]))),
       level2Qty: some(Object.fromEntries(LEVEL2.filter((g) => g[3]).map((g) => [g[0], g[3](q, E.result.floors)]))), packageQty: some(packageQty),

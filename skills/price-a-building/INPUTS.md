@@ -77,7 +77,7 @@ An old wall that stays while the building behind it goes. A temporary steel fram
 | `heritage.length` | Length along the ground (0 = none) | m | `0` |
 | `heritage.height` | Height | m | `0` |
 | `heritage.openings` | Windows and doors (share of the wall) | share, 0 to 1 | `0.25` |
-| `heritage.method` | How it is kept | `held` Held in place by a temporary frame; `rebuilt` Taken down, stored and rebuilt | `held` |
+| `heritage.method` | How it is kept | `held` Held in place by a temporary frame; `rebuilt` Taken down, stored and rebuilt; `whole` The old building stays whole | `held` |
 | `heritage.support` | The frame stands on | `ballast` Concrete ballast; `caissons` Its own caissons | `ballast` |
 | `heritage.caissonSpacing` | Caisson spacing | m | `4` |
 | `heritage.caissonToe` | Caissons past the dig | m | `3` |
@@ -464,6 +464,9 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.commercialKitchens` | Commercial kitchens | count | `0` |
 | `extras.pools` | Pools | count | `0` |
 | `extras.sloshTank` | Water tank that steadies a tower in the wind (inside volume) | m³ | `0` |
+| `extras.massDamper` | Steel weight that steadies a tower instead (tonnes) | count | `0` |
+| `extras.movedHouse` | Old brick house moved aside and back (its area on the ground) | m² | `0` |
+| `extras.keptHouse` | Old buildings that stay whole, renewed inside (floor area) | m² | `0` |
 
 ## Egress approach (`egress`)
 
@@ -508,6 +511,8 @@ Drives stairs, elevators and corridor or lobby area on unit floors. Point access
 | `core.elevators` | Elevators | count | `1` |
 | `core.elevatorArea` | Area per elevator shaft | m² | `7` |
 | `core.elevatorStops` | Stops per elevator (0 = every floor) | count | `0` |
+| `core.lowElevators` | Of them, to the lower floors only | count | `0` |
+| `core.lowElevatorsTo` | Top storey they reach | count | `0` |
 | `core.riserArea` | Risers / shafts | m² | `2` |
 | `core.serviceArea` | Extra service room area per floor | m² | `0` |
 | `core.stairRiser` | Stair riser height | m | `0.185` |
@@ -636,6 +641,13 @@ What a tall concrete building needs that a short one doesn’t, each worked out 
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
+| `tall.steady` | Water tank against sway on slender towers | true / false | `true` |
+| `tall.systems` | Second water main, backup fire pumps, power and stair fans part way up | true / false | `true` |
+| `tall.lobbyDoors` | Doors closing off the elevator lobbies (may be optional) | true / false | `true` |
+| `tall.site` | Taller crane, climbing screens, BMU, wall test, aircraft lights | true / false | `true` |
+| `tall.outriggers` | Sets of outrigger walls (blank = none) | count | blank |
+| `tall.bmu` | BMUs (blank = one past a 150 m drop; enter 1 for a difficult shape) | count | blank |
+| `tall.bmuTrack` | BMU track along the roof (0 = it stands on a fixed mast) | m | `0` |
 | `tall.structure` | Stronger concrete, larger columns, thicker walls | true / false | `true` |
 | `tall.elevators` | Faster elevators | true / false | `true` |
 | `tall.mechanical` | Water pressure zones, loop breaks, high fire zone | true / false | `true` |
@@ -643,7 +655,7 @@ What a tall concrete building needs that a short one doesn’t, each worked out 
 | `tall.labour` | Labour lost to hoisting and crew travel | true / false | `true` |
 | `tall.pumping` | Concrete pumping | true / false | `true` |
 
-Rarely changed, by name and default: `tall.wallsFromStoreys` (15), `tall.coreWallPerStorey` (0.001639344262295082), `tall.shearWallPerStorey` (0.0021803278688524593), `tall.loadFactor` (1.3), `tall.edgeTributary` (3.5), `tall.columnSteel` (0.02), `tall.strengthFrom` (0.27), `tall.strengthTo` (0.61), `tall.elevatorTime` (35), `tall.elevatorBaseSpeed` (1.75), `tall.elevatorSpeeds` ([1,1.75,2.5,3.5,4,5,6,7,8]), `tall.waterMax` (550), `tall.waterMin` (250), `tall.loopHeight` (100), `tall.hoseMin` (690), `tall.hoseMax` (1207), `tall.standpipeMax` (2070), `tall.windFrom` (45), `tall.labourPerFloor` (0.01), `tall.labourFromStoreys` (15), `tall.pumpedShare` (0.2), `tall.pumpedPerStorey` (0.018).
+Rarely changed, by name and default: `tall.tallFrom` (200), `tall.tallBand` (30), `tall.easeShare` (0.2), `tall.slenderTank` (9), `tall.tankShare` (0.0075), `tall.outriggerThickness` (0.8), `tall.access.on` (true), `tall.access.anchorsFrom` (12), `tall.access.anchorSpacing` (3), `tall.access.davitsFrom` (20), `tall.access.davitSpacing` (6), `tall.access.davitsTo` (150), `tall.access.davitArms` (2), `tall.secondWaterFrom` (84), `tall.backupPumpFrom` (128), `tall.sectionHeight` (200), `tall.screensFrom` (60), `tall.windFull` (100), `tall.wallsFromStoreys` (15), `tall.coreWallPerStorey` (0.001639344262295082), `tall.shearWallPerStorey` (0.0021803278688524593), `tall.loadFactor` (1.3), `tall.edgeTributary` (3.5), `tall.columnSteel` (0.02), `tall.strengthFrom` (0.27), `tall.strengthTo` (0.61), `tall.elevatorTime` (35), `tall.elevatorBaseSpeed` (1.75), `tall.elevatorSpeeds` ([1,1.75,2.5,3.5,4,5,6,7,8]), `tall.waterMax` (550), `tall.waterMin` (250), `tall.loopHeight` (100), `tall.hoseMin` (690), `tall.hoseMax` (1207), `tall.standpipeMax` (2070), `tall.windFrom` (45), `tall.labourPerFloor` (0.01), `tall.labourFromStoreys` (15), `tall.pumpedShare` (0.2), `tall.pumpedPerStorey` (0.018).
 
 ## Foundations & excavation (`foundation`)
 
@@ -674,6 +686,9 @@ A column grid over the lowest plate sets interior and perimeter pads; a strip fo
 | `foundation.type` | Foundation | `pads` Pads and strip footing; `raft` Raft; `caissons` Caissons to shale (needs its depth) | blank |
 | `foundation.groundwaterDepth` | Groundwater below grade | m | blank |
 | `foundation.raftThickness` | Raft thickness | m | `0.9` |
+| `foundation.raftCaissons` | Caissons under the raft | count | `0` |
+| `foundation.raftCaissonDiameter` | Their diameter | m | `1.3` |
+| `foundation.raftCaissonLength` | Their length | m | `20` |
 | `foundation.shaleDepth` | Shale below grade (blank = not known) | m | blank |
 | `foundation.shaleWeathered` | Weathered shale on top | m | `1` |
 | `foundation.shaleBearing` | Allowable bearing on sound shale (kPa) | number | `3500` |

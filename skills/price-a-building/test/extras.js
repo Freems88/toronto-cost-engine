@@ -12,13 +12,14 @@ const row = (c, code) => c.elements.find((e) => e.code === code).cost;
 const plain = run({}), base = cost(plain);
 const LINES = [['greenRoof', 'B3010gr', 120, 30000], ['roofScreens', 'B3010sc', 40, 20000], ['openFloorBeams', 'B1010ob', 200, 100000], ['platformLifts', 'D10p', 2, 90000],
   ['elevatorStops', 'D10e', 3, 120000], ['solarPanels', 'D50pv', 100, 50000], ['commercialKitchens', 'E1093', 1, 200000], ['pools', 'F104p', 1, 400000],
-  ['outbuildings', 'F104s', 25, 30000], ['retainingWalls', 'G20rw', 30, 15000], ['windowWells', 'G20ww', 4, 10000], ['ramps', 'G20rp', 50, 20000], ['canopies', 'B3010c', 6, 17100]];
+  ['outbuildings', 'F104s', 25, 30000], ['retainingWalls', 'G20rw', 30, 15000], ['windowWells', 'G20ww', 4, 10000], ['ramps', 'G20rp', 50, 20000], ['canopies', 'B3010c', 6, 17100], ['massDamper', 'B1010td', 10, 120000],
+  ['movedHouse', 'F10hm', 100, 540000], ['keptHouse', 'F10hk', 200, 500000]];
 ok(LINES.length + 1 === Object.keys(BF.DEFAULTS.extras).length, 'every extra has a line here');
 for (const [, code] of LINES) near(row(base, code), 0, `${code}: nothing unless entered`);
 const all = run({ extras: Object.fromEntries(LINES.map(([k, , n]) => [k, n])) }), c = cost(all);
 for (const [k, code, , $] of LINES) near(row(c, code), $, `${k}: ${code}`);
 const trades = (x) => x.elements.filter((e) => !/^Z/.test(e.code)).reduce((a, e) => a + e.cost, 0);
-near(trades(c) - trades(base), 1102100, 'the extras and nothing else', 1);
+near(trades(c) - trades(base), 2262100, 'the extras and nothing else', 1);
 for (const k of ['gea', 'elevatorStops', 'concreteVolume', 'roofArea', 'siteOpenArea']) ok(all.quantities[k] === plain.quantities[k], `${k} does not move`);
 ok(all.assumptions.some((a) => /Extras as entered/.test(a)) && !plain.assumptions.some((a) => /Extras as entered/.test(a)), 'listed with the assumptions when there are any');
 const neg = run({ extras: { greenRoof: -5 } }); ok(neg.quantities.greenRoofArea === 0 && neg.inputIssues.length === 1, 'a negative area is corrected and said');

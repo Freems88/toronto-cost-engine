@@ -55,10 +55,15 @@ const BFAssumptions = (() => {
     {
       const Q = quantities, bits = [
         Q.highStrengthConcrete > EPS && `${n2(Q.highStrengthConcrete)} m³ of concrete stronger than 35 MPa in the columns and walls`,
-        Q.elevatorExtraSpeed > EPS && `elevators at ${n2(Q.elevatorSpeed)} m/s`, Q.extraWaterZones > 0 && `${Q.extraWaterZones} extra water pressure zone${Q.extraWaterZones > 1 ? 's' : ''}`,
+        Q.elevatorExtraSpeed > EPS && `elevators at ${n2(Q.elevatorSpeed)} m/s`, Q.extraWaterZones > 0 && `${n2(Q.extraWaterZones)} extra water pressure zones`,
         Q.loopBreaks > 0 && 'a pressure break in the water loop', Q.highFireZones > 0 && 'a high fire zone', Q.reducingValves > 0 && `${Q.reducingValves} pressure-reducing hose valves`,
-        Q.highFacadeArea > EPS && `${n2(Q.highFacadeArea)} m² of wall and window over ${p.tall.windFrom} m`, Q.heightLabourPoints > EPS && `${n2(Q.heightLabourPoints)}% of the labour lost to hoisting and travel`].filter(Boolean);
-      if (bits.length) assumptions.push(`Height ⚑: ${bits.join('; ')} (draft rules and rates; not in: a thicker raft, mechanical floors part way up, damping for sway)`);
+        Q.highFacadeArea > EPS && `${n2(Q.highFacadeArea)} m² of wall and window over ${p.tall.windFrom} m`, Q.heightLabourPoints > EPS && `${n2(Q.heightLabourPoints)}% of the labour lost to hoisting and travel`,
+        Q.outriggerSets > 0 && `${n2(Q.outriggerSets)} sets of outrigger walls`, Q.steadyTankAuto > EPS && `a ${n2(Q.steadyTankAuto)} m³ water tank against sway, sized by floor area`, Q.secondWaterMains > 0 && 'a second water main connection',
+        Q.backupFirePumps > 0 && `${n2(Q.backupFirePumps)} backup fire pumps`, Q.upperElectricalRooms > 0 && 'an electrical room and stair fans part way up', Q.lobbyDoors > 0 && `${n2(Q.lobbyDoors)} doors closing off the elevator lobbies`,
+        Q.facadeMachines > 0 && `${n2(Q.facadeMachines)} BMU (building maintenance unit; davits aren’t allowed for drops over ${p.tall.access.davitsTo} m, CSA Z91)`, Q.facadeTests > 0 && 'a wall test', Q.aircraftLights > 0 && `${n2(Q.aircraftLights)} aircraft lights`, Q.craneExtraHeight > EPS && `a crane ${n2(Q.craneExtraHeight)} m taller`,
+        Q.climbingScreenArea > EPS && 'climbing screens round the open floors'].filter(Boolean);
+      if (bits.length) assumptions.push(`Height ⚑: ${bits.join('; ')} (draft rules and rates; not in: a thicker raft, columns that shift between floors, the wind study)${[Q.outriggerSets, Q.loopBreaks, Q.highFireZones].some((v) => v % 1 > EPS) ? '. A part of an item means it is coming in evenly with height, so no storey adds a whole one at once' : ''}`);
+      if (Q.roofAnchors > EPS || Q.davitBases > EPS) assumptions.push(`Access to the outside walls ⚑: ${n2(Q.roofAnchors)} roof anchors, ${n2(Q.davitBases)} davit bases and ${n2(Q.davitArms)} davit arms, by the length of the roof edges and the wall under them (draft spacing and rates)`);
     }
     {
       const Q = quantities, a = (v) => `${n2(v)} m²`;
@@ -67,7 +72,9 @@ const BFAssumptions = (() => {
         [Q.openFloorBeamArea, `beams under ${a(Q.openFloorBeamArea)} of floor over open ground`], [Q.retainingWallArea, `${a(Q.retainingWallArea)} of retaining walls outside`],
         [Q.windowWells, `${Q.windowWells} window well${Q.windowWells > 1 ? 's' : ''}`], [Q.rampArea, `${a(Q.rampArea)} of ramps outside`], [Q.outbuildingArea, `${a(Q.outbuildingArea)} of small sheds`],
         [Q.commercialKitchens, `${Q.commercialKitchens} commercial kitchen${Q.commercialKitchens > 1 ? 's' : ''}`], [Q.pools, `${Q.pools} pool${Q.pools > 1 ? 's' : ''}`],
-        [Q.sloshTankVolume, `a ${n2(Q.sloshTankVolume)} m³ water tank that steadies the tower in the wind`]].filter(([v]) => v > 0).map(([, t]) => t);
+        [Q.massDamperWeight, `a ${n2(Q.massDamperWeight)} tonne steel weight that steadies the tower in the wind`],
+        [Q.steadyTankAuto > 0 ? 0 : Q.sloshTankVolume, `a ${n2(Q.sloshTankVolume)} m³ water tank that steadies the tower in the wind`],
+        [Q.movedHouseArea, `an old house of ${a(Q.movedHouseArea)} on the ground moved aside and back`], [Q.keptHouseArea, `${a(Q.keptHouseArea)} of floor renewed in old buildings that stay`]].filter(([v]) => v > 0).map(([, t]) => t);
       if (bits.length) assumptions.push(`Extras as entered, at draft rates ⚑: ${bits.join('; ')}`);
     }
     if (quantities.crashWallConcrete > EPS) assumptions.push(`Railway crash wall ⚑: ${n2(quantities.crashWallArea)} m² of wall ${n2(p.crashWall.thickness)} m thick, ${n2(quantities.crashWallConcrete)} m³ of concrete over the basement wall it replaces; reinforced like the building's other walls (a draft: the real steel is an engineer's)`);
@@ -139,7 +146,7 @@ const BFAssumptions = (() => {
     if (quantities.heritageWallArea > 0) {
       const H = p.heritage, Q = quantities;
       assumptions.push(`Kept heritage wall (placeholders ⚑, to set): ${n2(Q.heritageWallArea)} m², ${Math.round(H.openings * 100)}% of it openings; ` +
-        (H.method === 'rebuilt' ? 'taken down, stored and rebuilt, so no frame; ' : `held by a free-standing steel frame of ${n2(Q.heritageFrameKg / 1000)} t (steel by the height squared, from one job) on ` +
+        (H.method === 'rebuilt' ? 'taken down, stored and rebuilt, so no frame; ' : H.method === 'whole' ? `the old building stays whole, so no frame; ${H.condition} ${H.masonry} restoration on the solid wall; ` : `held by a free-standing steel frame of ${n2(Q.heritageFrameKg / 1000)} t (steel by the height squared, from one job) on ` +
           `${H.support === 'caissons' ? `${Q.heritageCaissons} caissons, one every ${n2(H.caissonSpacing)} m` : `${n2(Q.heritageBallast)} m³ of concrete ballast`}; ${H.condition} ${H.masonry} restoration on the solid wall; `) +
         `${H.windows === 'modern' ? 'modern' : 'replica'} windows in the openings; one lump for engineering, monitoring and protection. Not in it: closing the sidewalk or lane, cornices and ornament remade, extra time in the schedule` +
         `${Q.wallMix && (p.wall.faces || []).some((r) => r.cladding === 'kept') ? '. Where it stands in for new wall, the new cladding and glass come out and the new inside of the wall stays' : '. No new wall is taken out for it'}`);

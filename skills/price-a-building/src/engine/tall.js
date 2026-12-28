@@ -51,7 +51,36 @@ const BFTall = (() => {
     return out;
   }
 
-  function measure({ p, above, roofLevel, topHome, storeys, wallAt, columns, tall, coreWall, shearWall, elevators, central, booster, standpipeStairs, pump, part3 }) {
+  function narrowSide(f) {
+    const rs = f.rects && f.rects.length ? f.rects : [f.rect];
+    const span = (a, b) => Math.max(...rs.map((r) => r[b])) - Math.min(...rs.map((r) => r[a]));
+    return Math.min(span('x0', 'x1'), span('y0', 'y1'));
+  }
+
+  const ramp = (x, from, to) => Math.max(0, Math.min(1, (x - from) / Math.max(EPS, to - from)));
+  function breaks(x, every, share) { let n = 0; for (let k = 1; every > EPS && (k - share) * every < x; k++) n += ramp(x, (k - share) * every, (k + share) * every); return n; }
+  function pricedSpeed(v, speeds) {
+    const at = speeds.map((s, i) => [i ? (s + speeds[i - 1]) / 2 : s / 2, s]);
+    if (v <= at[0][0]) return at[0][1];
+    for (let i = 1; i < at.length; i++) if (v <= at[i][0]) return at[i - 1][1] + (at[i][1] - at[i - 1][1]) * (v - at[i - 1][0]) / (at[i][0] - at[i - 1][0]);
+    return at[at.length - 1][1];
+  }
+
+  function roofEdges(surfaces) {
+    const edges = surfaces.filter((s) => s.tag === 'parapet' && s.geom && s.length > EPS).map((s) => {
+      const g = s.geom, alongX = Math.abs(g.x1 - g.x0) >= Math.abs(g.y1 - g.y0), [a, b] = alongX ? [g.x0, g.x1] : [g.y0, g.y1];
+      return { face: s.face, alongX, a: Math.min(a, b), b: Math.max(a, b), z: g.z0, length: s.length };
+    });
+    const out = [], N = 10;
+    for (const e of edges) for (let i = 0; i < N; i++) {
+      const t = e.a + (e.b - e.a) * (i + 0.5) / N;
+      const under = edges.reduce((m, o) => (o.face === e.face && o.alongX === e.alongX && o.z < e.z - EPS && o.a <= t && t <= o.b ? Math.max(m, o.z) : m), 0);
+      out.push({ z: e.z, drop: e.z - under, length: e.length / N });
+    }
+    return out;
+  }
+
+  function measure({ p, above, roofLevel, topHome, storeys, wallAt, roofEdges = [], columns, tall, coreWall, shearWall, elevators, lowElevators = 0, lowElevatorsTo = 0, stairs = 0, homeFloors = 0, tank = 0, damper = 0, wallArea = 0, central, booster, standpipeStairs, pump, part3 }) {
     const T = p.tall || {}, S = p.structure, q = { }, working = [...tall.working];
     const grade = Object.fromEntries(HIGH.map((g) => [g, 0])), heightAll = above.reduce((a, f) => a + f.height, 0);
     if (tall.on && heightAll > EPS) for (const f of above) {
@@ -63,26 +92,72 @@ const BFTall = (() => {
     if (q.highStrengthConcrete > EPS) working.push(`Stronger concrete in columns and walls: ${HIGH.filter((g) => grade[g] > EPS).map((g) => `${g} MPa ${n2(grade[g])} m³`).join(', ')}`);
 
     const rise = above.length ? above[above.length - 1].z0 - above[0].z0 : 0;
-    const speed = elevators > 0 ? (T.elevatorSpeeds.find((v) => v * T.elevatorTime >= rise - EPS) || T.elevatorSpeeds[T.elevatorSpeeds.length - 1]) : 0;
+    const speedFor = (m) => T.elevatorSpeeds.find((v) => v * T.elevatorTime >= m - EPS) || T.elevatorSpeeds[T.elevatorSpeeds.length - 1];
+    const speed = elevators > 0 ? speedFor(rise) : 0, priced = (m) => pricedSpeed(m / T.elevatorTime, T.elevatorSpeeds), over = (m) => Math.max(0, priced(m) - T.elevatorBaseSpeed);
+    const lowTop = above[lowElevatorsTo - 1], low = lowTop ? Math.min(elevators, lowElevators) : 0, lowRise = low ? lowTop.z0 - above[0].z0 : 0;
     q.elevatorSpeed = speed;
-    q.elevatorExtraSpeed = T.elevators ? elevators * Math.max(0, speed - T.elevatorBaseSpeed) : 0;
-    if (q.elevatorExtraSpeed > EPS) working.push(`Elevators: ${n2(rise)} m in ${T.elevatorTime} s needs ${n2(speed)} m/s; ${elevators} × (${n2(speed)} − ${n2(T.elevatorBaseSpeed)}) = ${n2(q.elevatorExtraSpeed)} m/s over the usual`);
+    q.elevatorExtraSpeed = T.elevators ? (elevators - low) * over(rise) + low * over(lowRise) : 0;
+    if (q.elevatorExtraSpeed > EPS) working.push(`Elevators: ${n2(rise)} m in ${T.elevatorTime} s needs ${n2(speed)} m/s, priced on an even line between standard speeds; ${elevators - low} × (${n2(priced(rise))} − ${n2(T.elevatorBaseSpeed)})${low ? ` + ${low} that rise ${n2(lowRise)} m × (${n2(priced(lowRise))} − ${n2(T.elevatorBaseSpeed)})` : ''} = ${n2(q.elevatorExtraSpeed)} m/s over the usual`);
 
     const on = !!T.mechanical && part3 && topHome > 0, zoneH = (T.waterMax - T.waterMin) / G, zones = topHome > 0 ? Math.ceil(topHome / zoneH - 1e-9) : 0;
-    const extra = on && booster ? Math.max(0, zones - 2) : 0;
+    const extra = on && booster ? Math.max(0, topHome / zoneH - 1.5) : 0;
     q.waterZones = zones; q.extraWaterZones = extra;
-    let riser = 0; for (let k = 3; k < 3 + extra; k++) riser += (k - 1) * zoneH;
+    let riser = 0; for (let k = 3; k < 3 + extra; k++) riser += (k - 1) * zoneH * Math.min(1, 3 + extra - k);
     q.expressRiserLength = riser * (central ? 3 : 1);
     q.boosterExtraLift = extra ? Math.max(0, topHome - 2 * zoneH) : 0;
-    q.loopBreaks = on && central ? Math.max(0, Math.ceil(roofLevel / T.loopHeight - 1e-9) - 1) : 0;
-    if (extra) working.push(`Water: ${n2(zoneH)} m a zone ((${T.waterMax} − ${T.waterMin}) ÷ 9.81), ${n2(topHome)} m to the top homes = ${zones} zones, ${extra} more than the usual two; express risers ${n2(q.expressRiserLength)} m`);
-    if (q.loopBreaks) working.push(`Water loop: ${n2(roofLevel)} m, broken every ${T.loopHeight} m: ${q.loopBreaks}`);
+    q.loopBreaks = on && central ? breaks(roofLevel, T.loopHeight, T.easeShare) : 0;
+    if (extra) working.push(`Water: ${n2(zoneH)} m a zone ((${T.waterMax} − ${T.waterMin}) ÷ 9.81), ${n2(topHome)} m to the top homes = ${zones} zones, ${n2(extra)} more than the usual two on an even line; express risers ${n2(q.expressRiserLength)} m`);
+    if (q.loopBreaks) working.push(`Water loop: ${n2(roofLevel)} m, broken every ${T.loopHeight} m: ${n2(q.loopBreaks)}`);
     const hoseDrop = (T.hoseMax - T.hoseMin) / G, zoneTall = (T.standpipeMax - T.hoseMin) / G;
     q.reducingValves = on && pump ? standpipeStairs * above.filter((f) => roofLevel - f.z0 > hoseDrop + EPS).length : 0;
-    q.highFireZones = on && pump ? Math.max(0, Math.ceil(roofLevel / zoneTall - 1e-9) - 1) : 0;
+    q.highFireZones = on && pump ? breaks(roofLevel, zoneTall, T.easeShare) : 0;
     if (q.reducingValves) working.push(`Standpipe: floors more than ${n2(hoseDrop)} m below the roof take a pressure-reducing valve a stair: ${q.reducingValves}`);
 
-    q.highFacadeArea = T.facade ? wallAt.reduce((a, w) => a + (w.z >= T.windFrom - EPS ? w.area : 0), 0) : 0;
+    const press = (z) => (z / 10) ** 0.2 - 2 ** 0.2, wind = (z) => Math.max(1, press(Math.max(z, 20)) / press(T.windFull));
+    q.highFacadeArea = T.facade ? wallAt.reduce((a, w) => a + (w.z >= T.windFrom - EPS ? w.area * wind(w.z) : 0), 0) : 0;
+
+    const H = roofLevel, big = ramp(H, T.tallFrom - T.tallBand, T.tallFrom + T.tallBand), say = (on2, text) => { if (on2) working.push(text); };
+    const heightOf = (f) => f.height, mid = above.length ? above[Math.floor(above.length / 2)] : null;
+    q.slenderness = mid ? H / Math.max(EPS, narrowSide(mid)) : 0;
+    const steady = T.steady && S.aboveGrade === 'concrete' ? big : 0, geaAbove = above.reduce((a, f) => a + f.area, 0);
+    const tankPart = tank > 0 || damper > 0 ? 0 : steady * ramp(q.slenderness, T.slenderTank - 1, T.slenderTank);
+    q.steadyTankAuto = tankPart * geaAbove * T.tankShare;
+    say(q.steadyTankAuto, `Steadying: ${n2(H)} m ÷ ${n2(mid ? narrowSide(mid) : 0)} m on its narrow side = ${n2(q.slenderness)}: a water tank of ${n2(geaAbove)} m² × ${T.tankShare}${tankPart < 1 ? ` × ${n2(tankPart)}, as it comes in evenly up to ${T.slenderTank}` : ''} = ${n2(q.steadyTankAuto)} m³`);
+    const sets = !T.steady || S.aboveGrade !== 'concrete' ? 0 : T.outriggers != null && T.outriggers !== '' ? +T.outriggers : 0;
+    const arm = mid ? narrowSide(mid) / 3 : 0, face = 4 * arm * 2 * (mid ? heightOf(mid) : 0);
+    q.outriggerSets = sets; q.outriggerConcrete = sets * face * T.outriggerThickness; q.outriggerForms = sets * face * 2;
+    say(sets, `Outrigger walls (tie the core to the outside columns): ${n2(sets)} sets × 4 walls × ${n2(arm)} m × ${n2(mid ? 2 * heightOf(mid) : 0)} m × ${T.outriggerThickness} m = ${n2(q.outriggerConcrete)} m³`);
+    const sys = !!T.systems && part3;
+    q.secondWaterMains = sys && H >= T.secondWaterFrom - EPS ? 1 : 0;
+    q.backupFirePumps = sys && pump ? ramp(H, T.backupPumpFrom * (1 - T.easeShare), T.backupPumpFrom * (1 + T.easeShare)) * (1 + q.highFireZones) : 0;
+    say(q.backupFirePumps, `Backup fire pumps: over ${T.backupPumpFrom} m the fire department can't pump to the top, so one for each pump: ${n2(q.backupFirePumps)}`);
+    const more = sys ? breaks(H, T.sectionHeight, T.tallBand / T.sectionHeight) : 0;
+    q.upperElectricalRooms = more;
+    q.upperCableLength = 0; for (let k = 1; k < more + 1 - 1e-9; k++) q.upperCableLength += 2 * H * k / (Math.ceil(more - 1e-9) + 1) * Math.min(1, more + 1 - k);
+    q.upperStairSections = more * stairs;
+    q.lobbyDoors = sys && T.lobbyDoors !== false ? big * 2 * homeFloors : 0;
+    say(more, `Sections of ${T.sectionHeight} m in ${n2(H)} m: ${n2(more)} electrical room${more > 1 ? 's' : ''} part way up on ${n2(q.upperCableLength)} m of cable, and ${n2(q.upperStairSections)} more stair sections with their own fans`);
+    say(q.lobbyDoors, `Elevator lobbies closed off against the draft: 2 doors on each of ${homeFloors} floors of homes${big < 1 ? ` × ${n2(big)}` : ''}`);
+    const site = !!T.site && part3;
+    q.facadeTests = site ? big : 0;
+    q.aircraftLights = site ? big * 4 * Math.ceil(H / 45 - 1e-9) : 0;
+    q.craneExtraHeight = site ? Math.max(0, H - T.tallFrom) : 0;
+    q.climbingScreenArea = site && S.aboveGrade === 'concrete' ? wallArea * ramp(storeys, T.screensFrom - 10, T.screensFrom + 10) : 0;
+
+    const A = T.access || {}, topZ = roofEdges.reduce((m, e) => Math.max(m, e.z), 0), tops = roofEdges.filter((e) => e.z > topZ - 12 && e.drop > (A.anchorsFrom || 0));
+    const sum = (es) => es.reduce((a, e) => a + e.length, 0), tooFar = sum(tops.filter((e) => e.drop > A.davitsTo + EPS)), reach = tops.reduce((m, e) => Math.max(m, e.drop), 0);
+    const bmu = !site || !A.on ? 0 : T.bmu != null && T.bmu !== '' ? +T.bmu : tooFar > 0.1 * sum(tops) ? 1 : 0, cover = Math.min(1, bmu);
+    let anchors = 0, bases = 0;
+    if (A.on) for (const e of roofEdges) {
+      const top = e.z > topZ - 12 && e.drop > A.anchorsFrom, own = top ? 1 - cover : 1;
+      anchors += e.length * own * ramp(e.drop, A.anchorsFrom, 2 * A.anchorsFrom) / A.anchorSpacing;
+      bases += e.length * own * ramp(e.drop, A.davitsFrom, 3 * A.davitsFrom) / A.davitSpacing;
+    }
+    q.roofAnchors = anchors; q.davitBases = bases;
+    q.davitArms = Math.min(A.davitArms || 0, bases);
+    q.facadeMachines = bmu; q.bmuTravel = bmu * reach; q.bmuTrack = bmu ? +T.bmuTrack || 0 : 0;
+    say(anchors, `Roof edges and terraces: an anchor every ${A.anchorSpacing} m = ${n2(anchors)}, a davit base every ${A.davitSpacing} m = ${n2(bases)} (both come in evenly with the wall under the edge), ${n2(q.davitArms)} davit arms`);
+    say(bmu, `BMU (building maintenance unit): ${n2(bmu)}, on ${q.bmuTrack ? `${n2(q.bmuTrack)} m of track` : 'a fixed mast, no track'}, reaching ${n2(reach)} m down${tooFar > 0.1 * sum(tops) ? `: davits can’t be used for a drop over ${A.davitsTo} m (CSA Z91)` : ', as entered'}`);
 
     const mean = (n) => { let s = 0; for (let i = 1; i <= n; i++) s += Math.max(0, i - 3); return n ? s * T.labourPerFloor / n : 0; };
     const points = T.labour && S.aboveGrade === 'concrete' && storeys > T.labourFromStoreys ? (mean(storeys) - mean(T.labourFromStoreys)) * 100 : 0;
@@ -99,7 +174,13 @@ const BFTall = (() => {
     return { volume, share, working: volume > EPS ? [`Pumped concrete: ${n2(T.pumpedShare * 100)}% of ${n2(below)} m³ below grade + ${n2(share * 100)}% of ${n2(aboveVolume)} m³ above (${n2(T.pumpedShare * 100)}% and ${n2(T.pumpedPerStorey * 100)} points more a storey, to all of it, averaged by floor area) = ${n2(volume)} m³`] : [] };
   }
 
-  return { GRADES, HIGH, columnStress, gradeAt, column, structure, measure, pumping };
+  const ITEMS = [
+    ['Holding it up and steady', { B1010hs: 'the columns and walls carry more floors', B1010pm: 'the crane can’t place it all', B1010or: 'where the structure’s own shape asks for them', B1010sd: 'slender towers sway in the wind', B1010td: 'slender towers sway in the wind', A10kr: 'the soil alone can’t carry it', B2010w: 'wind pressure rises with height' }],
+    ['Moving people, water and power', { D10v: 'a longer trip in the same time', D20z: 'pressure limits at the taps', D20x: 'pressure limits in the loop', D40x: 'pressure limits at the hoses', D40y: 'pressure limits in the standpipe', D40b: 'past the fire department’s reach', G30w: 'the code asks for two mains', D50x: 'long low-voltage cables lose too much', D30s: 'one fan can’t hold a whole stair', C1020l: 'the draft up the shafts' }],
+    ['Building and looking after it', { Z20h: 'waiting for and riding the hoist', Z20c: 'more mast, ties and climbs', Z20s: 'high winds at the open floors', B2010t: 'to prove the wall before it is ordered', E1099f: 'davits aren’t allowed for drops over 150 m', D50a9: 'aircraft' }],
+  ];
+
+  return { ITEMS, ramp, breaks, roofEdges, pricedSpeed, narrowSide, GRADES, HIGH, columnStress, gradeAt, column, structure, measure, pumping };
 })();
 
 if (typeof module !== 'undefined') module.exports = BFTall;

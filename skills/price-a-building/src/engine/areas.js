@@ -25,7 +25,7 @@ const BFAreas = (() => {
       const inner = fl.cut ? ringInset(fl.ring, (e) => tOf({ face: e.face, coord: e.face === 'left' || e.face === 'right' ? e.a[0] : e.a[1] })) : fl.ring ? ringInset(fl.ring, fl.taper ? (e) => (e.face === 'street' ? wallT
         : e.face === 'rear' ? (onPartyLine(p, 'rear', e.a[1]) ? Wl.partyThickness * shareOf('rear') : wallT)
           : p.sides[e.face] === 'party' && Math.abs(e.face === 'left' ? p.setbacks.left : p.setbacks.right) < EPS ? Wl.partyThickness * shareOf(e.face) : wallT) : wallT) : null;
-      const extWalls = fl.ring ? area - (inner ? ringArea(inner) : 0) : fl.rects.length === 1 && !fl.edges.some((e) => e.meets) ? Wd * Dp - Math.max(0, Wd - tL - tR) * Math.max(0, Dp - wallT - tB)
+      const extWalls = fl.ring ? ringArea(fl.ring) - (inner ? ringArea(inner) : 0) : fl.rects.length === 1 && !fl.edges.some((e) => e.meets) ? Wd * Dp - Math.max(0, Wd - tL - tR) * Math.max(0, Dp - wallT - tB)
         : fl.edges.reduce((a, e) => a + e.len * tOf(e), 0) + plateCorners(fl.rects, fl.edges)
           .reduce((a, c) => a + (c.kind === 'outside' ? -1 : 1) * tOf(c.edges[0]) * tOf(c.edges[1]), 0);
       const parts = {

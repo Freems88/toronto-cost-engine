@@ -67,7 +67,8 @@ const BFQuantities = (() => {
       pitStackerSpaces: +p.parking.pitStackers || 0, puzzleStackerSpaces: +p.parking.puzzleStackers || 0, carElevators: +p.parking.carElevators || 0,
       greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), otherElevatorStops: X('elevatorStops'),
       openFloorBeamArea: X('openFloorBeams'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
-      commercialKitchens: X('commercialKitchens'), pools: X('pools'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
+      commercialKitchens: X('commercialKitchens'), pools: X('pools'), massDamperWeight: X('massDamper'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
+      movedHouseArea: X('movedHouse'), keptHouseArea: X('keptHouse'),
       ...crash,
       geaExParking: gea - (areasByUse.parking ? areasByUse.parking.gross : 0),
       ...fnd.q, ...(siteRing || !floors.length ? { siteOpenArea: openA } : {}), ...(siteShared ? { siteOpenArea: 0, siteConnections: SL.ownService ? 1 : 0 } : {}),
@@ -276,10 +277,15 @@ const BFQuantities = (() => {
     for (const x of surfaces) if ((x.tag === 'wall' || x.tag === 'glazing') && levelOf[x.floor] != null) wallBy[x.floor] = (wallBy[x.floor] || 0) + x.area;
     const height = Tall.measure({ p, above, tall, storeys: services.storeys, roofLevel: services.roofLevel, topHome: services.top, part3: services.part3,
       wallAt: Object.entries(wallBy).map(([k, area]) => ({ z: levelOf[k], area })),
+      roofEdges: Tall.roofEdges(surfaces),
       columns: concreteWork.columns.reduce((o, r) => ({ ...o, [r.floor]: (o[r.floor] || 0) + r.volume }), {}),
       coreWall: S.coreWallsAs === 'concrete' ? quantities.coreWallArea : 0, shearWall: quantities.demisingShearWallArea,
-      elevators: SL.column ? 0 : quantities.elevators || 0, central: services.central, booster: services.booster, standpipeStairs: quantities.standpipeStairs, pump: services.pump });
+      elevators: SL.column ? 0 : quantities.elevators || 0, central: services.central, booster: services.booster, standpipeStairs: quantities.standpipeStairs, pump: services.pump,
+      lowElevators: +p.core.lowElevators || 0, lowElevatorsTo: +p.core.lowElevatorsTo || 0, stairs: egress.stairs || 0, tank: +(p.extras || {}).sloshTank || 0, damper: +(p.extras || {}).massDamper || 0,
+      homeFloors: above.filter((f) => (f.uses || []).some((u) => u.use === 'residential' && u.area > EPS)).length, wallArea: total(Object.values(wallBy).map((area) => ({ area })), 'area') });
     Object.assign(quantities, height.quantities);
+    if (quantities.steadyTankAuto > EPS) Object.assign(quantities, { sloshTankVolume: quantities.steadyTankAuto, sloshTankConcrete: quantities.steadyTankAuto * SLOSH.concrete });
+    { const F = p.foundation; quantities.raftCaissonConcrete = quantities.foundationType === 'raft' ? (+F.raftCaissons || 0) * Math.PI / 4 * F.raftCaissonDiameter ** 2 * F.raftCaissonLength : 0; }
     services.height = height;
     {
       const Q = quantities, conc = (on, a) => (on === 'concrete' ? a : 0), roofs = Q.concreteRoofArea * S.slabThickness, core = S.coreWallThicknessAs || S.coreWallThickness;
@@ -288,7 +294,7 @@ const BFQuantities = (() => {
         + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow;
       const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + Q.balconyArea * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)
-        + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete;
+        + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete + Q.outriggerConcrete;
       const pumped = Tall.pumping({ p, above, below, aboveVolume });
       Object.assign(quantities, { concretePlacedBelow: below, concretePlacedAbove: aboveVolume, pumpedConcrete: pumped.volume, pumpedShareAbove: pumped.share });
       height.working.push(...pumped.working);

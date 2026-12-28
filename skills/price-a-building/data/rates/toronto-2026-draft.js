@@ -1260,6 +1260,9 @@ const RATE_SET = {
     "B1010sd.form": {
      "fixed": 154
     },
+    "B1010or.form": {
+     "fixed": 154
+    },
     "A10.form": {
      "fixed": 126
     }
@@ -3397,6 +3400,22 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "F10hm.item": {
+   "rate": 5400,
+   "low": 3000,
+   "high": 9000,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "F10hk.item": {
+   "rate": 2500,
+   "low": 1500,
+   "high": 4000,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "G20rw.item": {
    "rate": 500,
    "low": 350,
@@ -4125,6 +4144,182 @@ const RATE_SET = {
    "low": 7,
    "high": 18,
    "unit": "m2·%",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "A10kr.item": {
+   "rate": 1500,
+   "low": 1000,
+   "high": 2200,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B1010or.mpa60": {
+   "rate": 150,
+   "low": 110,
+   "high": 220,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B1010td.item": {
+   "rate": 12000,
+   "low": 8000,
+   "high": 18000,
+   "unit": "t",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010t.item": {
+   "rate": 200000,
+   "low": 100000,
+   "high": 350000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1020l.item": {
+   "rate": 1800,
+   "low": 1300,
+   "high": 2600,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1020l.holdopen": {
+   "rate": 900,
+   "low": 500,
+   "high": 1600,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D30s.item": {
+   "rate": 60000,
+   "low": 35000,
+   "high": 110000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D40b.base": {
+   "rate": 70000,
+   "low": 45000,
+   "high": 110000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D40b.height": {
+   "rate": 1000,
+   "low": 600,
+   "high": 1600,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D50x.room": {
+   "rate": 250000,
+   "low": 150000,
+   "high": 400000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D50x.kva": {
+   "rate": 100,
+   "low": 70,
+   "high": 180,
+   "unit": "kVA",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D50x.cable": {
+   "rate": 400,
+   "low": 250,
+   "high": 700,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D50a9.item": {
+   "rate": 3000,
+   "low": 1500,
+   "high": 6000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "E1099r.item": {
+   "rate": 1800,
+   "low": 1000,
+   "high": 3000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "E1099d.base": {
+   "rate": 4500,
+   "low": 2500,
+   "high": 7500,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "E1099d.arm": {
+   "rate": 9000,
+   "low": 5000,
+   "high": 15000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "E1099f.item": {
+   "rate": 1200000,
+   "low": 800000,
+   "high": 1700000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "E1099f.travel": {
+   "rate": 2000,
+   "low": 1200,
+   "high": 3000,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "E1099f.track": {
+   "rate": 2500,
+   "low": 1500,
+   "high": 4000,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "G30w.item": {
+   "rate": 90000,
+   "low": 50000,
+   "high": 180000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "Z20c.item": {
+   "rate": 4000,
+   "low": 2000,
+   "high": 7000,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "Z20s.item": {
+   "rate": 25,
+   "low": 10,
+   "high": 45,
+   "unit": "m2",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },

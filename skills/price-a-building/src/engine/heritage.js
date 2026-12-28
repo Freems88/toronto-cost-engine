@@ -14,7 +14,7 @@ const BFHeritage = (() => {
     const length = pieces.filter((x) => x.from < EPS).reduce((a, x) => a + x.length, 0);
     const area = pieces.reduce((a, x) => a + x.length * (x.to - x.from), 0);
     if (!(area > EPS) || !(length > EPS)) return { quantities: zero, working: [] };
-    const open = area * H.openings, held = H.method !== 'rebuilt', caissons = held && H.support === 'caissons', w = [];
+    const open = area * H.openings, held = H.method !== 'rebuilt' && H.method !== 'whole', caissons = held && H.support === 'caissons', w = [];
     const each = (f) => pieces.map(f).join(' + ');
     w.push(`Kept heritage wall = ${each((x) => `${n2(x.length)} m × ${x.from ? `(${n2(x.to)} − ${n2(x.from)})` : n2(x.to)} m`)} = ${n2(area)} m², ` +
       `${n2(open)} m² of it openings (${n2(H.openings * 100)}%), ${n2(area - open)} m² solid`);

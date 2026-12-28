@@ -47,6 +47,10 @@ near(M(11, { length: 12 }).heritageCaissons, 3, 'an exact fit is not rounded up'
   near(x.q.heritageFrameKg + x.q.heritageBallast + x.q.heritageCaissonLength, 0, 'no support'); near(line(x.c, 'F10hs').cost, 150000, 'the setup only', 1);
   near(line(x.c, 'F10hr').cost, 81000 + 30000 + 30000, 'rebuilt, ties, windows', 1); }
 
+{ const x = run({ heritage: { ...wall, method: 'whole' } });
+  near(x.q.heritageFrameKg + x.q.heritageBallast + x.q.heritageCaissonLength, 0, 'its floors hold it'); near(line(x.c, 'F10hs').cost, 150000, 'the setup', 1);
+  near(line(x.c, 'F10hr').cost, 66000, 'brick and windows, no ties', 1); ok(x.r.assumptions.some((s) => /stays whole/.test(s)), 'said'); }
+
 { const g = { glazing: { system: 'punched', street: 0.3, rear: 0.3, side: 0.3 }, beyondLotLine: { left: 20, right: 20, rear: 20 } }, n = run(g), k = run({ ...g, wall: { cladding: 'brick', faces: [{ face: 'rear', cladding: 'kept' }] } });
   for (const [key, out] of [['B2010.cladbrick', 126], ['B2020.punched', 54], ['B2010.angles', 42]]) near(comp(n.c, key).qty - comp(k.c, key).qty, out, `${key} out`);
   for (const key of ['B2010.studs', 'B2010.gwb', 'B2010.paint', 'B2010.batt']) near(comp(k.c, key).qty, comp(n.c, key).qty, `${key} stays`);

@@ -729,6 +729,16 @@
    "label": "Stops per elevator (0 = every floor)",
    "unit": "n"
   },
+  "core.lowElevators": {
+   "default": 0,
+   "label": "Of them, to the lower floors only",
+   "unit": "n"
+  },
+  "core.lowElevatorsTo": {
+   "default": 0,
+   "label": "Top storey they reach",
+   "unit": "n"
+  },
   "core.riserArea": {
    "default": 2,
    "label": "Risers / shafts",
@@ -929,6 +939,21 @@
    "label": "Water tank that steadies a tower in the wind (inside volume)",
    "unit": "m3"
   },
+  "extras.massDamper": {
+   "default": 0,
+   "label": "Steel weight that steadies a tower instead (tonnes)",
+   "unit": "n"
+  },
+  "extras.movedHouse": {
+   "default": 0,
+   "label": "Old brick house moved aside and back (its area on the ground)",
+   "unit": "m2"
+  },
+  "extras.keptHouse": {
+   "default": 0,
+   "label": "Old buildings that stay whole, renewed inside (floor area)",
+   "unit": "m2"
+  },
   "crashWall.length": {
    "default": 0,
    "label": "Length along the tracks, with its returns (0 = none)",
@@ -988,11 +1013,13 @@
    "label": "How it is kept",
    "options": [
     "held",
-    "rebuilt"
+    "rebuilt",
+    "whole"
    ],
    "optionLabels": {
     "held": "Held in place by a temporary frame",
-    "rebuilt": "Taken down, stored and rebuilt"
+    "rebuilt": "Taken down, stored and rebuilt",
+    "whole": "The old building stays whole"
    }
   },
   "heritage.support": {
@@ -1666,6 +1693,21 @@
    "label": "Raft thickness",
    "unit": "m"
   },
+  "foundation.raftCaissons": {
+   "default": 0,
+   "label": "Caissons under the raft",
+   "unit": "n"
+  },
+  "foundation.raftCaissonDiameter": {
+   "default": 1.3,
+   "label": "Their diameter",
+   "unit": "m"
+  },
+  "foundation.raftCaissonLength": {
+   "default": 20,
+   "label": "Their length",
+   "unit": "m"
+  },
   "foundation.shaleDepth": {
    "default": null,
    "label": "Shale below grade (blank = not known)",
@@ -1860,6 +1902,96 @@
     "brickLight",
     "brickPattern"
    ]
+  },
+  "tall.steady": {
+   "default": true,
+   "label": "Water tank against sway on slender towers",
+   "unit": "bool"
+  },
+  "tall.systems": {
+   "default": true,
+   "label": "Second water main, backup fire pumps, power and stair fans part way up",
+   "unit": "bool"
+  },
+  "tall.lobbyDoors": {
+   "default": true,
+   "label": "Doors closing off the elevator lobbies (may be optional)",
+   "unit": "bool"
+  },
+  "tall.site": {
+   "default": true,
+   "label": "Taller crane, climbing screens, BMU, wall test, aircraft lights",
+   "unit": "bool"
+  },
+  "tall.outriggers": {
+   "default": null,
+   "label": "Sets of outrigger walls (blank = none)",
+   "unit": "n"
+  },
+  "tall.tallFrom": {
+   "default": 200
+  },
+  "tall.tallBand": {
+   "default": 30
+  },
+  "tall.easeShare": {
+   "default": 0.2
+  },
+  "tall.slenderTank": {
+   "default": 9
+  },
+  "tall.tankShare": {
+   "default": 0.0075
+  },
+  "tall.outriggerThickness": {
+   "default": 0.8
+  },
+  "tall.access.on": {
+   "default": true,
+   "unit": "bool"
+  },
+  "tall.access.anchorsFrom": {
+   "default": 12
+  },
+  "tall.access.anchorSpacing": {
+   "default": 3
+  },
+  "tall.access.davitsFrom": {
+   "default": 20
+  },
+  "tall.access.davitSpacing": {
+   "default": 6
+  },
+  "tall.access.davitsTo": {
+   "default": 150
+  },
+  "tall.access.davitArms": {
+   "default": 2
+  },
+  "tall.bmu": {
+   "default": null,
+   "label": "BMUs (blank = one past a 150 m drop; enter 1 for a difficult shape)",
+   "unit": "n"
+  },
+  "tall.bmuTrack": {
+   "default": 0,
+   "label": "BMU track along the roof (0 = it stands on a fixed mast)",
+   "unit": "m"
+  },
+  "tall.secondWaterFrom": {
+   "default": 84
+  },
+  "tall.backupPumpFrom": {
+   "default": 128
+  },
+  "tall.sectionHeight": {
+   "default": 200
+  },
+  "tall.screensFrom": {
+   "default": 60
+  },
+  "tall.windFull": {
+   "default": 100
   },
   "tall.structure": {
    "default": true,

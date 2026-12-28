@@ -235,7 +235,7 @@ const Costing = (() => {
     };
   }
 
-  const SPEND_PHASE = (code) => (/^Z/.test(code) ? 'whole' : /^(G10|F10hs)/.test(code) ? 'start' : /^A/.test(code) ? 'belowGrade' : /^B10/.test(code) ? 'structure'
+  const SPEND_PHASE = (code) => (/^Z/.test(code) ? 'whole' : /^(G10|F10hs|F10hm)/.test(code) ? 'start' : /^A/.test(code) ? 'belowGrade' : /^B10/.test(code) ? 'structure'
     : /^(B[23]|F10hr)/.test(code) ? 'envelope' : /^G/.test(code) ? 'siteWorks' : 'finishes');
   function spend(cost) {
     const sc = cost && cost.schedule;
