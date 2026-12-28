@@ -33,7 +33,7 @@ Give Claude this repository's link with your drawings or a description, and ask 
 
 If Claude says it can't open the link, your account may not let chats reach GitHub. Add the plugin instead.
 
-You get the build cost and its range, then two tables: the cost by element (foundations, structure, outside walls, plumbing and so on, each with its quantity and unit cost) and the cost by trade. Comparing it with the benchmark is extra.
+You get the build cost and its range, then two tables: the cost by trade, and the cost by element (foundations, structure, outside walls, plumbing and so on, each with its quantity and unit cost). Comparing it with the benchmark is extra.
 
 **As a plugin**, on the web or in the desktop app, so you only have to ask:
 

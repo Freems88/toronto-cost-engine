@@ -104,8 +104,8 @@ function words(o) {
   L.push(`Foundation priced: ${b.foundation}${b.foundationChosen ? '' : ', chosen by the engine'}`);
   L.push(`With fee and insurance: ${$(o.withFeeAndInsurance.amount)}. With contingencies and escalation too: ${$(o.withContingenciesAndEscalation.amount)}`);
   L.push(`Rests on: ${Object.entries(o.restsOn).filter((x) => x[1] >= 0.005).map(([k, v]) => `${Math.round(v * 100)}% ${k}`).join(', ')}. Early estimate, Toronto, dollars of ${o.estimateDate}. Not a quote.`, '');
-  L.push('Cost by element (show the person this table)', '', ...table('Element', o.breakdown.elements, c.amount));
-  L.push('', 'Cost by trade (show the person this table)', '', ...table('Trade', o.breakdown.trades, c.amount));
+  L.push('Cost by trade (show the person this table)', '', ...table('Trade', o.breakdown.trades, c.amount));
+  L.push('', 'Cost by element (show the person this table)', '', ...table('Element', o.breakdown.elements, c.amount));
   const lines = o.elements.flatMap((e) => e.lines.map((x) => ({ ...x, code: e.code }))).sort((x, y) => y.cost - x.cost), top = has('--full') ? lines : lines.slice(0, 12);
   L.push('', has('--full') ? 'Every cost line' : 'Biggest cost lines (--full for all)');
   for (const x of top) L.push(`  ${pad(x.key, 22)} ${pad(x.name.slice(0, 46), 46)} ${left(n(x.quantity), 9)} ${pad(x.unit, 6)} × $${n(x.rate, 2)} = ${$(x.cost)}${x.status === 'placeholder' ? '  draft' : ''}`);
