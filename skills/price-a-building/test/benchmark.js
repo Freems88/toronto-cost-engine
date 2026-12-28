@@ -39,7 +39,7 @@ bad((s) => { s.buildings[1].id = 'a'; }, /used twice/);
 // on the command line; and a private rate can't be read out of a submission
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-set-')), at = (f, o) => { const p = path.join(dir, f); fs.writeFileSync(p, JSON.stringify(o)); return p; };
 const cli = (...a) => spawnSync(process.execPath, [path.join(__dirname, '../price.js'), ...a], { encoding: 'utf8' });
-const own = at('own.json', { ...file, rates: { 'B2010.cladbrick': 2000 }, workarounds: [{ input: 'wall.extra', drawn: 'a curved front', entered: 'a straight one' }] }), good = at('set.json', set);
+const own = at('own.json', { ...file, rates: { 'B2010.cladbrick': 1987.65 }, workarounds: [{ input: 'wall.extra', drawn: 'a curved front', entered: 'a straight one' }] }), good = at('set.json', set);
 ok(/Closest buildings on the benchmark: \$3,000 to \$9,000/.test(cli(own, '--benchmark', good).stdout), 'compared');
 ok(cli(own, '--benchmark', at('no.json', { hello: 1 })).status === 1 && cli(own, '--benchmark', at('none.json', B.set([]))).status === 1 && /never goes online/.test(cli(own, '--benchmark').stderr), 'a bad, empty or missing set stops it');
 ok(JSON.parse(cli(own, '--record').stdout).buildCost > mine.buildCost, 'the record holds their own price');
@@ -47,7 +47,7 @@ const kept = path.join(dir, 'kept.json'); cli(own, '--private', kept);
 const P = JSON.parse(fs.readFileSync(kept, 'utf8')), d = P.detail[P.buildings[0].id], add = (o) => Object.values(o).reduce((a, v) => a + v, 0);
 // 9 floors over their uses, and about 115 lines each saved to the dollar
 ok(!B.problems(P).length && Math.abs(add(d.floor) - P.buildings[0].floorArea) < 1 && Math.abs(add(d.cells) - P.buildings[0].buildCost) < 100 && d.ownRates === 1, 'the private file: valid, its parts the whole, and it says there is a rate of their own');
-ok(!JSON.stringify(P).includes('2000') && cli(own, '--private').status === 1, 'the rate itself is not in it; a file name is needed');
+ok(!JSON.stringify(P).includes('1987.65') && cli(own, '--private').status === 1, 'the rate itself is not in it; a file name is needed');
 ok(P.detail[P.buildings[0].id].workarounds[0].drawn === 'a curved front' && /WORKAROUNDS[^]*wall\.extra: drawn as a curved front/.test(cli(own).stdout), 'a workaround goes with the price and the private file');
 cli(own, '--submit', '--agree', '--drawings', 'City application 1');
 const sent = JSON.parse(fs.readFileSync(path.join(dir, 'own.submission.json'), 'utf8'));

@@ -87,7 +87,7 @@ In a chat, that download is often blocked. The engine still prices the building,
 
 `--record` writes your own building in the same format.
 
-To see it on charts beside the open set, write a private file and open it at [cost.nestforge.ca/benchmark?own](https://cost.nestforge.ca/benchmark?own). Your browser reads it there; it isn't uploaded. [What is in it](STANDARD.md#the-private-file).
+To see your building in 3D and on charts beside the open set, write a private file and open it at [cost.nestforge.ca/benchmark?own](https://cost.nestforge.ca/benchmark?own). Your browser reads it there; it isn't uploaded. [What is in it](STANDARD.md#the-private-file).
 
     node price.js my-building.json --private my-building.private.json
 

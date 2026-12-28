@@ -55,7 +55,7 @@ A set is one JSON file: `format` (`toronto-building-benchmark`), `version` (1), 
 
 ### The private file
 
-`node price.js my-building.json --private my-building.private.json` writes a set of one building with a `detail` beside it, so it can be seen next to the published buildings at [cost.nestforge.ca/benchmark?own](https://cost.nestforge.ca/benchmark?own). The page reads the file in your browser and blocks itself from sending anything. The file is yours: nothing here publishes it, and it holds your costs, at your own rates if you gave any. It never lists the rates themselves, but someone could work one out by dividing a cost by its quantity, so keep it as private as they are.
+`node price.js my-building.json --private my-building.private.json` writes a set of one building with a `detail` beside it, so it can be seen, in 3D and in numbers, next to the published buildings at [cost.nestforge.ca/benchmark?own](https://cost.nestforge.ca/benchmark?own). The page reads the file in your browser and blocks itself from sending anything. The file is yours: nothing here publishes it, and it holds your costs, at your own rates if you gave any. It never lists the rates themselves, but someone could work one out by dividing a cost by its quantity, so keep it as private as they are.
 
 `detail` is an object by building `id`. It is optional: a reader that doesn't know it can ignore it, and a file with the record alone still opens, on its totals.
 
@@ -74,6 +74,7 @@ A set is one JSON file: `format` (`toronto-building-benchmark`), `version` (1), 
 | `lotArea` | Lot area, m² |  |
 | `workarounds` | Inputs that aren't as drawn, because the engine couldn't take what is drawn: a list, each with `input`, `drawn`, `entered` and `effect`. Empty: none. Left out: the file doesn't say |  |
 | `ownRates` | How many of your own rates were used, never which |  |
+| `model` | The building as the engine takes it: its lot, storeys, walls, windows and rooms, as in `INPUTS.md`, so the page can draw it in 3D. It holds no rates and no contract prices. Left out: no drawing |  |
 
 `floor` has to add up to `floorArea`, and `cost` and `cells` to `buildCost`, each within 1%.
 

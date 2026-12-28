@@ -106,14 +106,15 @@ const BFRollUp = (() => {
       level2Qty: some(Object.fromEntries(LEVEL2.filter((g) => g[3]).map((g) => [g[0], g[3](q, E.result.floors)]))), packageQty: some(packageQty),
       cellQty: some(Object.fromEntries(Object.entries(cellQty).filter(([id]) => cells[id]))) };
   }
+  const modelOf = ({ contracts, bylaw, ...p }) => JSON.parse(JSON.stringify(p));
   function detailOf(E, ownRates = 0) {
     const r = E.result, p = r.params, above = aboveGradeOf([r]), round = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, r1(v)]));
     const room = (k) => ((r.suites && r.suites.rooms) || {})[k] || 0;
     return { floor: round(floorOf([r])), cost: Object.fromEntries(Object.entries(costOf(E.cost)).map(([k, v]) => [k, r0(v)])), ...sheetOf(E),
       below: round(above.below), parkingAbove: r1(above.parking),
       counts: { baths: room('fullBath') + room('powder'), kitchens: room('kitchen') + room('kitchenette') + ((p.shared || {}).kitchens || 0), stairsInside: r.egress.stairs, stairsOutside: p.egress.exteriorStair ? 1 : 0, elevators: p.core.elevators || 0 },
-      lotArea: r1(p.site.frontage * p.site.depth), ownRates };
+      lotArea: r1(p.site.frontage * p.site.depth), ownRates, model: modelOf(p) };
   }
-  return { FLOOR, PRIMARY, floorGroup, floorOf, COST, costGroup, costOf, footprintOf, aboveGradeOf, LEVEL2, level2, PACKAGE_MEASURE, FORMING, sheetPackage, sheetOf, detailOf };
+  return { FLOOR, PRIMARY, floorGroup, floorOf, COST, costGroup, costOf, footprintOf, aboveGradeOf, LEVEL2, level2, PACKAGE_MEASURE, FORMING, sheetPackage, sheetOf, modelOf, detailOf };
 })();
 if (typeof module !== 'undefined') module.exports = BFRollUp;

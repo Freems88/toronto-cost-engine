@@ -128,11 +128,11 @@ To compare options, copy the file, change one thing, and compare the two results
 
 If the person has their own prices, use them: `node price.js --rates <word>` gives the key, and they go under `rates` in the file.
 
-**To see it on charts beside the studied buildings,** write the private file and give it to them:
+**To see it in 3D and on charts beside the studied buildings,** offer them the private file, and write it if they say yes:
 
     node price.js my-building.json --private my-building.private.json
 
-They open https://cost.nestforge.ca/benchmark?own and choose the file. Their browser reads it, and the page blocks itself from sending anything. The file holds their costs, at their own rates if they gave any, so tell them to keep it as private as those. Put no address in the building's `name` if they'd rather not have one.
+They open https://cost.nestforge.ca/benchmark?own and choose the file. Their browser reads it, and the page blocks itself from sending anything. The building is drawn from its measurements, with no address and no map. The file holds those and their costs, at their own rates if they gave any, so tell them to keep it as private as those. Put no address in the building's `name` if they'd rather not have one.
 
 ## 5. Offer to send it in
 
