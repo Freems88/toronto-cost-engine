@@ -64,15 +64,16 @@ const BuiltForm = (() => {
     parking: { areaPerStall: 32, pitStackers: 0, puzzleStackers: 0, carElevators: 0 },
     siteWorks: { fenceLength: null, hardscapeShare: 0.35, driveShare: 0, boulevardDepth: 3.0, boulevardMeasured: true, streetTreeSpacing: 8 },
     demolition: { area: 0 },
-    extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, elevatorStops: 0, openFloorBeams: 0, retainingWalls: 0, windowWells: 0,
+    extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, escalators: 0, elevatorStops: 0, openFloorBeams: 0, retainingWalls: 0, underpinning: 0, skylights: 0, dormers: 0, windowWells: 0,
       ramps: 0, canopies: 0, outbuildings: 0, commercialKitchens: 0, pools: 0, sloshTank: 0, massDamper: 0, movedHouse: 0, keptHouse: 0 },
     crashWall: { length: 0, height: 0, thickness: 0.76, side: 'rear', top: null, turn: null },
+    crown: { screens: [], steel: 40, wallThickness: 0.3, lean: null },
     heritage: { length: 0, height: 0, pieces: null, openings: 0.25, method: 'held', support: 'ballast', caissonSpacing: 4, caissonToe: 3, caissonMin: 6,
-      masonry: 'brick', condition: 'typical', windows: 'replica' },
-    services: { hydroUpgrade: false, heating: 'auto', ventilation: 'erv', firePump: 'auto' },
+      masonry: 'brick', condition: 'typical', windows: 'replica', roofs: null },
+    services: { hydroUpgrade: false, heating: 'auto', delivery: 'air', ventilation: 'erv', firePump: 'auto' },
     stormwater: { type: 'auto', volume: null },
     contracts: { prices: [] },
-    geothermal: { boreholes: null, depth: 259, spacing: 5.5, metresPerM2: 0.71, plantKept: 0.1, utilityOwned: false },
+    geothermal: { boreholes: null, depth: 259, spacing: 5.5, metresPerM2: 0.71, plantKept: 0.1, setups: 1, utilityOwned: false },
     tgs: { birdGlass: false, treeSoil: false, coolRoof: false, lowFlow: false, wallInsulation: false, roofInsulation: false, airSealing: false },
     mobility: {
       bikeZone: 1,
@@ -95,6 +96,7 @@ const BuiltForm = (() => {
       stairWalls: null,
       steelFrameKg: 0,
       openColumns: [],
+      beams: [], beamConcrete: 0.3,
       openToBelow: {},
       coreWalls: null, coreWallThickness: 0.25, shearDemisingShare: null, shearWallThickness: 0.225,
       partyWalls: null, partyWallThickness: 0.25,
@@ -133,6 +135,7 @@ const BuiltForm = (() => {
       cladding: 'mixed', backup: 'steelStud',
       precastFace: 'plain',
       faces: [],
+      fins: [],
       extra: [],
       meets: [],
     },
@@ -149,7 +152,8 @@ const BuiltForm = (() => {
       pumpedShare: 0.2, pumpedPerStorey: 0.018 },
     rules: { stormStorage: 0.035, treeSoilDepth: 1, part9Storeys: 3, maxTowerPlate: 750, tallFromStoreys: 12, scissorFromStoreys: 6, towerFromStorey: 0, maxSuiteDepth: 12, centralPlantSuites: 100, boosterOverStoreys: 6, highBuildingFloor: 18, voiceOver: 36, standpipeStoreys: 3, standpipeHeight: 14, generatorKw: 100, generatorKwPerM: 6.5, largeServiceSuites: 60, transformerOverKva: 300, kvaPerSuite: 5, commercialKvaPerM2: 0.05, kvaPerElevator: 20, parcelFit: 0.05, retailMinFrontage: 20, multiplexServiceSuites: 8,
       wetGroupsPerStack: 2, suiteFeederRun: 20, alarmDevicesPerSuite: 2, alarmDevicesPerFloor: 4, serviceVolts: 208,
-      smallHomeServices: 0.5, smallHomeArea: 20, smallHomeFullArea: 30 },
+      smallHomeServices: 0.5, smallHomeArea: 20, smallHomeFullArea: 30,
+      radiantWattsPerM2: 45, radiantDuctShare: 0.5 },
     bylaw: { type: 'auto', setbacks: SETBACK_DATA },
     guidelines: { use: 'auto', streetWidth: 0, rules: GUIDE_DATA },
     spatialSeparation: { openings: OPENINGS_DATA },
@@ -172,6 +176,8 @@ const BuiltForm = (() => {
   const Stack = inNode ? require('./engine/stack.js') : BFStack;
   const ExitStair = inNode ? require('./engine/exit-stair.js') : BFExitStair;
   const CrashWall = inNode ? require('./engine/crash-wall.js') : BFCrashWall;
+  const Crown = inNode ? require('./engine/crown.js') : BFCrown;
+  const Fins = inNode ? require('./engine/fins.js') : BFFins;
   const Balconies = inNode ? require('./engine/balconies.js') : BFBalconies;
   const Surfaces = inNode ? require('./engine/surfaces.js') : BFSurfaces;
   const Roofs = inNode ? require('./engine/roofs.js') : BFRoofs;
@@ -222,6 +228,7 @@ const BuiltForm = (() => {
     if (mob.stalls > 0 && stacked > mob.stalls) warnings.push(`Parking: ${stacked} spaces in stackers, but the parking area gives ${mob.stalls} stalls. Lower the area per stall, or the number in stackers.`);
     Roofs.amenityDecks({ p, surfaces, add, suites, warnings });
     Roofs.terraceGuards({ p, surfaces });
+    const keptRoof = Heritage.keepRoofs({ p, surfaces, warnings });
 
     const above = floors.filter((f) => f.type !== 'basement');
     if (!above.length && !SL.column) warnings.push('No storeys above grade: there is no building to price. Set at least one commercial or residential storey.');
@@ -238,19 +245,20 @@ const BuiltForm = (() => {
     const works = SiteWorks.measure({ p, ground, aboveSite, siteRing, siteFrom, SL });
     const { siteLot, groundRects, fpInSite, siteArea, siteOpen, sitePaved, sitePlanted, siteRings, siteWorking, streets, measuredBlvd } = works;
     const heritage = Heritage.measure({ p, dig: fnd.q.excavationDepth });
-    const { quantities, services } = Quantities.measure({ p, tall, heritage, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory,
+    const crown = Crown.measure(p, stack), fins = Fins.measure(p, surfaces);
+    const { quantities, services } = Quantities.measure({ p, tall, crown, fins, heritage, keptRoof, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory,
       saleableResidential, egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
       wallT, extDepth, intDepth, siteRing, garageRing, works, roof, wallMix: Walls.claddingMix(p, floors, surfaces) });
     const { flags, fixes, parcelOut, bylawOut, bylawNote, daylit, spatialOut, guideOut } = Flags.check({ p, warnings, stack, floors, above, ground, groundRects, surfaces,
       suites, quantities, services, mob, doors, areasByUse, egress, E, TH, S, Pt, pw, geaAll, SL, notch, siteLot, streets, siteRing, siteFrom, garageRing,
       fpInSite, shoringOffset, suiteFloor, partyAt, wingDepth, depthOf, spatial, storeyOf, roof, posts });
-    const assumptions = Assumptions.list({ p, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor, porchCanopyAssumed, posts,
+    const assumptions = Assumptions.list({ p, crown, fins, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor, porchCanopyAssumed, posts,
       balconyDropped, measuredBlvd, bylawNote, parcelOut, SL, MT, P1, roof });
     Flags.p1Columns({ p, flags, P1 });
     return { params: p, floors, daylight: daylit, p1: { height: P1.h, driven: !!P1.driven, entered: !!P1.entered, transfer: !!P1.transfer, parts: P1.parts }, mechTransfers: { storeys: MT.storeys, auto: MT.auto, entered: MT.entered, extra: MT.extra }, surfaces, quantities, areasByUse, areasByCategory, breakdown, suites, doors, chute, egress, partitions: pw, concreteWork,
       foundations: { boxes: fnd.boxes, outline: fnd.outline, working: fnd.working }, mobility: { working: mob.working },
       services: { working: services.model.working }, height: { working: services.height.working },
-      heritage: { working: heritage.working },
+      heritage: { working: [...heritage.working, ...keptRoof.working] },
       site: { lot: siteLot, open: siteOpen, paved: sitePaved, planted: sitePlanted, working: siteWorking, parcel: parcelOut, ...(siteRings ? { rings: siteRings } : {}) },
       belowGrade: { extent: BG.extent === 'site' ? 'site' : 'building', shoringOffset, siteFrom, site: siteRing, garage: garageRing,
         siteArea, garageArea: garageRing ? ringArea(garageRing) : null, garagePerimeter: garageRing ? ringPerimeter(garageRing) : null },
@@ -259,6 +267,8 @@ const BuiltForm = (() => {
       posts,
       outsideStairs: ExitStair.outside(p, stack, surfaces),
       crashWall: CrashWall.draw(p, stack),
+      crown: (Crown.lean(p, stack, surfaces), Crown.draw(crown.screens)),
+      fins: Fins.draw(fins.rows),
       bylaw: bylawOut, guidelines: guideOut, spatialSeparation: spatialOut, fixes, inputIssues: checked.issues,
       assumptions, warnings, flags };
   }

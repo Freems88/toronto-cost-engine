@@ -54,6 +54,10 @@ const BFFlags = (() => {
     const mxService = quantities.obcPart === 9 || (quantities.serviceSuites > 0 && quantities.serviceSuites <= (R.multiplexServiceSuites ?? 8));
     if (services.chosen === 'central' && suites.count > 0 && quantities.obcPart === 9) flags.push('Central water loop chosen, but a Part 9 building is priced with in-unit equipment (its own per-unit rates): the choice changes nothing here.');
     if (services.chosen === 'geothermal' && suites.count > 0 && quantities.obcPart === 9) flags.push('Geothermal chosen, but a Part 9 building is priced with in-unit equipment (its own per-unit rates): the choice changes nothing here.');
+    if (services.wantsRadiant && !services.radiant && suites.count > 0) flags.push(quantities.obcPart === 9
+      ? 'Radiant floors chosen, but a Part 9 building is priced with in-unit equipment (its own per-unit rates): the choice changes nothing here.'
+      : 'Radiant floors chosen, but heating is set to in-unit equipment: priced without them. Choose a central water loop or geothermal.');
+    if (services.radiant) flags.push('Radiant floors: a dehumidifier in each home is priced, because a cooled floor can sweat. Whether apartments usually have one isn\'t confirmed: some buildings dry the fresh air centrally instead. Check with a mechanical engineer.');
     const F = p.foundation, sd = F.shaleDepth;
     if (sd != null && sd !== '' && quantities.foundationConcrete > 0) {
       const under = quantities.excavationDepth + (quantities.foundationType === 'raft' ? F.raftThickness : 0), gap = sd + F.shaleWeathered - under;

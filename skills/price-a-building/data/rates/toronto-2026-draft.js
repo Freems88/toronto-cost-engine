@@ -1257,6 +1257,12 @@ const RATE_SET = {
     "B1010cw.form": {
      "fixed": 154
     },
+    "B1010cc.form": {
+     "fixed": 154
+    },
+    "B1010bm.form": {
+     "fixed": 154
+    },
     "B1010sd.form": {
      "fixed": 154
     },
@@ -3328,6 +3334,46 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "B2020cr.item": {
+   "rate": 1075,
+   "low": 950,
+   "high": 1200,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010fn.item": {
+   "rate": 200,
+   "low": 150,
+   "high": 250,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed",
+   "byDepth": {
+    "at": 0.175,
+    "fixed": 0.5,
+    "of": [
+     "finArea",
+     "finLength"
+    ]
+   }
+  },
+  "B3010cv.item": {
+   "rate": 500,
+   "low": 300,
+   "high": 900,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B1010cs.item": {
+   "rate": 10,
+   "low": 8.5,
+   "high": 13,
+   "unit": "kg",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B1010ob.item": {
    "rate": 500,
    "low": 250,
@@ -3351,6 +3397,14 @@ const RATE_SET = {
    "unit": "m3",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
+  },
+  "D10x.item": {
+   "rate": 250000,
+   "low": 200000,
+   "high": 300000,
+   "unit": "no.",
+   "status": "sme",
+   "source": "Our working rate, indicative"
   },
   "D10p.item": {
    "rate": 45000,
@@ -3408,6 +3462,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "F10hp.item": {
+   "rate": 400,
+   "low": 250,
+   "high": 900,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "F10hk.item": {
    "rate": 2500,
    "low": 1500,
@@ -3421,6 +3483,30 @@ const RATE_SET = {
    "low": 350,
    "high": 800,
    "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "A2010u.item": {
+   "rate": 1600,
+   "low": 1000,
+   "high": 2600,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B3020.item": {
+   "rate": 4500,
+   "low": 2500,
+   "high": 8000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B3010dm.item": {
+   "rate": 30000,
+   "low": 20000,
+   "high": 45000,
+   "unit": "no.",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
@@ -3787,6 +3873,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "D20.boresetup": {
+   "rate": 150000,
+   "low": 100000,
+   "high": 200000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "D20.looppipe": {
    "rate": 5500,
    "low": 3500,
@@ -3800,6 +3894,30 @@ const RATE_SET = {
    "low": 7000,
    "high": 13000,
    "unit": "suite",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D20.radtube": {
+   "rate": 95,
+   "low": 65,
+   "high": 130,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D20.radzone": {
+   "rate": 2000,
+   "low": 1200,
+   "high": 3200,
+   "unit": "suite",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D20.radplant": {
+   "rate": 1400,
+   "low": 950,
+   "high": 2000,
+   "unit": "kW",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
@@ -3847,6 +3965,14 @@ const RATE_SET = {
    "rate": 2000,
    "low": 1300,
    "high": 2800,
+   "unit": "suite",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D30.raddry": {
+   "rate": 2500,
+   "low": 1500,
+   "high": 4000,
    "unit": "suite",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"

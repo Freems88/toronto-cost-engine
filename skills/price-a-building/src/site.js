@@ -407,7 +407,7 @@ const BFSite = (() => {
       floors: { basement: garage ? levels : 0, commercial: 0, residential: 0 },
       belowGrade: { extent: garage ? 'site' : 'building', shoringOffset: s.belowGrade.shoringOffset },
       egress: { regime: 'manual', exteriorStair: false }, core: { lowerStairs: [], stairs: garage && levels > 0 ? stairs : 0, elevators: garage && levels > 0 ? elevators : 0 },
-      porches: { streetWidth: 0, rearWidth: 0 }, bylaw: { type: 'none' }, demolition: { area: demolitionArea }, extras: D.extras, crashWall: D.crashWall,
+      porches: { streetWidth: 0, rearWidth: 0 }, bylaw: { type: 'none' }, demolition: { area: demolitionArea }, extras: D.extras, crashWall: D.crashWall, crown: D.crown,
       sprinklers: { windowSprinklers: 0 },
       siteLayer: { shared: false, onGarage: false, column: true, above, serviceClass },
     });

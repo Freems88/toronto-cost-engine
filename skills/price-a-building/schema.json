@@ -889,6 +889,11 @@
    "label": "Platform lifts",
    "unit": "n"
   },
+  "extras.escalators": {
+   "default": 0,
+   "label": "Escalators (flights; a pair is 2)",
+   "unit": "n"
+  },
   "extras.elevatorStops": {
    "default": 0,
    "label": "Stops of other elevators (bikes, garage, shops)",
@@ -903,6 +908,21 @@
    "default": 0,
    "label": "Retaining walls outside (face)",
    "unit": "m2"
+  },
+  "extras.underpinning": {
+   "default": 0,
+   "label": "Underpinning of old walls that stay",
+   "unit": "m2"
+  },
+  "extras.skylights": {
+   "default": 0,
+   "label": "Skylights, about 1.3 × 1.8 m each",
+   "unit": "n"
+  },
+  "extras.dormers": {
+   "default": 0,
+   "label": "Dormers, small and gabled, about 2.3 m wide each",
+   "unit": "n"
   },
   "extras.windowWells": {
    "default": 0,
@@ -992,6 +1012,21 @@
    "default": null,
    "label": "Drawn: length round the rear left corner, or the front corner of a side (blank = shared evenly)",
    "unit": "m"
+  },
+  "crown.steel": {
+   "default": 40,
+   "label": "Steel behind a screen at the top, kg per m² of screen",
+   "unit": "x"
+  },
+  "crown.wallThickness": {
+   "default": 0.3,
+   "label": "Concrete wall behind a screen at the top, thickness",
+   "unit": "m"
+  },
+  "crown.lean": {
+   "default": null,
+   "label": "Drawing only: a top storey whose end wall slopes in, m at its top: { \"L85\": { \"left\": 6.6 } }",
+   "unit": ""
   },
   "heritage.length": {
    "default": 0,
@@ -1108,6 +1143,18 @@
     "geothermal": "Geothermal boreholes (on a central loop)"
    }
   },
+  "services.delivery": {
+   "default": "air",
+   "label": "Heat and cooling in the homes (central loop or geothermal)",
+   "options": [
+    "air",
+    "radiant"
+   ],
+   "optionLabels": {
+    "air": "A heat pump and ducts in each home",
+    "radiant": "Radiant floors, heating and cooling"
+   }
+  },
   "services.ventilation": {
    "default": "erv",
    "label": "Unit ventilation (Part 3)",
@@ -1174,6 +1221,11 @@
    "default": 0.1,
    "label": "Boiler and cooling plant kept beside a full borefield",
    "unit": "pct"
+  },
+  "geothermal.setups": {
+   "default": 1,
+   "label": "Drilling setups (1; a share when several buildings are drilled together)",
+   "unit": "x"
   },
   "geothermal.utilityOwned": {
    "default": false,
@@ -1381,6 +1433,11 @@
    "default": 0,
    "label": "Steel frame in a wood or steel stud building (kg, takeoff)",
    "unit": ""
+  },
+  "structure.beamConcrete": {
+   "default": 0.3,
+   "label": "Concrete in a beam, m³ per m² formed, where a row gives none",
+   "unit": "x"
   },
   "structure.coreWalls": {
    "default": null,
@@ -2207,6 +2264,12 @@
   "rules.smallHomeFullArea": {
    "default": 30
   },
+  "rules.radiantWattsPerM2": {
+   "default": 45
+  },
+  "rules.radiantDuctShare": {
+   "default": 0.5
+  },
   "bylaw.type": {
    "default": "auto",
    "label": "Check yards against typical by-law setbacks for this building type (none = no check)",
@@ -2741,6 +2804,149 @@
     ]
    }
   },
+  "structure.beams": {
+   "about": "Concrete beams under the slabs, one row a floor or a kind: the formed area and concrete of a takeoff, or the beams' own size. The engine counts none by itself.",
+   "fields": {
+    "floor": [
+     "Storey they stand under the floors of, such as L2 or B1",
+     ""
+    ],
+    "form": [
+     "Formed area, from a takeoff",
+     "m2"
+    ],
+    "concrete": [
+     "Their concrete, m³ (blank = by structure.beamConcrete)",
+     "x"
+    ],
+    "count": [
+     "Or: how many the same",
+     "n"
+    ],
+    "length": [
+     "Length",
+     "m"
+    ],
+    "width": [
+     "Width",
+     "m"
+    ],
+    "depth": [
+     "Depth below the slab",
+     "m"
+    ]
+   }
+  },
+  "wall.fins": {
+   "about": "Metal fins on the outside walls, one row a kind. They are over the walls, whose own areas and cost don't move. The engine adds none by itself.",
+   "fields": {
+    "name": [
+     "What they are",
+     ""
+    ],
+    "length": [
+     "Metres of fin, measured",
+     "m"
+    ],
+    "count": [
+     "Or: how many (with height); or lines a floor (run across)",
+     "n"
+    ],
+    "height": [
+     "How tall each is",
+     "m"
+    ],
+    "spacing": [
+     "Or: one every so many metres of wall",
+     "m"
+    ],
+    "floors": [
+     "Storeys, such as 7-66 (blank = all)",
+     ""
+    ],
+    "face": [
+     "Side (blank = all)",
+     [
+      "street",
+      "rear",
+      "left",
+      "right"
+     ]
+    ],
+    "run": [
+     "Which way they run",
+     [
+      "up",
+      "across"
+     ]
+    ],
+    "depth": [
+     "How far they stand out (blank = 0.2)",
+     "m"
+    ]
+   }
+  },
+  "crown.screens": {
+   "about": "Walls and screens past the roof, or past floors that step back, that finish the top or hide the plant, one row each. They are over the building's own walls and roofs.",
+   "fields": {
+    "name": [
+     "What it is",
+     ""
+    ],
+    "above": [
+     "Storey whose top it stands on, such as L66 (blank = the top one)",
+     ""
+    ],
+    "length": [
+     "Length",
+     "m"
+    ],
+    "height": [
+     "Height",
+     "m"
+    ],
+    "area": [
+     "Area, in place of length and height",
+     "m2"
+    ],
+    "path": [
+     "Its line in plan, [[x, y], ...] in m from the left and front lot lines",
+     ""
+    ],
+    "panels": [
+     "Flat pieces of a sloped one, [[[x, y, z], ...], ...], z from the top of that storey",
+     ""
+    ],
+    "skin": [
+     "What it is made of",
+     [
+      "glass",
+      "louvre",
+      "none"
+     ]
+    ],
+    "backup": [
+     "What holds it",
+     [
+      "steel",
+      "concrete",
+      "none"
+     ]
+    ],
+    "steel": [
+     "Steel behind it, kg per m² (blank = crown.steel)",
+     "x"
+    ],
+    "backupArea": [
+     "Concrete wall behind it, where not the same area",
+     "m2"
+    ],
+    "thickness": [
+     "Its thickness (blank = crown.wallThickness)",
+     "m"
+    ]
+   }
+  },
   "contracts.prices": {
    "about": "A part of the building with a known contract price, in place of the engine's rates. The amount is escalated from its date to the estimate's with the built-in index for each division, then spread over the lines it covers. It is fixed: it doesn't follow the building when the inputs change. Convert another currency at the contract's date first, and check the contract's scope against the lines.",
    "fields": {
@@ -2767,6 +2973,34 @@
     "includes": [
      "Lines it covers too, set to $0",
      ""
+    ],
+    "kind": [
+     "What the amount is; blank = contract",
+     [
+      "contract",
+      "estimate"
+     ]
+    ]
+   }
+  },
+  "heritage.roofs": {
+   "about": "An old pitched roof that stays and is repaired, in place of a new roof there.",
+   "fields": {
+    "floor": [
+     "The floor under it, such as L4",
+     ""
+    ],
+    "area": [
+     "New roof it stands in for, on plan",
+     "m2"
+    ],
+    "parapet": [
+     "Parapet that is not built there",
+     "m"
+    ],
+    "slope": [
+     "Its sloped area over its area on plan (1.2 if blank)",
+     "x"
     ]
    }
   },
@@ -2784,6 +3018,10 @@
     "to": [
      "Top",
      "m"
+    ],
+    "whole": [
+     "Its own building stays, so no frame or ties for this piece",
+     "bool"
     ]
    }
   }
@@ -2851,7 +3089,7 @@
   },
   "geothermal": {
    "name": "Geothermal boreholes",
-   "hint": "Used when heating is set to geothermal boreholes. The cost follows the metres drilled: boreholes × depth. Every figure here is a placeholder. A flag says when the boreholes don’t fit the site or cover only part of the need. Enter the pump room as mechanical area below grade."
+   "hint": "Used when heating is set to geothermal boreholes. The cost follows the metres drilled (boreholes × depth), plus a setup for each drilling job. Every figure here is a placeholder. A flag says when the boreholes don’t fit the site or cover only part of the need. Enter the pump room as mechanical area below grade."
   },
   "floors": {
    "name": "Storeys",
@@ -2991,6 +3229,10 @@
   },
   "siteWorks": {
    "name": "siteWorks",
+   "hint": ""
+  },
+  "crown": {
+   "name": "crown",
    "hint": ""
   },
   "tgs": {

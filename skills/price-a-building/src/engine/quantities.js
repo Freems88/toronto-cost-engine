@@ -11,7 +11,7 @@ const BFQuantities = (() => {
   function measure(ctx) {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
       egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
-      wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, tall } = ctx;
+      wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, crown, fins } = ctx;
     const SH = { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0, ...(p.shared || {}) };
     const amenityRooms = allocs.filter((u) => u.use === 'amenity' && u.area > EPS).length;
     const { siteArea, openA, hardA, driveA, softA, fenceL, boulevardA, streetTrees, demolitionA, siteShared } = ctx.works;
@@ -65,11 +65,12 @@ const BFQuantities = (() => {
       bikeSpacesLong: mob.bikeLong, bikeSpacesShort: mob.bikeShort, bikeSpaces: mob.bikeLong + mob.bikeShort,
       evReadyStalls: mob.ev, eBikeOutlets: mob.eBike,
       pitStackerSpaces: +p.parking.pitStackers || 0, puzzleStackerSpaces: +p.parking.puzzleStackers || 0, carElevators: +p.parking.carElevators || 0,
-      greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), otherElevatorStops: X('elevatorStops'),
-      openFloorBeamArea: X('openFloorBeams'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
+      greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), escalators: X('escalators'), underpinningArea: X('underpinning'), otherElevatorStops: X('elevatorStops'),
+      openFloorBeamArea: X('openFloorBeams'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
       commercialKitchens: X('commercialKitchens'), pools: X('pools'), massDamperWeight: X('massDamper'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
       movedHouseArea: X('movedHouse'), keptHouseArea: X('keptHouse'),
       ...crash,
+      ...crown.quantities, ...fins.quantities,
       geaExParking: gea - (areasByUse.parking ? areasByUse.parking.gross : 0),
       ...fnd.q, ...(siteRing || !floors.length ? { siteOpenArea: openA } : {}), ...(siteShared ? { siteOpenArea: 0, siteConnections: SL.ownService ? 1 : 0 } : {}),
       siteHydroServices: siteShared ? 0 : fnd.q.siteConnections, sitePrivateRun: 0,
@@ -116,7 +117,7 @@ const BFQuantities = (() => {
       spandrelArea: surfaces.reduce((a, s) => a + (s.tag === 'wall' ? s.area * (1 - s.cladded) : 0), 0),
       claddedWallArea: surfaces.reduce((a, s) => a + (s.tag === 'wall' ? s.area * s.cladded : 0), 0),
       ...(wallMix ? { wallMix } : {}),
-      ...heritage.quantities,
+      ...heritage.quantities, keptRoofArea: keptRoof.sloped, keptRoofPlan: keptRoof.plan,
       ratedWall45Area: sumS((s) => s.tag === 'wall' && s.rated === 45),
       ratedWall60Area: sumS((s) => s.tag === 'wall' && s.rated === 60),
       ratedWall120Area: sumS((s) => s.tag === 'wall' && s.rated === 120),
@@ -138,7 +139,7 @@ const BFQuantities = (() => {
       foundationPerimeter: lowest ? lowest.perimeter : 0,
       windowToWall: exposedWall ? T('glazing') / exposedWall : 0,
       wallToFloor: gea ? exposedWall / gea : 0,
-      formFactor: gea ? (exposedWall + T('roof') + T('attic') + T('terrace') + T('soffit') + T('slabOnGrade') +
+      formFactor: gea ? (exposedWall + T('roof') + keptRoof.plan + T('attic') + T('terrace') + T('soffit') + T('slabOnGrade') +
         sumS((s) => s.tag === 'balcony' && s.over === 'interior')) / gea : 0,
       balconyCount: surfaces.filter((s) => s.tag === 'balcony').length,
       balconyArea: T('balcony'),
@@ -222,7 +223,8 @@ const BFQuantities = (() => {
     const services = (() => {
       const V = p.rules || {}, n = suites.count, part3 = quantities.obcPart !== 9;
       const chosen = ['inSuite', 'central', 'geothermal'].includes(p.services && p.services.heating) ? p.services.heating : 'auto';
-      const central = n > 0 && part3 && (chosen === 'central' || chosen === 'geothermal' || (chosen === 'auto' && n >= (V.centralPlantSuites ?? 100)));
+      const wantsRadiant = !!p.services && p.services.delivery === 'radiant';
+      const central = n > 0 && part3 && (chosen === 'central' || chosen === 'geothermal' || (chosen === 'auto' && (wantsRadiant || n >= (V.centralPlantSuites ?? 100))));
       const enclosure = above.length > 1 && roofEnclosure(p, above[above.length - 1]) ? above[above.length - 1] : null;
       const top = n > 0 ? above.filter((f) => f.type === 'residential' && f !== enclosure).reduce((a, f) => Math.max(a, f.z0), 0) : 0;
       const high = n > 0 && part3 && top > (V.highBuildingFloor ?? 18) + EPS;
@@ -252,13 +254,16 @@ const BFQuantities = (() => {
         const entered = G.boreholes != null && G.boreholes !== '';
         const holes = entered ? +G.boreholes : fits == null ? needed : Math.min(needed, fits);
         const length = holes * G.depth, covered = need > 0 ? Math.min(1, length / need) : 1;
-        geo = { area, need, needed, fits, entered, holes, length, covered, plant: 1 - (1 - G.plantKept) * covered, utility: !!G.utilityOwned };
+        geo = { area, need, needed, fits, entered, holes, length, covered, plant: 1 - (1 - G.plantKept) * covered, utility: !!G.utilityOwned, setups: holes > 0 ? G.setups ?? 1 : 0 };
       }
-      return { standpipe, sprinklered, topFloor, roofLevel, voiceOver, voice, kw, smokeStairs, pumpChoice, pump, geo, chosen, central, top, high, booster, storeys, commercial, lifts, ownKva, kva, volts, amps, ownAmps, part3 };
+      const radiant = central && wantsRadiant;
+      return { radiant, wantsRadiant, standpipe, sprinklered, topFloor, roofLevel, voiceOver, voice, kw, smokeStairs, pumpChoice, pump, geo, chosen, central, top, high, booster, storeys, commercial, lifts, ownKva, kva, volts, amps, ownAmps, part3 };
     })();
     Object.assign(quantities, {
       heatingSystem: services.geo ? 'geothermal' : services.central ? 'central' : 'inSuite', centralPlant: services.central ? 1 : 0,
-      boreholes: services.geo ? services.geo.holes : 0, boreholeLength: services.geo ? services.geo.length : 0,
+      radiantFloors: services.radiant ? 1 : 0, radiantFloorArea: services.radiant ? quantities.suiteArea || 0 : 0,
+      radiantPlantKw: services.radiant ? (quantities.suiteArea || 0) * ((p.rules || {}).radiantWattsPerM2 ?? 45) / 1000 : 0,
+      boreholes: services.geo ? services.geo.holes : 0, boreholeLength: services.geo ? services.geo.length : 0, boreholeSetups: services.geo ? services.geo.setups : 0,
       geothermalCovered: services.geo ? services.geo.covered : 0, loopPlantShare: services.geo ? services.geo.plant : 1,
       topResidentialFloorLevel: services.top, highBuildings: services.high ? 1 : 0, boosterPumps: services.booster ? 1 : 0,
       generatorKw: services.kw, voiceSystems: services.voice ? 1 : 0, smokeStairs: services.smokeStairs,
@@ -291,10 +296,11 @@ const BFQuantities = (() => {
       const Q = quantities, conc = (on, a) => (on === 'concrete' ? a : 0), roofs = Q.concreteRoofArea * S.slabThickness, core = S.coreWallThicknessAs || S.coreWallThickness;
       const slabsBelow = sumS((s) => (s.tag === 'floorSlab' || s.tag === 'gradeSlab') && s.structure === 'concrete' && (s.tag === 'gradeSlab' || fromBelow.has(s.floor)), 'volume');
       const below = Q.foundationConcrete + Q.basementColumnConcrete + Q.basementWallArea * S.basementWallThickness + Q.groundSlabArea * S.slabOnGradeThickness + slabsBelow
-        + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow;
+        + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow + Q.beamConcreteBelow;
       const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + Q.balconyArea * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)
-        + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete + Q.outriggerConcrete;
+        + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete + Q.outriggerConcrete
+        + Q.beamConcrete - Q.beamConcreteBelow + Q.crownWallConcrete;
       const pumped = Tall.pumping({ p, above, below, aboveVolume });
       Object.assign(quantities, { concretePlacedBelow: below, concretePlacedAbove: aboveVolume, pumpedConcrete: pumped.volume, pumpedShareAbove: pumped.share });
       height.working.push(...pumped.working);

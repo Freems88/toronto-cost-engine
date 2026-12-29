@@ -71,6 +71,18 @@ const Costing = (() => {
     return Object.keys(items).length ? { ...rateSet, items: { ...rateSet.items, ...items } } : rateSet;
   }
 
+  function byDepth(rateSet, result) {
+    if (!rateSet || !rateSet.items) return rateSet;
+    const items = {}, q = result.quantities;
+    for (const [k, it] of Object.entries(rateSet.items)) {
+      if (!it.byDepth) continue;
+      const { at, fixed, of } = it.byDepth, long = q[of[1]] || 0; if (!(long > 0)) continue;
+      const depth = (q[of[0]] || 0) / long, f = fixed + (1 - fixed) * depth / at;
+      items[k] = { ...it, rate: it.rate * f, low: it.low * f, high: it.high * f, source: `${it.source}. Here ${Math.round(depth * 1000)} mm on average` };
+    }
+    return Object.keys(items).length ? { ...rateSet, items: { ...rateSet.items, ...items } } : rateSet;
+  }
+
   function resolveRate(key, trade, rates, rateSet, estimateDate, esc, location, div) {
     if (rates[key] != null) return { rate: rates[key], low: rates[key], high: rates[key], status: 'yours', source: 'Entered in the tool',
       base: rates[key], date: ym(estimateDate), factor: 1, place: location, locFactor: 1 };
@@ -92,8 +104,9 @@ const Costing = (() => {
       const by = (div) => escalationFactor(K.date, estDate, seriesFor(esc, div, K.date, estDate).esc);
       const factor = whole > 0 ? parts.reduce((a, [d, s]) => a + s / whole * by(d), 0) : by(null), rate = K.amount * factor / qty;
       const set = (c, r, source) => { if (c.status !== 'yours') Object.assign(c, { rate: r, status: 'list', source, contract: K.name, baseRate: r / factor, rateDate: ym(K.date), escalation: factor, escSeries: parts.length ? `divisions ${parts.map(([d]) => d).join(' and ')}` : null, rateLocation: null, locationFactor: 1, cost: c.qty * r, low: c.qty * r, high: c.qty * r }); };
-      for (const c of on) set(c, rate, `${K.name}: a contract price, escalated from its date and spread evenly over what it covers`);
-      for (const c of all) if ((K.includes || []).includes(c.key) && c.qty > 0) set(c, 0, `In the contract price: ${K.name}`);
+      const said = K.kind === 'estimate' ? 'an estimate made for this building' : 'a contract price';
+      for (const c of on) set(c, rate, `${K.name}: ${said}, escalated from its date and spread evenly over what it covers`);
+      for (const c of all) if ((K.includes || []).includes(c.key) && c.qty > 0) set(c, 0, `In the ${K.kind === 'estimate' ? 'estimate' : 'contract price'}: ${K.name}`);
     }
   }
 
@@ -399,7 +412,7 @@ const Costing = (() => {
 
   function compute(result, { elements, assemblies, template, rates = {}, rateSet = null, estimateDate = null, location = null, preconstruction = null, schedule: siteSchedule = null, gcPct = false, divisionOneMode = null }) {
     const q = result.quantities, p = result.params;
-    rateSet = byRepetition(rateSet, result);
+    rateSet = byDepth(byRepetition(rateSet, result), result);
     const mine0 = inputs().checkRates(rates);
     rates = mine0.rates;
     const sched = siteSchedule || schedule(result, rateSet && rateSet.schedule, rates, preconstruction);

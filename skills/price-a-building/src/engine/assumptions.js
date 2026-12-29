@@ -3,7 +3,7 @@ const BFAssumptions = (() => {
   const inNode = typeof module !== 'undefined' && typeof require === 'function';
   const { EPS, n2, fmt0, onPartyLine, systemOf } = inNode ? require('./common.js') : BFCommon;
 
-  function list({ p, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor,
+  function list({ p, crown, fins, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor,
     porchCanopyAssumed, posts = [], balconyDropped, measuredBlvd, bylawNote, parcelOut, SL, MT, P1, roof }) {
     const PC = p.site.parcel, OB = (p.spatialSeparation || {}).openings;
     const S0 = p.structure;
@@ -47,9 +47,9 @@ const BFAssumptions = (() => {
     if (p.structure.aboveGrade === 'woodFrame') assumptions.push(`Wood frame from L${p.structure.timberFromStorey}: dimensional lumber (or I-joist) floors with subfloor, gypsum topping and a rated drywall ceiling; wood roof framing; party walls stay block or concrete fire walls; floors below L${p.structure.timberFromStorey} stay concrete (DRAFT build-up and rates)`);
     if (p.structure.aboveGrade === 'massTimber') {
       const S1 = p.structure, enc = S1.encapsulationAs === 'encapsulated';
-      assumptions.push(`Mass timber from L${S1.timberFromStorey}, post and beam: CLT floors with a ${S1.toppingThickness} m topping and acoustic mat, a glulam allowance per m² of floor (connections in the CLT and glulam rates), moisture protection while building and firestopping through the CLT (DRAFT build-up and rates)`);
+      assumptions.push(`Mass timber from L${S1.timberFromStorey}, post and beam: CLT floors with a ${S1.toppingThickness} m topping and acoustic mat, ${S1.steelFrameKg > 0 ? `on a steel frame of ${n2(S1.steelFrameKg)} kg as entered, in place of glulam` : 'a glulam allowance per m² of floor (connections in the CLT and glulam rates)'}, moisture protection while building and firestopping through the CLT (DRAFT build-up and rates)`);
       assumptions.push(enc
-        ? `Mass timber encapsulated${S1.encapsulation ? '' : ` (by code: over ${S1.encapsulateAbove} storeys is encapsulated mass timber construction)`}: two layers of Type X to the CLT soffit and around the glulam beams (${S1.glulamBeamWidth} × ${S1.glulamBeamDepth} m) and columns (${S1.glulamColumnSize} m) on a ${S1.timberGrid} m grid (DRAFT sizes)`
+        ? `Mass timber encapsulated${S1.encapsulation ? '' : ` (by code: over ${S1.encapsulateAbove} storeys is encapsulated mass timber construction)`}: two layers of Type X to the CLT soffit and around the ${S1.steelFrameKg > 0 ? 'steel' : 'glulam'} beams (${S1.glulamBeamWidth} × ${S1.glulamBeamDepth} m) and columns (${S1.glulamColumnSize} m) on a ${S1.timberGrid} m grid (DRAFT sizes)`
         : `Mass timber exposed${S1.encapsulation ? '' : ` (by code: ${S1.encapsulateAbove} storeys or fewer is combustible construction, rating from char depth)`}: no encapsulation; a services premium for mechanical and electrical run exposed or in the topping, with no ceiling cavity (DRAFT)`);
     }
     {
@@ -68,9 +68,9 @@ const BFAssumptions = (() => {
     {
       const Q = quantities, a = (v) => `${n2(v)} m²`;
       const bits = [[Q.greenRoofArea, `${a(Q.greenRoofArea)} of green roof`], [Q.roofScreenArea, `${a(Q.roofScreenArea)} of roof screens`], [Q.solarPanelArea, `${a(Q.solarPanelArea)} of solar panels`],
-        [Q.platformLifts, `${Q.platformLifts} platform lift${Q.platformLifts > 1 ? 's' : ''}`], [Q.otherElevatorStops, `${Q.otherElevatorStops} stops of other elevators`],
+        [Q.platformLifts, `${Q.platformLifts} platform lift${Q.platformLifts > 1 ? 's' : ''}`], [Q.escalators, `${Q.escalators} escalator${Q.escalators > 1 ? 's' : ''}`], [Q.otherElevatorStops, `${Q.otherElevatorStops} stops of other elevators`],
         [Q.openFloorBeamArea, `beams under ${a(Q.openFloorBeamArea)} of floor over open ground`], [Q.retainingWallArea, `${a(Q.retainingWallArea)} of retaining walls outside`],
-        [Q.windowWells, `${Q.windowWells} window well${Q.windowWells > 1 ? 's' : ''}`], [Q.rampArea, `${a(Q.rampArea)} of ramps outside`], [Q.outbuildingArea, `${a(Q.outbuildingArea)} of small sheds`],
+        [Q.underpinningArea, `${a(Q.underpinningArea)} of underpinning`], [Q.skylights, `${Q.skylights} skylight${Q.skylights > 1 ? 's' : ''}`], [Q.dormers, `${Q.dormers} dormer${Q.dormers > 1 ? 's' : ''}`], [Q.windowWells, `${Q.windowWells} window well${Q.windowWells > 1 ? 's' : ''}`], [Q.rampArea, `${a(Q.rampArea)} of ramps outside`], [Q.outbuildingArea, `${a(Q.outbuildingArea)} of small sheds`],
         [Q.commercialKitchens, `${Q.commercialKitchens} commercial kitchen${Q.commercialKitchens > 1 ? 's' : ''}`], [Q.pools, `${Q.pools} pool${Q.pools > 1 ? 's' : ''}`],
         [Q.massDamperWeight, `a ${n2(Q.massDamperWeight)} tonne steel weight that steadies the tower in the wind`],
         [Q.steadyTankAuto > 0 ? 0 : Q.sloshTankVolume, `a ${n2(Q.sloshTankVolume)} m³ water tank that steadies the tower in the wind`],
@@ -78,6 +78,10 @@ const BFAssumptions = (() => {
       if (bits.length) assumptions.push(`Extras as entered, at draft rates ⚑: ${bits.join('; ')}`);
     }
     if (quantities.crashWallConcrete > EPS) assumptions.push(`Railway crash wall ⚑: ${n2(quantities.crashWallArea)} m² of wall ${n2(p.crashWall.thickness)} m thick, ${n2(quantities.crashWallConcrete)} m³ of concrete over the basement wall it replaces; reinforced like the building's other walls (a draft: the real steel is an engineer's)`);
+    for (const r of (fins && fins.rows) || []) if (r.area > EPS) assumptions.push(`${r.name} ⚑: ${n2(r.length)} m of metal fins, ${n2(r.depth)} m deep, at a draft rate a metre that rises with the depth`);
+    for (const r of (crown && crown.screens) || []) if (r.area > EPS || r.concrete > EPS) assumptions.push(`${r.name} ⚑: ${n2(r.area)} m² ${r.skin === 'louvre' ? 'of louvres' : r.skin === 'none' ? 'of wall' : 'of curtain wall'} past the top of ${r.above}${
+      r.backup === 'concrete' ? `, on ${n2(r.wallArea)} m² of concrete wall ${n2(r.thickness)} m thick` : r.backup === 'steel' ? `, on ${n2(r.steel / 1000)} tonnes of steel at ${n2(r.steel / (r.area || 1))} kg a m² (a draft: the real frame is an engineer's)` : ''}`);
+    if (quantities.beamForms > EPS) assumptions.push(`Concrete beams as entered ⚑: ${n2(quantities.beamForms)} m² of forms and ${n2(quantities.beamConcrete)} m³ of concrete, reinforced like the building's other concrete`);
     if (quantities.pumpedConcrete > EPS) assumptions.push(`Concrete pumping ⚑: ${n2(quantities.pumpedConcrete)} m³ of ${n2(quantities.concretePlacedBelow + quantities.concretePlacedAbove)} m³ placed; ${n2(p.tall.pumpedShare * 100)}% below grade and ${n2(quantities.pumpedShareAbove * 100)}% above, a share that grows with height (a draft; how fast it grows is a guess)`);
     {
       const S1 = p.structure, from = `from L${S1.timberFromStorey}${S1.timberFromStorey > 1 ? `, a concrete podium below` : ''}`;
@@ -137,6 +141,11 @@ const BFAssumptions = (() => {
       assumptions.push(`Fire protection (placeholder rates ⚑, to set): ${services.sprinklered ? `sprinklers on all floors, with a control valve on each of ${Q.sprinklerValveFloors} floors and one water entry` : 'no sprinkler system'}; ` +
         `${services.standpipe ? `a standpipe in ${Q.standpipeStairs === 1 ? 'the stair' : `each of ${Q.standpipeStairs} stairs`}` : 'no standpipe'} (needed over ${V.standpipeStoreys ?? 3} storeys or ${V.standpipeHeight ?? 14} m to the top ceiling, in a shared stair)`);
     }
+    if (services.radiant) {
+      const V = p.rules || {}, Q = quantities;
+      assumptions.push(`Radiant floors (placeholders ⚑, to set): heating and cooling from tubing in ${n2(Q.radiantFloorArea)} m² of the homes' floors, fed by ${n2(Q.radiantPlantKw)} kW of central heat pumps (${V.radiantWattsPerM2 ?? 45} W a m² of home), in place of a heat pump in each home; ` +
+        `${Math.round((V.radiantDuctShare ?? 0.5) * 100)}% of the homes' ductwork stays, for fresh air, and each has a dehumidifier. The tubing sits in the floor's own topping or slab: no extra thickness is priced. Lobbies and other common rooms keep their usual heating`);
+    }
     if (services.geo) {
       const g = services.geo, G = p.geothermal;
       assumptions.push(`Geothermal (placeholders ⚑, to set): ${g.holes} boreholes ${g.entered ? 'as entered' : 'from the floor area'}, ${n2(G.depth)} m deep, ${n2(G.spacing)} m apart, ${n2(G.metresPerM2)} m of borehole a m² of floor above grade; ` +
@@ -151,6 +160,7 @@ const BFAssumptions = (() => {
         `${H.windows === 'modern' ? 'modern' : 'replica'} windows in the openings; one lump for engineering, monitoring and protection. Not in it: closing the sidewalk or lane, cornices and ornament remade, extra time in the schedule` +
         `${Q.wallMix && (p.wall.faces || []).some((r) => r.cladding === 'kept') ? '. Where it stands in for new wall, the new cladding and glass come out and the new inside of the wall stays' : '. No new wall is taken out for it'}`);
     }
+    if (quantities.keptRoofArea > 0) assumptions.push(`Old roof kept (placeholder ⚑, to set): ${n2(quantities.keptRoofArea)} m² along the slope, ${n2(quantities.keptRoofPlan)} on plan: new shingles, some boards and rafters replaced, insulation and a drywall ceiling inside; no new roof or parapet there. Slate costs about twice as much; skylights and dormers are extras, a line each`);
     if (roof) {
       assumptions.push(`Gable roof over ${roof.floor}: ${+roof.pitch.toFixed(2)}:12 pitch, ridge ${roof.axis === 'x' ? 'along the frontage' : 'front to back'}, ${n2(roof.overhang)} m overhang (none past a party line), ${p.roof.covering === 'shingle' ? 'asphalt shingles' : 'standing seam metal'} (placeholders ⚑ to confirm); every roof framing, covering, gable wall and edge rate is a placeholder ⚑`);
       assumptions.push('Attic over a flat ceiling (floor areas unchanged): the insulation is on the ceiling; gable end walls are framed, sheathed and clad, with no insulation or rating; a party wall stops under the roof deck, with no parapet; attic fire stops, roof vents, snow guards and an attic hatch are not priced; lower roofs and the bays on the top storey stay flat');

@@ -9,7 +9,7 @@ const BFCrashWall = (() => {
   function draw(p, stack) {
     const W = p.crashWall || {}, H = +W.height || 0, t = +W.thickness || 0, g = stack.find((f) => f.type !== 'basement');
     if (!(+W.length > EPS && H > EPS && t > EPS) || !g) return null;
-    const given = W.top != null && W.top !== '', base = stack.filter((f) => f.type === 'basement').reduce((a, f) => a + f.height, 0);
+    const given = W.top != null && W.top !== '', base = stack.filter((f) => f.type === 'basement').reduce((a, f) => a + f.h, 0);
     const z1 = Math.min(H, given ? +W.top : H - base), z0 = z1 - H;
     const side = W.side === 'left' || W.side === 'right' ? W.side : 'rear';
     const ring = ringCcw(ringOf(g)), n = ring.length, len = (i) => Math.hypot(ring[(i + 1) % n][0] - ring[i][0], ring[(i + 1) % n][1] - ring[i][1]);

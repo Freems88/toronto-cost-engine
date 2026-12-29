@@ -19,6 +19,7 @@ const BRICK_FACES = ['brick', 'brickDark', 'brickLight'];
 const CONCRETE_SOFFIT = { 'structure.familyAs': ['castInPlace', 'precast'] };
 const MASS_TIMBER_ENC = { ...MASS_TIMBER, 'structure.encapsulationAs': 'encapsulated' };
 const MASS_TIMBER_EXP = { ...MASS_TIMBER, 'structure.encapsulationAs': 'exposed' };
+const glulamShare = (p) => (p.structure.steelFrameKg > 0 ? 0 : 1);
 const glulamFacePerM2 = (p) => {
   const S = p.structure, g = S.timberGrid, h = p.heights.residential;
   return (2 * S.glulamBeamDepth + S.glulamBeamWidth) / g + (4 * S.glulamColumnSize * h) / (g * g);
@@ -41,7 +42,7 @@ const ASSEMBLIES = {
   F10hr: {
     name: 'Restoration of the solid wall, windows in its openings, ties to the new structure',
     components: [
-      { id: 'ties',         name: 'Permanent ties to the new structure', unit: 'm2', factor: 1, when: { 'heritage.method': ['held', 'rebuilt'] }, trade: 'heritage-restoration' },
+      { id: 'ties',         name: 'Permanent ties to the new structure', unit: 'm2', factor: heritagePer('heritageTiedArea'), when: { 'heritage.method': ['held', 'rebuilt'] }, trade: 'heritage-restoration' },
       { id: 'bricklight',   name: 'Brick restoration, light (clean, part repointed)', unit: 'm2', factor: heritagePer('heritageSolidArea'), when: heritageWork('light', 'brick'), trade: 'heritage-restoration' },
       { id: 'brick',        name: 'Brick restoration, typical (clean, repoint, some brick replaced)', unit: 'm2', factor: heritagePer('heritageSolidArea'), when: heritageWork('typical', 'brick'), trade: 'heritage-restoration' },
       { id: 'brickheavy',   name: 'Brick restoration, heavy (much brick, lintels and sills replaced)', unit: 'm2', factor: heritagePer('heritageSolidArea'), when: heritageWork('heavy', 'brick'), trade: 'heritage-restoration' },
@@ -302,13 +303,13 @@ const ASSEMBLIES = {
       : 'Mass timber floor: CLT, glulam, topping, encapsulated where the code needs it'),
     components: [
       { id: 'clt',     name: 'CLT floor panels',                              unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'mass-timber' },
-      { id: 'glulam',  name: 'Glulam beams and columns (allowance per m² of floor)', unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'mass-timber' },
+      { id: 'glulam',  name: 'Glulam beams and columns (allowance per m² of floor)', unit: 'm2', factor: glulamShare, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'mass-timber' },
       { id: 'mat',     name: 'Acoustic mat under the topping',                unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'acoustic-mat' },
       { id: 'supply',  name: 'Topping concrete, delivered',                   unit: 'm3', factor: (p) => p.structure.toppingThickness, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'concrete-supply' },
       { id: 'place',   name: 'Place topping concrete',                        unit: 'm3', factor: (p) => p.structure.toppingThickness, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'concrete-place' },
       { id: 'finish',  name: 'Finish topping',                                unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'concrete-finish' },
       { id: 'encaps',  name: 'Encapsulation: drywall to the CLT soffit',      unit: 'm2', factor: 1, when: MASS_TIMBER_ENC, trade: 'drywall' },
-      { id: 'encapsgl', name: 'Encapsulation: drywall boxed around the glulam beams and columns', unit: 'm2', factor: glulamFacePerM2, when: MASS_TIMBER_ENC, trade: 'drywall' },
+      { id: 'encapsgl', name: 'Encapsulation: drywall boxed around the beams and columns', unit: 'm2', factor: glulamFacePerM2, when: MASS_TIMBER_ENC, trade: 'drywall' },
       { id: 'moisture', name: 'Moisture protection while building (temporary membrane, tarping, monitoring)', unit: 'm2', factor: 1, when: MASS_TIMBER, trade: 'mass-timber' },
       { id: 'firestop', name: 'Firestopping at penetrations through the CLT (tested systems)', unit: 'm2', factor: 1, when: MASS_TIMBER, trade: 'drywall' },
       { id: 'mechexp', name: 'Mechanical premium, exposed timber (exposed runs, bulkheads, no ceiling cavity)', unit: 'm2', factor: 1, when: MASS_TIMBER_EXP, trade: 'hvac' },
@@ -316,7 +317,7 @@ const ASSEMBLIES = {
       { id: 'joists',  name: 'Floor joists (dimensional lumber or I-joists), rim, blocking, hangers', unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'woodFrame' }, trade: 'framing-wood' },
       { id: 'beams',   name: 'Beams, headers and posts (LVL / steel allowance per m² of floor)', unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'woodFrame' }, trade: 'framing-wood' },
       { id: 'steelframe', name: 'Structural steel frame in the wood building (posts and beams, by takeoff)', unit: 'kg',
-        factor: (p, q) => (q.timberFloorArea > 0 ? (p.structure.steelFrameKg || 0) / q.timberFloorArea : 0), when: { 'structure.aboveGrade': 'woodFrame' }, trade: 'structural-steel' },
+        factor: (p, q) => (q.timberFloorArea > 0 ? (p.structure.steelFrameKg || 0) / q.timberFloorArea : 0), when: { 'structure.aboveGrade': ['woodFrame', 'massTimber'] }, trade: 'structural-steel' },
       { id: 'subfloor',name: 'Subfloor (plywood / OSB, glued and screwed)',   unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'woodFrame' }, trade: 'framing-wood' },
       { id: 'gypcrete',name: 'Gypsum concrete topping (acoustic)',            unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'woodFrame' }, trade: 'gypcrete' },
       { id: 'ceiling', name: 'Rated ceiling: resilient channel and 2 layers type X drywall', unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'woodFrame' }, trade: 'drywall' },
@@ -328,9 +329,9 @@ const ASSEMBLIES = {
       : 'Mass timber roof: CLT, glulam, encapsulated where the code needs it'),
     components: [
       { id: 'clt',     name: 'CLT roof panels',                               unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'mass-timber' },
-      { id: 'glulam',  name: 'Glulam beams and columns (allowance per m² of roof)', unit: 'm2', factor: 1, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'mass-timber' },
+      { id: 'glulam',  name: 'Glulam beams and columns (allowance per m² of roof)', unit: 'm2', factor: glulamShare, when: { 'structure.aboveGrade': 'massTimber' }, trade: 'mass-timber' },
       { id: 'encaps',  name: 'Encapsulation: drywall to the CLT soffit',      unit: 'm2', factor: 1, when: MASS_TIMBER_ENC, trade: 'drywall' },
-      { id: 'encapsgl', name: 'Encapsulation: drywall boxed around the glulam beams and columns', unit: 'm2', factor: glulamFacePerM2, when: MASS_TIMBER_ENC, trade: 'drywall' },
+      { id: 'encapsgl', name: 'Encapsulation: drywall boxed around the beams and columns', unit: 'm2', factor: glulamFacePerM2, when: MASS_TIMBER_ENC, trade: 'drywall' },
       { id: 'moisture', name: 'Moisture protection while building (temporary membrane, tarping, monitoring)', unit: 'm2', factor: 1, when: MASS_TIMBER, trade: 'mass-timber' },
       { id: 'mechexp', name: 'Mechanical premium, exposed timber (exposed runs, bulkheads, no ceiling cavity)', unit: 'm2', factor: 1, when: MASS_TIMBER_EXP, trade: 'hvac' },
       { id: 'elecexp', name: 'Electrical premium, exposed timber (conduit in the topping, surface boxes)', unit: 'm2', factor: 1, when: MASS_TIMBER_EXP, trade: 'electrical' },
@@ -410,21 +411,26 @@ const ASSEMBLIES = {
       { id: 'recirc',  name: 'Hot water recirculation per unit (central plant)', unit: 'suite', factor: (p, q) => (q.centralPlant ? homeSet(p, q) : 0), trade: 'plumbing' },
       { id: 'loopplant', name: 'Central water loop plant: boilers, fluid cooler, pumps (once a building; the part left beside a borefield)', unit: 'no.', factor: (p, q) => (q.centralPlant ? per('servicedBuildings')(p, q) * (q.loopPlantShare ?? 1) : 0), trade: 'plumbing' },
       { id: 'borefield', name: 'Geothermal boreholes: drilling, ground loops, grout, header piping (by metre drilled; $0 when a utility owns them)', unit: 'm', factor: (p, q) => (p.geothermal && p.geothermal.utilityOwned ? 0 : per('boreholeLength')(p, q)), trade: 'plumbing' },
+      { id: 'boresetup', name: 'Geothermal drilling setup: rig there and back, manifold, flushing, cuttings hauled off (once a job)', unit: 'no.', factor: (p, q) => (p.geothermal && p.geothermal.utilityOwned ? 0 : per('boreholeSetups')(p, q)), trade: 'plumbing' },
       { id: 'looppipe', name: 'Water loop risers and branches per unit', unit: 'suite', factor: (p, q) => (q.centralPlant ? homeSet(p, q) : 0), trade: 'plumbing' },
-      { id: 'heatpump', name: 'Water-source heat pump per unit (central loop)', unit: 'suite', factor: (p, q) => (q.centralPlant ? homeSet(p, q) : 0), trade: 'plumbing' },
+      { id: 'heatpump', name: 'Water-source heat pump per unit (central loop)', unit: 'suite', factor: (p, q) => (q.centralPlant && !q.radiantFloors ? homeSet(p, q) : 0), trade: 'plumbing' },
+      { id: 'radtube', name: 'Radiant floor tubing: tubing, fastening, manifolds, filling and testing (by floor area of the homes)', unit: 'm2', factor: per('radiantFloorArea'), trade: 'plumbing' },
+      { id: 'radzone', name: 'Radiant zone per unit: valves, mixing, pump share, dew point control', unit: 'suite', factor: (p, q) => (q.radiantFloors ? homeSet(p, q) : 0), trade: 'plumbing' },
+      { id: 'radplant', name: 'Central heat pumps making hot and chilled water for the radiant floors, by size', unit: 'kW', factor: per('radiantPlantKw'), trade: 'plumbing' },
       { id: 'part9',   name: 'Plumbing per unit, Part 9 multiplex (residential plumbing, fixtures, in-unit water heater)', unit: 'suite', factor: (p, q) => (q.obcPart === 9 ? 1 : 0), trade: 'plumbing' },
     ],
   },
   D30: {
     name: 'HVAC, residential (per unit)',
     components: [
-      { id: 'duct',    name: 'Unit ductwork, grilles and diffusers (by unit area)', unit: 'm2', factor: per('suiteArea'), trade: 'hvac' },
+      { id: 'duct',    name: 'Unit ductwork, grilles and diffusers (by unit area)', unit: 'm2', factor: (p, q) => per('suiteArea')(p, q) * (q.radiantFloors ? (p.rules || {}).radiantDuctShare ?? 0.5 : 1), trade: 'hvac' },
       { id: 'erv',     name: 'Energy recovery ventilator per unit, with its ducts and wall hoods', unit: 'suite', factor: homeSet, when: { 'services.ventilation': 'erv' }, trade: 'hvac' },
       { id: 'exhaust', name: 'Exhaust fans: one a washroom and one a kitchen, ducted outside (make-up air from the corridor)', unit: 'no.',
         factor: (p, q) => (part3(p, q) ? ((q.fixtureWc || 0) + (q.fixtureKitchenSink || 0)) / q.suiteCount : 0), when: { 'services.ventilation': 'exhaust' }, trade: 'hvac' },
       { id: 'hpunit',  name: 'In-unit ducted heat pump: indoor and outdoor units, line sets (no central loop)', unit: 'suite', factor: (p, q) => (q.centralPlant ? 0 : homeSet(p, q)), trade: 'hvac' },
       { id: 'hpsize',  name: 'In-unit heat pump, sized by unit area (no central loop)', unit: 'm2', factor: (p, q) => (q.centralPlant ? 0 : per('suiteArea')(p, q)), trade: 'hvac' },
-      { id: 'hookup',  name: 'Heat pump hook-up: supply and return ducts, condensate (central loop)', unit: 'suite', factor: (p, q) => (q.centralPlant ? part3(p, q) : 0), trade: 'hvac' },
+      { id: 'hookup',  name: 'Heat pump hook-up: supply and return ducts, condensate (central loop)', unit: 'suite', factor: (p, q) => (q.centralPlant && !q.radiantFloors ? part3(p, q) : 0), trade: 'hvac' },
+      { id: 'raddry',  name: 'Dehumidifier per unit, so cooled floors stay dry (radiant floors)', unit: 'suite', factor: (p, q) => (q.radiantFloors ? homeSet(p, q) : 0), trade: 'hvac' },
       { id: 'mua',     name: 'Corridor make-up air and pressurisation (by corridor area)', unit: 'm2', factor: per('corridorArea'), trade: 'hvac' },
       { id: 'common',  name: 'Heating and cooling of common areas: lobby, amenity, service rooms, stairs (by the area that is not a unit)', unit: 'm2', factor: per('nonSuiteArea'), trade: 'hvac' },
       { id: 'controls', name: 'Unit thermostats and controls, testing and balancing', unit: 'suite', factor: part3, trade: 'hvac' },
@@ -658,6 +664,28 @@ const ASSEMBLIES = {
     components: [{ id: 'item', name: 'Steel posts, curbs and panels', unit: 'm2', factor: 1, trade: 'misc-metals' }] },
   B1010ob: { name: 'Beams over open ground, per m² held',
     components: [{ id: 'item', name: 'Steel beams and connections, fire-rated', unit: 'm2', factor: 1, trade: 'structural-steel' }] },
+  B2020cr: { name: 'Crown, curtain wall', components: [{ id: 'item', name: 'Curtain wall carried past the roof', unit: 'm2', factor: 1, trade: 'curtain-wall' }] },
+  B2010fn: { name: 'Metal fins', components: [{ id: 'item', name: 'Aluminium fins and their brackets', unit: 'm', factor: 1, trade: 'cladding' }] },
+  B3010cv: { name: 'Crown, louvres', components: [{ id: 'item', name: 'Louvres or panels and their rails', unit: 'm2', factor: 1, trade: 'misc-metals' }] },
+  B1010cs: { name: 'Crown, steel frame', components: [{ id: 'item', name: 'Steel posts, rails, braces and base plates', unit: 'kg', factor: 1, trade: 'structural-steel' }] },
+  B1010cc: {
+    name: 'Crown, concrete walls',
+    components: [
+      { id: 'form',    name: 'Crown wall formwork (both faces)', unit: 'm2', factor: 2, trade: 'formwork' },
+      ...rebarPair('Crown wall reinforcing steel', (p, q) => rebarFactor(p, q, q.crownWallArea ? q.crownWallConcrete / q.crownWallArea : 0)),
+      { id: 'supply',  name: 'Ready-mix concrete, delivered', unit: 'm3', factor: (p, q) => (q.crownWallArea ? q.crownWallConcrete / q.crownWallArea : 0), trade: 'concrete-supply' },
+      { id: 'place',   name: 'Place concrete',                unit: 'm3', factor: (p, q) => (q.crownWallArea ? q.crownWallConcrete / q.crownWallArea : 0), trade: 'concrete-place' },
+    ],
+  },
+  B1010bm: {
+    name: 'Concrete beams',
+    components: [
+      { id: 'form',    name: 'Beam formwork', unit: 'm2', factor: 1, trade: 'formwork' },
+      ...rebarPair('Beam reinforcing steel', (p, q) => rebarFactor(p, q, q.beamForms ? q.beamConcrete / q.beamForms : 0)),
+      { id: 'supply',  name: 'Ready-mix concrete, delivered', unit: 'm3', factor: (p, q) => (q.beamForms ? q.beamConcrete / q.beamForms : 0), trade: 'concrete-supply' },
+      { id: 'place',   name: 'Place concrete',                unit: 'm3', factor: (p, q) => (q.beamForms ? q.beamConcrete / q.beamForms : 0), trade: 'concrete-place' },
+    ],
+  },
   B1010cw: {
     name: 'Railway crash wall',
     components: [
@@ -678,6 +706,8 @@ const ASSEMBLIES = {
       { id: 'screens', name: 'Steel screens, hatches, fill, drain and level gauge', unit: 'm3', factor: 1, trade: 'misc-metals' },
     ],
   },
+  D10x: { name: 'Escalator, per flight',
+    components: [{ id: 'item', name: 'Escalator, one flight, supplied and installed', unit: 'no.', factor: 1, trade: 'elevators' }] },
   D10p: { name: 'Platform lift',
     components: [{ id: 'item', name: 'Vertical platform lift, with its pit and enclosure', unit: 'no.', factor: 1, trade: 'elevators' }] },
   D10e: { name: 'Elevators apart from the main ones, per stop',
@@ -692,10 +722,18 @@ const ASSEMBLIES = {
     components: [{ id: 'item', name: 'Slab, posts, walls or screens, roof', unit: 'm2', factor: 1, trade: 'special' }] },
   F10hm: { name: 'Old brick house moved aside and back',
     components: [{ id: 'item', name: 'Steel beams and jacks, both moves, and setting it down on the new structure', unit: 'm2', factor: 1, trade: 'heritage-support' }] },
+  F10hp: { name: 'Old pitched roof that stays, per m² along the slope',
+    components: [{ id: 'item', name: 'Shingles, boards and rafters repaired, insulation, drywall ceiling, gutters and access', unit: 'm2', factor: 1, trade: 'heritage-restoration' }] },
   F10hk: { name: 'Old building that stays: renewed inside and on the roof',
     components: [{ id: 'item', name: 'Roof, floors strengthened, rooms and services renewed, ready for a tenant', unit: 'm2', factor: 1, trade: 'heritage-restoration' }] },
+  A2010u: { name: 'Underpinning an old wall, per m² of its length × depth',
+    components: [{ id: 'item', name: 'Digging by hand in short pieces, forms, concrete, dry pack and shores', unit: 'm2', factor: 1, trade: 'heritage-support' }] },
   G20rw: { name: 'Retaining walls outside, per m² of wall',
     components: [{ id: 'item', name: 'Concrete wall with its footing, digging, drainage and backfill', unit: 'm2', factor: 1, trade: 'landscape' }] },
+  B3020: { name: 'Skylight, about 1.3 × 1.8 m',
+    components: [{ id: 'item', name: 'Roof opening framed, skylight, flashing and finished shaft', unit: 'no.', factor: 1, trade: 'windows' }] },
+  B3010dm: { name: 'Small gabled dormer, about 2.3 m wide',
+    components: [{ id: 'item', name: 'Roof opened, framing, roofing, cladding, window, insulation and drywall', unit: 'no.', factor: 1, trade: 'framing-wood' }] },
   G20ww: { name: 'Window well',
     components: [{ id: 'item', name: 'Well, gravel, drain and cover', unit: 'no.', factor: 1, trade: 'landscape' }] },
   G20rp: { name: 'Ramp outside',

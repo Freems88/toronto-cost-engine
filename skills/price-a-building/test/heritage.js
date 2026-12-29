@@ -41,6 +41,19 @@ near(M(11, { length: 12 }).heritageCaissons, 3, 'an exact fit is not rounded up'
 { const x = run({ heritage: { pieces: [{ length: 8, to: 6 }, { length: 4, from: 0, to: 3 }, { length: 5, from: 3, to: 6 }] } }).q;
   near(x.heritageWallLength, 12, 'length on the ground'); near(x.heritageWallArea, 75, 'pieces’ area'); near(x.heritageFrameKg, 3078.85, 'pieces’ frame'); }
 
+{ const x = run({ heritage: { ...wall, length: 0, pieces: [{ length: 8, to: 6 }, { length: 10, to: 9, whole: true }] } }).q;
+  near(x.heritageWallArea, 138, 'both restored'); near(x.heritageTiedArea, 48, 'ties on the held piece only'); near(x.heritageFrameKg, 1931.83, 'no frame where the building stays'); near(x.heritageBallast, 6.1162, 'nor ballast', 0.001); }
+
+{ const n = run(), k = run({ heritage: { roofs: [{ floor: 'L3', area: 200, parapet: 40, slope: 1.25 }] } });
+  near(n.q.roofArea, 600, 'new roof'); near(k.q.roofArea, 400, 'less where the old one stays'); near(k.q.concreteRoofArea, 400, 'and no slab'); near(k.q.parapetLength, 60, 'parapet');
+  near(k.q.keptRoofArea, 250, 'along the slope'); near(line(k.c, 'F10hp').cost, 100000, 'repaired', 1); near(k.q.gea, n.q.gea, 'floor area as it was'); near(k.q.formFactor, n.q.formFactor, 'still a roof to lose heat through', 1e-9);
+  for (const key of ['roofArea', 'parapetLength']) near(BF.explain(k.r, key).reduce((a, s) => a + BF.measure(key, s), 0), k.q[key], `show working: ${key}`);
+  near(k.c.elements.reduce((s, e) => s + e.cost, 0), k.c.packages.reduce((s, x) => s + x.cost, 0), 'reconciles', 0.5); ok(k.r.assumptions.some((x) => /Old roof kept.*⚑/.test(x)), 'said');
+  near(line(n.c, 'F10hp').cost, 0, 'off by default, listed');
+  const big = run({ heritage: { roofs: [{ floor: 'L3', area: 900 }] } }); near(big.q.keptRoofPlan, 600, 'never more than is there'); ok(big.r.warnings.some((w) => /Old roof kept/.test(w)), 'and said');
+  near(run({ heritage: { roofs: [{ floor: 'L3', area: 200 }] } }).q.keptRoofArea, 240, 'the slope where none is given: 1.2');
+  ok(run({ heritage: { roofs: 'x' } }).r.inputIssues.length === 1, 'not a list: said'); }
+
 { const x = run({ heritage: { ...wall, windows: 'modern', masonry: 'stone', condition: 'heavy' } }).c;
   near(comp(x, 'F10hr.modern').cost, 18000, 'modern', 1); near(comp(x, 'F10hr.replica').cost, 0, 'no replica'); near(comp(x, 'F10hr.stoneheavy').cost, 94500, 'stone', 1); near(comp(x, 'F10hr.brick').cost, 0, 'no brick'); }
 { const x = run({ heritage: { ...wall, method: 'rebuilt' } });

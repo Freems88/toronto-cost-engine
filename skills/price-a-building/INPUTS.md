@@ -86,6 +86,15 @@ An old wall that stays while the building behind it goes. A temporary steel fram
 | `heritage.condition` | Restoration | `light` Light; `typical` Typical; `heavy` Heavy | `typical` |
 | `heritage.windows` | Windows | `replica` Replica windows; `modern` Modern windows in the old openings | `replica` |
 
+**`heritage.roofs`**: An old pitched roof that stays and is repaired, in place of a new roof there.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `floor` | The floor under it, such as L4 | text |
+| `area` | New roof it stands in for, on plan | m² |
+| `parapet` | Parapet that is not built there | m |
+| `slope` | Its sloped area over its area on plan (1.2 if blank) | number |
+
 **`heritage.pieces`**: A kept wall of several heights.
 
 | Field | What it is | Unit or choices |
@@ -93,6 +102,7 @@ An old wall that stays while the building behind it goes. A temporary steel fram
 | `length` | Length | m |
 | `from` | Bottom | m |
 | `to` | Top | m |
+| `whole` | Its own building stays, so no frame or ties for this piece | true / false |
 
 ## Services (`services`)
 
@@ -102,6 +112,7 @@ A Part 9 multiplex (three storeys or fewer, 600 m² or less) is priced with a st
 | --- | --- | --- | --- |
 | `services.hydroUpgrade` | Hydro upgrade needed (Part 9: transformer or line extension) | true / false | `false` |
 | `services.heating` | Heating, cooling and hot water (Part 3) | `auto` By size (central loop on larger buildings); `inSuite` In-unit equipment; `central` Central water loop; `geothermal` Geothermal boreholes (on a central loop) | `auto` |
+| `services.delivery` | Heat and cooling in the homes (central loop or geothermal) | `air` A heat pump and ducts in each home; `radiant` Radiant floors, heating and cooling | `air` |
 | `services.ventilation` | Unit ventilation (Part 3) | `erv` An ERV in each unit; `exhaust` Exhaust fans (washrooms, kitchen), air from the corridor | `erv` |
 | `services.firePump` | Fire pump | `auto`; `yes`; `no` | `auto` |
 
@@ -116,7 +127,7 @@ The City asks most new buildings to hold back a big storm. By size: poured with 
 
 ## Geothermal boreholes (`geothermal`)
 
-Used when heating is set to geothermal boreholes. The cost follows the metres drilled: boreholes × depth. Every figure here is a placeholder. A flag says when the boreholes don’t fit the site or cover only part of the need. Enter the pump room as mechanical area below grade.
+Used when heating is set to geothermal boreholes. The cost follows the metres drilled (boreholes × depth), plus a setup for each drilling job. Every figure here is a placeholder. A flag says when the boreholes don’t fit the site or cover only part of the need. Enter the pump room as mechanical area below grade.
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
@@ -125,6 +136,7 @@ Used when heating is set to geothermal boreholes. The cost follows the metres dr
 | `geothermal.spacing` | Spacing | m | `5.5` |
 | `geothermal.metresPerM2` | Metres of borehole per m² of floor above grade | number | `0.71` |
 | `geothermal.plantKept` | Boiler and cooling plant kept beside a full borefield | share, 0 to 1 | `0.1` |
+| `geothermal.setups` | Drilling setups (1; a share when several buildings are drilled together) | number | `1` |
 | `geothermal.utilityOwned` | A utility owns the boreholes and charges for them | true / false | `false` |
 
 ## Storeys (`floors`)
@@ -349,6 +361,20 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `at` | Start along the wall | m |
 | `length` | Length | m |
 
+**`wall.fins`**: Metal fins on the outside walls, one row a kind. They are over the walls, whose own areas and cost don't move. The engine adds none by itself.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `name` | What they are | text |
+| `length` | Metres of fin, measured | m |
+| `count` | Or: how many (with height); or lines a floor (run across) | count |
+| `height` | How tall each is | m |
+| `spacing` | Or: one every so many metres of wall | m |
+| `floors` | Storeys, such as 7-66 (blank = all) | text |
+| `face` | Side (blank = all) | `street`; `rear`; `left`; `right` |
+| `run` | Which way they run | `up`; `across` |
+| `depth` | How far they stand out (blank = 0.2) | m |
+
 ## Glazing (`glazing`)
 
 Each face’s glazing is a share of its wall. Punched windows sit on a 0.9 m sill, about the window width wide: stacked floor over floor, staggered (alternate floors shift) or grouped: the same windows gathered in twos or threes with a mullion between them and wide piers between groups, each group one ganged unit (one frame, sill and reveal round it), so less perimeter, sill and reveal for the same glass. The mullion width and its rate are placeholders (draft). Storefront stays as it is.
@@ -454,9 +480,13 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.roofScreens` | Screens on the roof (noise, wind, equipment) | m² | `0` |
 | `extras.solarPanels` | Solar panels | m² | `0` |
 | `extras.platformLifts` | Platform lifts | count | `0` |
+| `extras.escalators` | Escalators (flights; a pair is 2) | count | `0` |
 | `extras.elevatorStops` | Stops of other elevators (bikes, garage, shops) | count | `0` |
 | `extras.openFloorBeams` | Floor held on beams over open ground | m² | `0` |
 | `extras.retainingWalls` | Retaining walls outside (face) | m² | `0` |
+| `extras.underpinning` | Underpinning of old walls that stay | m² | `0` |
+| `extras.skylights` | Skylights, about 1.3 × 1.8 m each | count | `0` |
+| `extras.dormers` | Dormers, small and gabled, about 2.3 m wide each | count | `0` |
 | `extras.windowWells` | Window wells | count | `0` |
 | `extras.ramps` | Ramps outside | m² | `0` |
 | `extras.canopies` | Canopies over the doors | m² | `0` |
@@ -600,6 +630,7 @@ Turns areas into the units trades price in: m³ of ready-mix and placing, m² of
 | `structure.transferShare` | Transfer zone (share of the slab at grade) | share, 0 to 1 | `0.7` |
 | `structure.stairWalls` | Stair walls | `stud` | blank |
 | `structure.steelFrameKg` | Steel frame in a wood or steel stud building (kg, takeoff) | text | `0` |
+| `structure.beamConcrete` | Concrete in a beam, m³ per m² formed, where a row gives none | number | `0.3` |
 | `structure.coreWalls` | Core walls | `block` Concrete block; `concrete` Cast-in-place concrete; `clt` CLT | blank |
 | `structure.coreWallThickness` | Concrete core wall thickness | m | `0.25` |
 | `structure.shearDemisingShare` | Demising walls built as concrete shear walls | share, 0 to 1 | blank |
@@ -630,6 +661,18 @@ Turns areas into the units trades price in: m³ of ready-mix and placing, m² of
 | `depth` | Depth | m |
 | `round` | Diameter, if round | m |
 | `floor` | Storey they stand on | count |
+
+**`structure.beams`**: Concrete beams under the slabs, one row a floor or a kind: the formed area and concrete of a takeoff, or the beams' own size. The engine counts none by itself.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `floor` | Storey they stand under the floors of, such as L2 or B1 | text |
+| `form` | Formed area, from a takeoff | m² |
+| `concrete` | Their concrete, m³ (blank = by structure.beamConcrete) | number |
+| `count` | Or: how many the same | count |
+| `length` | Length | m |
+| `width` | Width | m |
+| `depth` | Depth below the slab | m |
 
 **`structure.openToBelow`** (m², one entry a floor): Part of a floor that is not built, open to the double-height space below: { "L2": 240 }. It is not floor area; the walls round it stay
 
@@ -724,7 +767,7 @@ Raise flags, never block. Tower plate limit applies to tall buildings on tower f
 | `rules.towerFromStorey` | Tower floors from storey (0 = above the base) | count | `0` |
 | `rules.maxSuiteDepth` | Max unit depth from a window | m | `12` |
 
-Rarely changed, by name and default: `rules.treeSoilDepth` (1), `rules.part9Storeys` (3), `rules.centralPlantSuites` (100), `rules.boosterOverStoreys` (6), `rules.highBuildingFloor` (18), `rules.voiceOver` (36), `rules.standpipeStoreys` (3), `rules.standpipeHeight` (14), `rules.generatorKw` (100), `rules.generatorKwPerM` (6.5), `rules.largeServiceSuites` (60), `rules.transformerOverKva` (300), `rules.kvaPerSuite` (5), `rules.commercialKvaPerM2` (0.05), `rules.kvaPerElevator` (20), `rules.parcelFit` (0.05), `rules.retailMinFrontage` (20), `rules.multiplexServiceSuites` (8), `rules.wetGroupsPerStack` (2), `rules.suiteFeederRun` (20), `rules.alarmDevicesPerSuite` (2), `rules.alarmDevicesPerFloor` (4), `rules.serviceVolts` (208), `rules.smallHomeServices` (0.5), `rules.smallHomeArea` (20), `rules.smallHomeFullArea` (30).
+Rarely changed, by name and default: `rules.treeSoilDepth` (1), `rules.part9Storeys` (3), `rules.centralPlantSuites` (100), `rules.boosterOverStoreys` (6), `rules.highBuildingFloor` (18), `rules.voiceOver` (36), `rules.standpipeStoreys` (3), `rules.standpipeHeight` (14), `rules.generatorKw` (100), `rules.generatorKwPerM` (6.5), `rules.largeServiceSuites` (60), `rules.transformerOverKva` (300), `rules.kvaPerSuite` (5), `rules.commercialKvaPerM2` (0.05), `rules.kvaPerElevator` (20), `rules.parcelFit` (0.05), `rules.retailMinFrontage` (20), `rules.multiplexServiceSuites` (8), `rules.wetGroupsPerStack` (2), `rules.suiteFeederRun` (20), `rules.alarmDevicesPerSuite` (2), `rules.alarmDevicesPerFloor` (4), `rules.serviceVolts` (208), `rules.smallHomeServices` (0.5), `rules.smallHomeArea` (20), `rules.smallHomeFullArea` (30), `rules.radiantWattsPerM2` (45), `rules.radiantDuctShare` (0.5).
 
 ## building (`building`)
 
@@ -752,6 +795,31 @@ Rarely changed, by name and default: `building.side` (left).
 | `siteWorks.boulevardDepth` | Depth of the city boulevard rebuilt along the street | m | `3` |
 | `siteWorks.boulevardMeasured` | Boulevard measured along the frontage | true / false | `true` |
 | `siteWorks.streetTreeSpacing` | Street trees, one every | m | `8` |
+
+## crown (`crown`)
+
+| Input | What it is | Unit or choices | Default |
+| --- | --- | --- | --- |
+| `crown.steel` | Steel behind a screen at the top, kg per m² of screen | number | `40` |
+| `crown.wallThickness` | Concrete wall behind a screen at the top, thickness | m | `0.3` |
+| `crown.lean` | Drawing only: a top storey whose end wall slopes in, m at its top: { "L85": { "left": 6.6 } } | text | blank |
+
+**`crown.screens`**: Walls and screens past the roof, or past floors that step back, that finish the top or hide the plant, one row each. They are over the building's own walls and roofs.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `name` | What it is | text |
+| `above` | Storey whose top it stands on, such as L66 (blank = the top one) | text |
+| `length` | Length | m |
+| `height` | Height | m |
+| `area` | Area, in place of length and height | m² |
+| `path` | Its line in plan, [[x, y], ...] in m from the left and front lot lines | text |
+| `panels` | Flat pieces of a sloped one, [[[x, y, z], ...], ...], z from the top of that storey | text |
+| `skin` | What it is made of | `glass`; `louvre`; `none` |
+| `backup` | What holds it | `steel`; `concrete`; `none` |
+| `steel` | Steel behind it, kg per m² (blank = crown.steel) | number |
+| `backupArea` | Concrete wall behind it, where not the same area | m² |
+| `thickness` | Its thickness (blank = crown.wallThickness) | m |
 
 ## tgs (`tgs`)
 

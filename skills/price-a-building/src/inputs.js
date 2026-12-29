@@ -75,11 +75,13 @@ const BFInputs = (() => {
     'siteWorks.boulevardDepth': ['Boulevard depth', 'm'], 'siteWorks.streetTreeSpacing': ['Street tree spacing', 'm'],
     'demolition.area': ['Floor area to demolish', 'm2'],
     'extras.greenRoof': ['Green roof', 'm2'], 'extras.roofScreens': ['Screens on the roof', 'm2'], 'extras.solarPanels': ['Solar panels', 'm2'],
-    'extras.platformLifts': ['Platform lifts', '', count(100)], 'extras.elevatorStops': ['Stops of other elevators', '', count()],
+    'extras.platformLifts': ['Platform lifts', '', count(100)], 'extras.escalators': ['Escalators', '', count(200)], 'extras.elevatorStops': ['Stops of other elevators', '', count()],
     'extras.openFloorBeams': ['Floor on beams over open ground', 'm2'], 'extras.retainingWalls': ['Retaining walls outside', 'm2'],
-    'extras.windowWells': ['Window wells', '', count()], 'extras.ramps': ['Ramps outside', 'm2'], 'extras.canopies': ['Canopies over the doors', 'm2'], 'extras.outbuildings': ['Small separate sheds', 'm2'],
+    'extras.underpinning': ['Underpinning of old walls', 'm2'], 'extras.skylights': ['Skylights', '', count()], 'extras.dormers': ['Dormers', '', count()], 'extras.windowWells': ['Window wells', '', count()], 'extras.ramps': ['Ramps outside', 'm2'], 'extras.canopies': ['Canopies over the doors', 'm2'], 'extras.outbuildings': ['Small separate sheds', 'm2'],
     'extras.commercialKitchens': ['Commercial kitchens', '', count(100)], 'extras.pools': ['Pools', '', count(100)], 'extras.sloshTank': ['Water tank that steadies a tower', 'm3'], 'extras.massDamper': ['Steel weight that steadies a tower (t)', ''],
     'extras.movedHouse': ['Old house moved aside and back', 'm2'], 'extras.keptHouse': ['Old buildings kept and renewed', 'm2'],
+    'crown.steel': ['Steel behind a crown screen', 'kg/m2'], 'crown.wallThickness': ['Concrete wall behind a crown screen, thickness', 'm', { max: 3 }],
+    'structure.beamConcrete': ['Concrete in a beam, by its formed area', 'm3/m2', { max: 5 }],
     'crashWall.length': ['Railway crash wall, length', 'm'], 'crashWall.height': ['Railway crash wall, height', 'm', { max: 100 }], 'crashWall.thickness': ['Railway crash wall, thickness', 'm', { max: 5 }],
     'crashWall.top': ['Railway crash wall, its top above grade', 'm', { max: 100 }], 'crashWall.turn': ['Railway crash wall, length round the corner', 'm'],
     'heritage.length': ['Heritage wall kept, length', 'm'], 'heritage.height': ['Heritage wall kept, height', 'm', { max: 100 }],
@@ -87,6 +89,7 @@ const BFInputs = (() => {
     'heritage.caissonToe': ['Heritage frame: caisson depth past the dig', 'm'], 'heritage.caissonMin': ['Heritage frame: least caisson depth', 'm', pos],
     'geothermal.boreholes': ['Boreholes', '', count(10000)], 'geothermal.depth': ['Borehole depth', 'm', pos],
     'geothermal.spacing': ['Borehole spacing', 'm', { positive: true, min: 1 }], 'geothermal.metresPerM2': ['Borehole length per m² of floor (m)', '', pos],
+    'geothermal.setups': ['Drilling setups', ''],
     'geothermal.plantKept': ['Central plant kept beside a full borefield (pumps)', '%', share],
     'tall.wallsFromStoreys': ['Tall building: walls thicken past storey', '', count(200)], 'tall.coreWallPerStorey': ['Tall building: core wall growth a storey', 'm', { max: 0.05 }],
     'tall.shearWallPerStorey': ['Tall building: shear wall growth a storey', 'm', { max: 0.05 }], 'tall.loadFactor': ['Tall building: load factor', '', pos],
@@ -172,6 +175,7 @@ const BFInputs = (() => {
     'rules.retailMinFrontage': ['Retail minimum frontage', 'm'], 'rules.multiplexServiceSuites': ['Multiplex service unit count', '', count()], 'rules.part9Storeys': ['Storeys priced as a house', '', count()], 'rules.treeSoilDepth': ['Tree soil depth in open ground', 'm'],
     'sprinklers.windowSprinklers': ['Window sprinklers', '', count(10000)],
     'rules.wetGroupsPerStack': ['Wet rooms per plumbing stack', '', pos], 'rules.suiteFeederRun': ['Unit feeder horizontal run', 'm'],
+    'rules.radiantWattsPerM2': ['Radiant floors: plant size (W per m² of home)', ''], 'rules.radiantDuctShare': ['Radiant floors: ductwork kept', '%', share],
     'rules.smallHomeServices': ['Services in a very small home (share of a full set)', '%', share], 'rules.smallHomeArea': ['Very small home, up to', 'm2'],
     'rules.smallHomeFullArea': ['Full set of services from', 'm2'],
     'rules.alarmDevicesPerSuite': ['Fire alarm devices per unit', ''], 'rules.alarmDevicesPerFloor': ['Fire alarm devices per unit floor', ''],
@@ -329,6 +333,22 @@ const BFInputs = (() => {
         E.set(['structure', 'openColumns'], OC.filter(okCol));
       }
     }
+    const rowsOf = (path, what, good, why) => {
+      const R = path.reduce((o, k) => (o ? o[k] : o), p);
+      if (R == null) return;
+      if (!Array.isArray(R)) { E.report(path, R, what, '', { value: undefined, kind: 'notGroup', problem: `${quote(R)} is not a list` }); E.set(path, []); return; }
+      const fine = (r) => isObj(r) && good(r);
+      if (R.every(fine)) return;
+      R.forEach((r, i) => { if (!fine(r)) E.report([...path, i], r, `${what}, row ${i + 1}`, '', { value: undefined, kind: 'notGroup', problem: why }); });
+      E.set(path, R.filter(fine));
+    };
+    const some = (v) => v != null && v !== '' && toNumber(v) > 0, okNum = (r, keys) => keys.every((k) => r[k] == null || r[k] === '' || toNumber(r[k]) >= 0);
+    const points = (list, n) => Array.isArray(list) && list.every((q) => Array.isArray(q) && q.length === n && q.every((v) => Number.isFinite(toNumber(v))));
+    rowsOf(['crown', 'screens'], 'Crown screens', (r) => okNum(r, ['area', 'length', 'height', 'steel', 'backupArea', 'thickness']) && (r.path == null || points(r.path, 2)) && (r.panels == null || (Array.isArray(r.panels) && r.panels.every((q) => points(q, 3))))
+      && (some(r.area) || some(r.backupArea) || (r.panels || []).length > 0 || (some(r.height) && (some(r.length) || (r.path || []).length > 1))), 'needs an area, or a length and a height');
+    rowsOf(['wall', 'fins'], 'Metal fins', (r) => okNum(r, ['length', 'count', 'height', 'spacing', 'depth']) && (!r.face || ['street', 'rear', 'left', 'right'].includes(r.face)) && (!r.run || ['up', 'across'].includes(r.run))
+      && (some(r.length) || (some(r.count) && some(r.height)) || some(r.spacing) || r.run === 'across'), 'needs a length, a count and a height, or a spacing');
+    rowsOf(['structure', 'beams'], 'Concrete beams', (r) => okNum(r, ['form', 'concrete', 'count', 'length', 'width', 'depth']) && (some(r.form) || (some(r.length) && some(r.width) && some(r.depth))), 'needs its formed area, or a length, a width and a depth');
     const WF = p.wall && p.wall.faces;
     if (WF != null) {
       if (!Array.isArray(WF)) { E.report(['wall', 'faces'], WF, 'Wall rows', '', { value: undefined, kind: 'notGroup', problem: `${quote(WF)} is not a list of wall rows` }); E.set(['wall', 'faces'], []); }
@@ -353,6 +373,15 @@ const BFInputs = (() => {
       if (!Array.isArray(HP) || !HP.every(isObj)) { E.report(['heritage', 'pieces'], HP, 'Heritage wall pieces', '', { value: null, kind: 'notGroup', problem: 'is not a list of lengths and heights' }); E.set(['heritage', 'pieces'], null); }
       else HP.forEach((r, i) => {
         for (const [k, what] of [['length', 'length'], ['from', 'bottom'], ['to', 'top']]) E.field(['heritage', 'pieces', i, k], r[k] == null && k === 'from' ? 0 : r[k], `Heritage wall piece ${i + 1}, ${what}`, { unit: 'm', def: 0 });
+      });
+    }
+    const HR = p.heritage && p.heritage.roofs;
+    if (HR != null) {
+      if (!Array.isArray(HR) || !HR.every((r) => isObj(r) && /^[LB]\d+$/.test(r.floor))) { E.report(['heritage', 'roofs'], HR, 'Old roofs kept', '', { value: null, kind: 'notGroup', problem: 'is not a list of floors (L4) and areas' }); E.set(['heritage', 'roofs'], null); }
+      else HR.forEach((r, i) => {
+        E.field(['heritage', 'roofs', i, 'area'], r.area, `Old roof ${i + 1}, area on plan`, { unit: 'm2', def: 0 });
+        if (r.parapet != null) E.field(['heritage', 'roofs', i, 'parapet'], r.parapet, `Old roof ${i + 1}, parapet`, { unit: 'm', def: 0 });
+        if (r.slope != null) E.field(['heritage', 'roofs', i, 'slope'], r.slope, `Old roof ${i + 1}, slope over plan`, { min: 1, max: 3, def: 1.2 });
       });
     }
     const CP = p.contracts && p.contracts.prices;

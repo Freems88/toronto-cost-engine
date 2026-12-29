@@ -83,7 +83,7 @@ const BFCommon = (() => {
     for (const row of rows || []) {
       if (!storeysOf(row.floors).has(storey)) continue;
       edges = edges.flatMap((e) => {
-        if (!e.outer || e.meets || e.face !== row.face) return [e];
+        if ((row.on === 'court') === !!e.outer || e.meets || e.face !== row.face) return [e];
         const a = Math.max(e.a, e.a + (+row.at || 0)), b = row.length == null || row.length === '' ? e.b : Math.min(e.b, a + +row.length);
         if (!(b - a > EPS)) return [e];
         return [[e.a, a], [a, b, row.as], [b, e.b]].filter(([u, v]) => v - u > EPS).map(([u, v, as]) => ({ ...part(e, u, v), ...(as ? { meets: as } : {}) }));

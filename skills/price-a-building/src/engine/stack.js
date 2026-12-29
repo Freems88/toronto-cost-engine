@@ -109,7 +109,7 @@ const BFStack = (() => {
     }
     const side = S.side || 'rear', cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
     if (side === 'rear') { const x0 = S.at != null ? b.x0 + Number(S.at) : cx - w / 2; return { x0, x1: x0 + w, y0: b.y1 - d, y1: b.y1 }; }
-    if (side === 'street') return { x0: cx - w / 2, x1: cx + w / 2, y0: b.y0, y1: b.y0 + d };
+    if (side === 'street') { const x0 = S.at != null ? b.x0 + Number(S.at) : cx - w / 2; return { x0, x1: x0 + w, y0: b.y0, y1: b.y0 + d }; }
     if (side === 'left') return { x0: b.x0, x1: b.x0 + d, y0: cy - w / 2, y1: cy + w / 2 };
     return { x0: b.x1 - d, x1: b.x1, y0: cy - w / 2, y1: cy + w / 2 };
   }
