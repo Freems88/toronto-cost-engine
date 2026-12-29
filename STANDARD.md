@@ -69,6 +69,7 @@ A set is one JSON file: `format` (`toronto-building-benchmark`), `version` (1), 
 | `level2Qty` | The same by element group, such as `B20` |  |
 | `packageQty` | Quantity of each trade package that has one, such as m² of formwork |  |
 | `cellQty` | Each line's part of its package's quantity |  |
+| `floorAbove` | Area by the same uses on the floors above grade only, m², parking above grade included |  |
 | `below` | What the basement holds, m²: the uses above, and `cars` for parking |  |
 | `parkingAbove` | Enclosed car parking above grade, m² |  |
 | `lotArea` | Lot area, m² |  |

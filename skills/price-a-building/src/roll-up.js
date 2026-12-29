@@ -16,6 +16,16 @@ const BFRollUp = (() => {
     for (const r of results) for (const b of r.breakdown) floor[floorGroup(b.key)] += b.area;
     return floor;
   }
+  const PART = { stairs: 'stairs', elevators: 'elevators', circulation: 'halls', risers: 'service', services: 'service' };
+  function floorAboveOf(results) {
+    const floor = Object.fromEntries(FLOOR.map(([k]) => [k, 0]));
+    for (const f of results.flatMap((r) => r.floors)) {
+      if (f.type === 'basement') continue;
+      for (const u of f.uses) floor[floorGroup(u.use)] += u.saleable;
+      for (const [k, g] of Object.entries(PART)) floor[g] += f.parts[k];
+    }
+    return floor;
+  }
   const COST = [
     ['below', 'Foundations, basement and site'], ['structure', 'Structure'], ['envelope', 'Walls, windows and roof'],
     ['stairs', 'Stairs'], ['interiors', 'Interiors, fittings and appliances'], ['services', 'Services (elevator, plumbing, HVAC, fire, electrical)'],
@@ -110,11 +120,11 @@ const BFRollUp = (() => {
   function detailOf(E, ownRates = 0) {
     const r = E.result, p = r.params, above = aboveGradeOf([r]), round = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, r1(v)]));
     const room = (k) => ((r.suites && r.suites.rooms) || {})[k] || 0;
-    return { floor: round(floorOf([r])), cost: Object.fromEntries(Object.entries(costOf(E.cost)).map(([k, v]) => [k, r0(v)])), ...sheetOf(E),
+    return { floor: round(floorOf([r])), floorAbove: round(floorAboveOf([r])), cost: Object.fromEntries(Object.entries(costOf(E.cost)).map(([k, v]) => [k, r0(v)])), ...sheetOf(E),
       below: round(above.below), parkingAbove: r1(above.parking),
       counts: { baths: room('fullBath') + room('powder'), kitchens: room('kitchen') + room('kitchenette') + ((p.shared || {}).kitchens || 0), stairsInside: r.egress.stairs, stairsOutside: p.egress.exteriorStair ? 1 : 0, elevators: p.core.elevators || 0 },
       lotArea: r1(p.site.frontage * p.site.depth), ownRates, model: modelOf(p) };
   }
-  return { FLOOR, PRIMARY, floorGroup, floorOf, COST, costGroup, costOf, footprintOf, aboveGradeOf, LEVEL2, level2, PACKAGE_MEASURE, FORMING, sheetPackage, sheetOf, modelOf, detailOf };
+  return { FLOOR, PRIMARY, floorGroup, floorOf, floorAboveOf, COST, costGroup, costOf, footprintOf, aboveGradeOf, LEVEL2, level2, PACKAGE_MEASURE, FORMING, sheetPackage, sheetOf, modelOf, detailOf };
 })();
 if (typeof module !== 'undefined') module.exports = BFRollUp;
