@@ -11,12 +11,14 @@ const BFDoors = (() => {
     const pop = stairPopup(p, floors), nFloors = floors.length - (pop ? 1 : 0), popNote = pop ? ` (not the stair pop-up, ${pop.label})` : '';
     const lowDoors = lowerStairs(p, floors).reduce((a, s) => a + s.floors.length, 0);
     const servicePer = p.core.serviceArea > 0 || p.allowances.services > 0 ? Dr.servicePerFloor ?? 2 : 0;
+    const ground = floors.find((f) => f.type !== 'basement'), bays = countUses((u) => u.use === 'loading' && (u.frontage > EPS || (ground && ground.uses.includes(u))));
     const doors = {
       stair: egress.stairs * nFloors + lowDoors,
       service: servicePer * nFloors,
       utility: countUses((u) => ['garbage', 'bikes', 'storage', 'mechanical', 'amenity', 'loading'].includes(u.use)),
       entrance: countUses((u) => (u.use === 'residentialLobby' || u.use === 'retail') && u.frontage > EPS),
-      overhead: countUses((u) => u.use === 'loading' && u.frontage > EPS) + (areasByUse.parking && !TH ? 1 : 0),
+      loadingBays: bays,
+      overhead: bays + (areasByUse.parking && !TH ? 1 : 0),
     };
     const Ws = p.waste || {};
     const garbageFloor = floors.find((f) => f.uses.some((u) => u.use === 'garbage' && u.area > EPS));
@@ -47,7 +49,7 @@ const BFDoors = (() => {
     doors.common = doors.stair + doors.service + doors.utility + doors.chute;
     const nLobby = countUses((u) => u.use === 'residentialLobby' && u.frontage > EPS);
     const nRetail = countUses((u) => u.use === 'retail' && u.frontage > EPS);
-    const nLoading = countUses((u) => u.use === 'loading' && u.frontage > EPS);
+    const nLoading = bays;
     const nDecks = surfaces.filter((x) => x.amenityDeck).length;
     const xd = (key, label, count, rule, element) => ({ key, label, count, rule, element });
     doors.exterior = [
@@ -57,8 +59,9 @@ const BFDoors = (() => {
       xd('retail', 'Retail entrances', nRetail, `one per retail unit with street frontage = ${nRetail}`, 'B2030e'),
       xd('service', 'Rear and service man doors', nRetail * (Dr.retailRear ?? 1) + nLoading * (Dr.loadingMan ?? 1),
         `${Dr.retailRear ?? 1} rear exit per retail unit × ${nRetail} + ${Dr.loadingMan ?? 1} man door per loading bay × ${nLoading} (DRAFT)`, 'B2030x'),
-      xd('amenity', 'Doors onto the amenity deck', nDecks * (Dr.amenityDeck ?? 1), `${Dr.amenityDeck ?? 1} per amenity deck × ${nDecks} (DRAFT)`, 'B2030t'),
-      xd('overhead', 'Overhead doors', doors.overhead, `loading bays with frontage + ${areasByUse.parking && !TH ? 1 : 0} parking ramp = ${doors.overhead}`, 'B2030o'),
+      xd('amenity', 'Doors onto the amenity deck', nDecks * (Dr.amenityDeck ?? 1), `${Dr.amenityDeck ?? 1} per amenity deck × ${nDecks} (DRAFT)`, 'B2030a'),
+      xd('overhead', 'Overhead doors at loading bays', doors.loadingBays, `loading bays at grade = ${doors.loadingBays}`, 'B2030o'),
+      xd('ramp', 'Garage entrance doors', doors.overhead - doors.loadingBays, `one at the parking ramp = ${doors.overhead - doors.loadingBays}`, 'B2030p'),
     ];
     doors.working = [
       `Stair doors = ${egress.stairs} stair${egress.stairs > 1 ? 's' : ''} × ${nFloors} floors${popNote}${lowDoors ? ` + ${lowDoors} to the stairs of the lower floors only` : ''} = ${doors.stair} (exits at grade and roof access are exterior doors)`,
@@ -95,6 +98,7 @@ const BFDoors = (() => {
       count: Math.max(0, floors.filter((f) => f.type !== 'basement').length - 1), rule: 'one per floor above grade but the first (it leaves at grade)' });
     doors.exteriorMan = SL.column ? 0 : xCount(['egress', 'exstair', 'roof', 'service']);
     doors.terrace = xCount(['terrace', 'amenity']);
+    doors.privateTerrace = xCount(['terrace']); doors.amenityDeck = xCount(['amenity']);
     doors.exteriorTotal = xCount(doors.exterior.map((x) => x.key));
   }
 

@@ -554,6 +554,20 @@
     "none": "None"
    }
   },
+  "finishes.kitchens": {
+   "default": "standard",
+   "label": "Kitchens: finish level",
+   "options": [
+    "basic",
+    "standard",
+    "high"
+   ],
+   "optionLabels": {
+    "basic": "Basic",
+    "standard": "Standard",
+    "high": "High-end"
+   }
+  },
   "waste.chutes": {
    "default": null,
    "label": "Chutes (blank = one if there is a garbage room)",
@@ -914,6 +928,16 @@
    "label": "Underpinning of old walls that stay",
    "unit": "m2"
   },
+  "extras.slidingEntrances": {
+   "default": 0,
+   "label": "Automatic sliding entrances, besides the doors counted",
+   "unit": "n"
+  },
+  "extras.revolvingDoors": {
+   "default": 0,
+   "label": "Revolving doors, besides the doors counted",
+   "unit": "n"
+  },
   "extras.skylights": {
    "default": 0,
    "label": "Skylights, about 1.3 × 1.8 m each",
@@ -922,6 +946,21 @@
   "extras.dormers": {
    "default": 0,
    "label": "Dormers, small and gabled, about 2.3 m wide each",
+   "unit": "n"
+  },
+  "extras.storageLockers": {
+   "default": 0,
+   "label": "Storage lockers, about 1.2 × 1.5 m each",
+   "unit": "n"
+  },
+  "extras.balconyDividers": {
+   "default": 0,
+   "label": "Balcony dividers, about 1.5 m wide and 2 m high each",
+   "unit": "n"
+  },
+  "extras.blinds": {
+   "default": 0,
+   "label": "Homes given window blinds",
    "unit": "n"
   },
   "extras.windowWells": {
@@ -1278,7 +1317,9 @@
    "default": 1
   },
   "mobility.visitorStalls": {
-   "default": 0
+   "default": 0,
+   "label": "Visitor stalls, of all the stalls (they need no outlet for a car)",
+   "unit": "n"
   },
   "mobility.eBikeShare": {
    "default": 0.15
@@ -1371,6 +1412,18 @@
   },
   "doors.amenityDeck": {
    "default": 1
+  },
+  "doors.balconyGrade": {
+   "default": "home",
+   "label": "Balcony and terrace doors of homes",
+   "options": [
+    "home",
+    "heavy"
+   ],
+   "optionLabels": {
+    "home": "Home grade",
+    "heavy": "Heavy use (institutional)"
+   }
   },
   "structure.slabThickness": {
    "default": 0.2,
@@ -1772,7 +1825,7 @@
   },
   "foundation.shaleWeathered": {
    "default": 1,
-   "label": "Weathered shale on top",
+   "label": "Weathered shale on top, that can be ripped",
    "unit": "m"
   },
   "foundation.shaleBearing": {
@@ -3163,7 +3216,7 @@
   },
   "finishes": {
    "name": "Finishes",
-   "hint": "Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js."
+   "hint": "Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js. Kitchens: basic is about $18,000 a home in cabinets, countertops and appliances, standard about $22,750 (a standard package: fridge, range, hood or microwave, dishwasher), high-end about $29,000. The level is about finish, not about rental or condo: a rental built to last can cost as much or more."
   },
   "shared": {
    "name": "Shared kitchens & laundry",
@@ -3174,7 +3227,7 @@
    "hint": "Stackers and car elevators are counted as entered, and only their machinery is priced (placeholder rates). They don’t change the number of stalls: set the area per stall to match. Add a pit as basement area."
   },
   "mobility": {
-   "name": "Bicycle parking",
+   "name": "Bicycle and visitor parking",
    "hint": ""
   },
   "wall": {
@@ -3214,7 +3267,7 @@
    "hint": "A sprinkler system throughout is priced on all GEA, plus a control valve a floor and one water entry a building; a standpipe in each shared stair comes in over three storeys, or 14 m to the top ceiling. Small Part 9 buildings (the City’s sixplexes) have none, but protect openings near an exterior exit stair with window sprinklers: enter how many windows, priced per window plus one water supply set."
   },
   "doors": {
-   "name": "Common doors",
+   "name": "Doors",
    "hint": ""
   },
   "waste": {

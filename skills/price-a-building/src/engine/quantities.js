@@ -8,6 +8,11 @@ const BFQuantities = (() => {
 
   const SLOSH = { concrete: 0.375 };
 
+  function balconyDepth(surfaces) {
+    const b = surfaces.filter((s) => s.tag === 'balcony' && !s.gallery && s.depth > 0), area = b.reduce((a, s) => a + s.area, 0);
+    return area > 0 ? b.reduce((a, s) => a + s.area * s.depth, 0) / area : 1.5;
+  }
+
   function measure(ctx) {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
       egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
@@ -66,8 +71,10 @@ const BFQuantities = (() => {
       evReadyStalls: mob.ev, eBikeOutlets: mob.eBike,
       pitStackerSpaces: +p.parking.pitStackers || 0, puzzleStackerSpaces: +p.parking.puzzleStackers || 0, carElevators: +p.parking.carElevators || 0,
       greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), escalators: X('escalators'), underpinningArea: X('underpinning'), otherElevatorStops: X('elevatorStops'),
-      openFloorBeamArea: X('openFloorBeams'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
+      openFloorBeamArea: X('openFloorBeams'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), slidingEntrances: X('slidingEntrances'), revolvingDoors: X('revolvingDoors'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
       commercialKitchens: X('commercialKitchens'), pools: X('pools'), massDamperWeight: X('massDamper'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
+      storageLockers: X('storageLockers'), balconyDividers: X('balconyDividers'),
+      balconyDividerLength: X('balconyDividers') * balconyDepth(surfaces), blindHomes: X('blinds'),
       movedHouseArea: X('movedHouse'), keptHouseArea: X('keptHouse'),
       ...crash,
       ...crown.quantities, ...fins.quantities,
@@ -79,10 +86,10 @@ const BFQuantities = (() => {
       siteArea, garageOnSite: garageRing ? 1 : 0,
       commonDoors: doors.common,
       exteriorManDoors: doors.exteriorMan,
-      terraceDoors: doors.terrace,
+      terraceDoors: doors.terrace, privateTerraceDoors: doors.privateTerrace, amenityDeckDoors: doors.amenityDeck,
       exteriorDoors: doors.exteriorTotal,
       entranceDoors: doors.entrance,
-      overheadDoors: doors.overhead,
+      overheadDoors: doors.overhead, loadingDoors: doors.loadingBays, garageEntryDoors: doors.overhead - doors.loadingBays,
       garageDoors: doors.garage, garageDoorWidth: doors.garageWidth,
       height: total(above, 'height'),
       heightToParapet: roof ? roof.ridgeZ : (above.length ? above[0].z0 : 0) + total(above, 'height') + (above.length ? p.heights.parapet : 0),
@@ -220,6 +227,14 @@ const BFQuantities = (() => {
       plumbingFixtures: suites.fixtureCount + SH.kitchenSinks + SH.washers + 2 * SH.washrooms,
     };
 
+    {
+      const part3 = quantities.obcPart !== 9, bottom = floors.reduce((m, f) => Math.min(m, f.storey), Infinity);
+      quantities.miscMetalsArea = part3 ? gea : 0;
+      quantities.mailboxes = part3 ? suites.count : 0;
+      quantities.signedHomes = part3 ? suites.count : 0;
+      quantities.markedStalls = part3 ? mob.stalls : 0;
+      quantities.suspendedParkingArea = part3 ? floors.filter((f) => f.storey > bottom).reduce((a, f) => a + f.uses.reduce((b, u) => b + (u.use === 'parking' ? u.area : 0), 0), 0) : 0;
+    }
     const services = (() => {
       const V = p.rules || {}, n = suites.count, part3 = quantities.obcPart !== 9;
       const chosen = ['inSuite', 'central', 'geothermal'].includes(p.services && p.services.heating) ? p.services.heating : 'auto';

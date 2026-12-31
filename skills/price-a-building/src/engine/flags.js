@@ -59,6 +59,7 @@ const BFFlags = (() => {
       : 'Radiant floors chosen, but heating is set to in-unit equipment: priced without them. Choose a central water loop or geothermal.');
     if (services.radiant) flags.push('Radiant floors: a dehumidifier in each home is priced, because a cooled floor can sweat. Whether apartments usually have one isn\'t confirmed: some buildings dry the fresh air centrally instead. Check with a mechanical engineer.');
     const F = p.foundation, sd = F.shaleDepth;
+    if (quantities.shaleExcavation > EPS && quantities.shoringArea > EPS) flags.push(`Shale in the dig: ${n2(quantities.shaleExcavation)} m³ of it costs more to dig, ${n2(quantities.shaleHardExcavation)} m³ of that is sound shale, taken to dig half as fast, and its face is bolted and covered. Against that, the shoring stops at sound shale and footings on it are smaller, so the total can come out lower than in soil. All of it is at draft rates; ask a shoring contractor.`);
     if (sd != null && sd !== '' && quantities.foundationConcrete > 0) {
       const under = quantities.excavationDepth + (quantities.foundationType === 'raft' ? F.raftThickness : 0), gap = sd + F.shaleWeathered - under;
       if (quantities.foundationType === 'raft' && above.length > (R.tallFromStoreys || Infinity) && gap < 10) flags.push(`Shale at ${n2(sd)} m: sound shale is ${gap > EPS ? `${n2(gap)} m below the raft` : 'at the raft'}. ` +
@@ -303,6 +304,13 @@ const BFFlags = (() => {
     }
     const doubts = scissorPairs(p.core, egress) ? scissorDoubts(p, above.length) : [];
     if (doubts.length) flags.push(`Scissor stair: ${doubts.join('; ')}. Scissor stairs usually go in a concrete core with precast flights, on taller buildings. Check that two separate stairs were ruled out.`);
+    if (suites.count > 0 && above.length > 3 && !(egress.elevators > 0) && egress.regime !== 'private') flags.push(`No elevator in a ${above.length}-storey building: the Building Code asks most apartment buildings over 3 storeys for a barrier-free way to their upper floors, which usually means an elevator. None is priced. Enter the elevators, or confirm it is a walk-up.`);
+    {
+      const low = above.filter((f) => f.height < 2.5 - EPS && f.uses.some((u) => u.use === 'residential' && u.area > EPS));
+      if (low.length) flags.push(`Floors of homes only ${n2(Math.min(...low.map((f) => f.height)))} m from floor to floor (${low.length > 3 ? `${low.length} floors` : low.map((f) => f.label).join(', ')}): with the slab taken off, too low for a home. Usual is 2.8 to 3.2 m. Check the height.`);
+      const shop = ground ? ground.uses.filter((u) => u.use === 'retail') : [], sum = (k) => shop.reduce((a, u) => a + u[k], 0);
+      if (sum('area') > EPS && sum('frontage') <= EPS) flags.push(`Retail on the ground floor (${fmt0(sum('area'))} m²) has no street frontage entered, so no shop entrance and no storefront is priced for it. Enter its metres of street face under Uses on each floor.`);
+    }
     {
       const rt = areasByUse.retail ? areasByUse.retail.gross : 0;
       if (R.retailMinFrontage && rt > EPS && p.site.frontage < R.retailMinFrontage - EPS) flags.push(`Retail on a ${n2(p.site.frontage)} m frontage: mixed use usually wants a lot of ${fmt0(R.retailMinFrontage)} m or more, to carry a usable shop front beside the residential lobby and services. The ${fmt0(rt)} m² of retail could be units, with the lobby at grade.`);

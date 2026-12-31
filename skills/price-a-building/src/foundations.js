@@ -8,7 +8,7 @@ const BFFoundations = (() => {
       excavationMethod: 'none', shoredSides: [], excavationDepth: 0, foundingDepth: 0, bulkExcavation: 0, trenchExcavation: 0, excavationVolume: 0,
       backfillVolume: 0, disposalVolume: 0, importedFill: 0, subbaseVolume: 0, shoringArea: 0, foundationArea: 0, foundationConcrete: 0, foundationFormwork: 0,
       foundationType: 'none', raftArea: 0, raftConcrete: 0, foundationLoad: 0,
-      shaleBulkExcavation: 0, shalePitExcavation: 0, shaleExcavation: 0, shaleFaceArea: 0, shaleShotcreteArea: 0, shaleProtectionArea: 0, upliftPressure: 0, upliftForce: 0, anchorCount: 0, anchorLength: 0, caissonCount: 0, caissonLength: 0, caissonConcrete: 0, bearingPressure: 0, footingCoverage: 0, raftReason: null,
+      shaleBulkExcavation: 0, shalePitExcavation: 0, shaleExcavation: 0, shaleHardExcavation: 0, shaleFaceArea: 0, shaleShotcreteArea: 0, shaleProtectionArea: 0, upliftPressure: 0, upliftForce: 0, anchorCount: 0, anchorLength: 0, caissonCount: 0, caissonLength: 0, caissonConcrete: 0, bearingPressure: 0, footingCoverage: 0, raftReason: null,
       padWidth: 0, perimeterPadWidth: 0, padWidthMin: 0, padCount: 0, perimeterPadCount: 0,
       basementColumnCount: 0, basementColumnConcrete: 0, basementColumnFormwork: 0, siteOpenArea: 0, siteConnections } };
   }
@@ -176,10 +176,10 @@ const BFFoundations = (() => {
     const nShored = Object.values(shoredSide).filter(Boolean).length, nDug = Object.values(dugSide).filter(Boolean).length;
     const shored = nShored > 0;
     const shoredLen = nb ? edges.filter((e) => shoredSide[sideOf[e.face]]).reduce((a, e) => a + e.len, 0) * own : 0;
-    let bulk, outline, shaleBulk = 0;
-    const inShale = Math.max(0, depthBulk - sd);
+    let bulk, outline, below = () => 0;
+    const deep = (d) => Math.max(0, depthBulk - d);
     if (!nb || nShored + nDug === 4) {
-      bulk = plate * depthBulk; shaleBulk = plate * inShale;
+      bulk = plate * depthBulk; below = (d) => plate * deep(d);
       outline = { top: r, bottom: r, zTop: 0, zBottom: -depthBulk, ...(ring ? { ring } : rects.length > 1 ? { rects } : {}) };
     } else {
       const e = F.batter * depthBulk, grow = (k) => (sd) => (shoredSide[sd] || dugSide[sd] ? 0 : k);
@@ -187,18 +187,20 @@ const BFFoundations = (() => {
       const b = out(r, grow(ws)), tp = out(b, grow(e)), md = out(b, grow(e / 2));
       const ar = (x) => (x.x1 - x.x0) * (x.y1 - x.y0);
       bulk = (depthBulk / 6) * (ar(b) + 4 * ar(md) + ar(tp));
-      if (inShale > 0) shaleBulk = (inShale / 6) * (ar(b) + 4 * ar(out(b, grow(F.batter * inShale / 2))) + ar(out(b, grow(F.batter * inShale))));
+      below = (d) => { const h = deep(d); return h > 0 ? (h / 6) * (ar(b) + 4 * ar(out(b, grow(F.batter * h / 2))) + ar(out(b, grow(F.batter * h)))) : 0; };
       outline = { top: tp, bottom: b, zTop: 0, zBottom: -depthBulk };
     }
-    if (tub) { bulk = tub.dig; shaleBulk = 0; }
+    if (tub) { bulk = tub.dig; below = () => 0; }
     const tw = F.stripWidth + 2 * ws, tdStrip = nb ? F.stripDepth : fd + F.stripDepth - F.subbase;
     const td = (pt) => (nb ? pt.d : fd + pt.d - F.subbase);
     const trench = tub ? 0 : raft ? plate * rt : P * tw * tdStrip + sum(interior, (pt) => (pt.w + 2 * ws) ** 2 * td(pt)) +
       (bearingWalls ? 0 : sum(perimeter, (pt) => Math.max(0, pt.w + 2 * ws - tw) * (pt.w + 2 * ws) * td(pt)));
-    const cutIn = (h) => Math.max(0, depthBulk + h - Math.max(depthBulk, sd));
-    if (raft && !tub) shaleBulk += plate * cutIn(rt);
-    const shalePits = raft ? 0 : P * tw * cutIn(tdStrip) + sum(interior, (pt) => (pt.w + 2 * ws) ** 2 * cutIn(td(pt))) +
-      (bearingWalls ? 0 : sum(perimeter, (pt) => Math.max(0, pt.w + 2 * ws - tw) * (pt.w + 2 * ws) * cutIn(td(pt))));
+    const cutIn = (h, d) => Math.max(0, depthBulk + h - Math.max(depthBulk, d));
+    const bulkBelow = (d) => below(d) + (raft && !tub ? plate * cutIn(rt, d) : 0);
+    const pitsBelow = (d) => (raft ? 0 : P * tw * cutIn(tdStrip, d) + sum(interior, (pt) => (pt.w + 2 * ws) ** 2 * cutIn(td(pt), d)) +
+      (bearingWalls ? 0 : sum(perimeter, (pt) => Math.max(0, pt.w + 2 * ws - tw) * (pt.w + 2 * ws) * cutIn(td(pt), d))));
+    const shaleBulk = bulkBelow(sd), shalePits = pitsBelow(sd);
+    const shaleHard = given ? bulkBelow(sound) + pitsBelow(sound) : 0;
     const faceArea = tub ? 0 : shoredLen * Math.max(0, depthBulk - sound);
     const caissonLen = sum(drilled, (pt) => pt.len), caissonVol = sum(drilled, (pt) => Math.PI / 4 * pt.dia ** 2 * pt.len);
     const voidVol = nb ? plate * -z0 : 0;
@@ -226,7 +228,7 @@ const BFFoundations = (() => {
         `Strip footing ${n2(P)} m × ${F.stripWidth} × ${F.stripDepth} = ${n2(strip.vol)} m³; pads ${n2(perimPads.vol + intPads.vol)} m³` +
           (nb ? '' : `; ${fd > F.frostDepth ? `foundation wall to the ${n2(fd)} m founding depth (below the ${n2(F.frostDepth)} m frost depth)` : 'frost wall'} ${n2(P)} × ${n2(fd)} × ${F.frostWallThickness} = ${n2(frost.vol)} m³; ${interior.length} stubs ${n2(stubs.vol)} m³`),
         `Foundation concrete ${n2(concrete)} m³, formwork ${n2(formwork)} m²`,
-        ...(given ? [`Shale at ${n2(sd)} m, sound from ${n2(sound)} m: ${tub ? 'the dig is entered, so it is not split into soil and shale' : `${n2(shaleBulk)} m³ of the bulk dig${raft ? ' and the raft\'s cut' : ''} and ${n2(shalePits)} m³ of the trenches and pits are in shale` +
+        ...(given ? [`Shale at ${n2(sd)} m, sound from ${n2(sound)} m: ${tub ? 'the dig is entered, so it is not split into soil and shale' : `${n2(shaleBulk)} m³ of the bulk dig${raft ? ' and the raft\'s cut' : ''} and ${n2(shalePits)} m³ of the trenches and pits are in shale, ${n2(shaleHard)} m³ of it in sound shale` +
           (faceArea > 0 ? `; ${n2(faceArea)} m² of the shored face is sound shale, held by bolts, mesh and shotcrete` : '')}`] : []),
         ...(press > 0 ? [`Water at ${n2(gw)} m, ${n2(head)} m above the raft's underside: ${n2(press)} kPa up, × ${F.upliftFactor} against ${Math.round(F.deadShare * 100)}% of the floors' load (the dead part) and the raft's own ${n2(24 * rt)} kPa, bay by bay: ` +
           (pull > 0 ? `${n2(pull)} kN over ÷ ${n2(F.anchorCapacity)} kN = ${anchors} anchors, ${n2(anchorLen / anchors)} m each ${given ? `(${n2(F.anchorBond)} m in sound shale)` : '(depth to shale not given)'}` : 'the building holds itself down, no anchors')] : []),
@@ -251,7 +253,7 @@ const BFFoundations = (() => {
         foundationArea: plate, foundationConcrete: concrete, foundationFormwork: formwork,
         foundationType: raft ? 'raft' : caissons ? 'caissons' : 'pads', raftArea: raftQ.area, raftConcrete: raftQ.vol, foundationLoad: load,
         bearingPressure: bp, footingCoverage: coverage, raftReason: tub ? 'tub' : raft ? (F.type === 'raft' ? 'chosen' : wet ? 'groundwater' : 'coverage') : null,
-        shaleBulkExcavation: shaleBulk, shalePitExcavation: shalePits, shaleExcavation: shaleBulk + shalePits, shaleFaceArea: faceArea,
+        shaleBulkExcavation: shaleBulk, shalePitExcavation: shalePits, shaleExcavation: shaleBulk + shalePits, shaleHardExcavation: shaleHard, shaleFaceArea: faceArea,
         shaleShotcreteArea: faceArea * F.shaleShotcrete, shaleProtectionArea: faceArea * F.shaleProtection,
         upliftPressure: press, upliftForce: pull, anchorCount: anchors, anchorLength: anchorLen,
         caissonCount: drilled.length, caissonLength: caissonLen, caissonConcrete: caissonVol,

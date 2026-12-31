@@ -141,11 +141,12 @@ const Costing = (() => {
       if (nBelow) {
         const wd = v(fig('workingDays')), shA = shored ? q.shoringArea : 0, dig = q.excavationVolume || 0;
         const hole = q.excavationDepth > 0 ? dig / q.excavationDepth : 0, crews = P.digCrewArea ? Math.max(1, hole / v(P.digCrewArea)) : 1;
-        const shD = shA / v(fig('shoringRate')) / crews, digD = dig / v(fig('digRate')) / crews, lvl = v(fig('levelStructure'));
+        const shD = shA / v(fig('shoringRate')) / crews, rock = fig('shaleDigRate') ? Math.min(dig, q.shaleHardExcavation || 0) : 0,
+          digD = (dig - rock) / v(fig('digRate')) / crews + (rock ? rock / v(fig('shaleDigRate')) / crews : 0), lvl = v(fig('levelStructure'));
         const m = (shD + digD) / wd + nBelow * lvl;
         ph.push({ id: 'belowGrade', name: 'Below grade: shoring, excavation, foundations, walls and slabs', months: m, dig: (shD + digD) / wd,
           working: (shA ? `shoring ${r0(shA)} m² ÷ ${r1(v(fig('shoringRate')))} m²/day${crews > 1 ? ` ÷ ${r1(crews)} crews` : ''} = ${r1(shD)} days; ` : '') +
-            `dig ${r0(dig)} m³ ÷ ${r1(v(fig('digRate')))} m³/day${crews > 1 ? ` ÷ ${r1(crews)} crews (a hole of ${r0(hole)} m²)` : ''} = ${r1(digD)} days; ${r1(shD + digD)} days ÷ ${r1(wd)} days/month = ${r1((shD + digD) / wd)}` +
+            `dig ${r0(dig - rock)} m³ ÷ ${r1(v(fig('digRate')))} m³/day${rock ? ` + ${r0(rock)} m³ of sound shale ÷ ${r1(v(fig('shaleDigRate')))} m³/day` : ''}${crews > 1 ? ` ÷ ${r1(crews)} crews (a hole of ${r0(hole)} m²)` : ''} = ${r1(digD)} days; ${r1(shD + digD)} days ÷ ${r1(wd)} days/month = ${r1((shD + digD) / wd)}` +
             ` + ${nBelow} level${nBelow > 1 ? 's' : ''} × ${r1(lvl)} = ${r1(m)} months` });
       } else if (q.onGarage) ph.push({ id: 'belowGrade', name: 'On the shared garage (below grade is in the Site column)', months: 0, working: '0 months' });
       else ph.push({ id: 'belowGrade', name: 'Foundations at grade (no basement)', months: v(fig('noBasement')), working: `${r1(v(fig('noBasement')))} months` });
@@ -627,7 +628,7 @@ const Costing = (() => {
     const subtotals = ladder(q, lines, all, total, low, high, oncosts, bench, rates, rangeOf, d1, rateSet);
 
     const out = {
-      template: template.name, rateSet: rateSet ? rateSet.name : null, rateSetDate: rateSet ? rateSet.date || null : null, elements: lines, packages, total, low, high,
+      template: template.name, rateSet: rateSet ? rateSet.name : null, rateSetDate: rateSet ? rateSet.date || null : null, rateSetUpdated: rateSet ? rateSet.updated || null : null, elements: lines, packages, total, low, high,
       oncosts, grandTotal: gt, grandLow: gl, grandHigh: gh, range, schedule: sched, divisionOne: d1all, divisionOneInUse: !!d1,
       spreads: entries(S),
       packageTotal: packages.reduce((a, x) => a + x.cost, 0),

@@ -38,7 +38,7 @@ const PACKAGE_TEMPLATE = {
     { id: 'appliances', name: 'Appliances',                        mf: '11', trades: ['appliances'] },
     { id: 'cabinets',   name: 'Kitchen & vanity cabinets',         mf: '12', trades: ['cabinets'] },
     { id: 'countertops',name: 'Countertops',                       mf: '12', trades: ['countertops'] },
-    { id: 'special',    name: 'Pools & small separate sheds',      mf: '13', trades: ['special'] },
+    { id: 'special',    name: 'Roof anchors, BMUs, pools & small sheds',      mf: '13', trades: ['special'] },
     { id: 'elevators',  name: 'Elevators',                         mf: '14', trades: ['elevators'] },
     { id: 'parking',    name: 'Parking stackers & car elevators',  mf: '14', trades: ['parking-equipment'] },
     { id: 'fire',       name: 'Fire protection',                   mf: '21', trades: ['fire-protection'] },

@@ -3,7 +3,7 @@ const RATE_SET = {
  "name": "Toronto rates, 2026 (mostly placeholders)",
  "currency": "CAD",
  "date": "2026-11-13",
- "updated": "2026-12-28",
+ "updated": "2026-12-31",
  "location": "Toronto",
  "locationIndex": {},
  "escalation": {
@@ -1730,17 +1730,41 @@ const RATE_SET = {
    "source": "Our working rate, indicative"
   },
   "B2030b.item": {
-   "rate": 3500,
-   "low": 2500,
-   "high": 5000,
+   "rate": 1200,
+   "low": 900,
+   "high": 2500,
    "unit": "no.",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
   "B2030t.item": {
-   "rate": 3500,
-   "low": 2500,
-   "high": 5000,
+   "rate": 1200,
+   "low": 900,
+   "high": 2500,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2030b.heavy": {
+   "rate": 2500,
+   "low": 1500,
+   "high": 4500,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2030t.heavy": {
+   "rate": 2500,
+   "low": 1500,
+   "high": 4500,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2030a.item": {
+   "rate": 2500,
+   "low": 1500,
+   "high": 4500,
    "unit": "no.",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
@@ -2416,10 +2440,34 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "B2030s.item": {
+   "rate": 25000,
+   "low": 15000,
+   "high": 40000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2030r.item": {
+   "rate": 140000,
+   "low": 50000,
+   "high": 250000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B2030o.item": {
-   "rate": 12000,
-   "low": 8000,
-   "high": 18000,
+   "rate": 40000,
+   "low": 20000,
+   "high": 60000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2030p.item": {
+   "rate": 55000,
+   "low": 30000,
+   "high": 80000,
    "unit": "no.",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
@@ -2630,6 +2678,30 @@ const RATE_SET = {
    "status": "sme",
    "source": "Our working rate, indicative"
   },
+  "E1095.cabinetsbasic": {
+   "rate": 10000,
+   "unit": "no.",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "E1095.cabinetshigh": {
+   "rate": 14000,
+   "unit": "no.",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "E1095.countersbasic": {
+   "rate": 3500,
+   "unit": "no.",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "E1095.countershigh": {
+   "rate": 5000,
+   "unit": "no.",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
   "E1095.counters": {
    "rate": 4250,
    "low": 3500,
@@ -2685,6 +2757,18 @@ const RATE_SET = {
    "unit": "no.",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
+  },
+  "E1094k.basic": {
+   "rate": 4500,
+   "unit": "no.",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "E1094k.high": {
+   "rate": 10000,
+   "unit": "no.",
+   "status": "sme",
+   "source": "Our working rate, indicative"
   },
   "E1094k.item": {
    "rate": 6500,
@@ -3483,6 +3567,78 @@ const RATE_SET = {
    "low": 350,
    "high": 800,
    "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1030m.item": {
+   "rate": 12,
+   "low": 6,
+   "high": 25,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1030b.item": {
+   "rate": 250,
+   "low": 150,
+   "high": 450,
+   "unit": "suite",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1030s.item": {
+   "rate": 200,
+   "low": 100,
+   "high": 400,
+   "unit": "suite",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C3020p.item": {
+   "rate": 65,
+   "low": 40,
+   "high": 110,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C3020m.item": {
+   "rate": 75,
+   "low": 40,
+   "high": 150,
+   "unit": "stall",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1030l.item": {
+   "rate": 700,
+   "low": 450,
+   "high": 1100,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2015d.item": {
+   "rate": 1200,
+   "low": 1000,
+   "high": 1500,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed",
+   "byDepth": {
+    "at": 1.5,
+    "fixed": 0.4,
+    "of": [
+     "balconyDividerLength",
+     "balconyDividers"
+    ]
+   }
+  },
+  "E2010w.item": {
+   "rate": 900,
+   "low": 500,
+   "high": 1600,
+   "unit": "suite",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
@@ -4601,10 +4757,12 @@ const RATE_SET = {
    "source": "Our working rate, indicative"
   },
   "D50ev.item": {
-   "rate": 0,
+   "rate": 2000,
+   "low": 1400,
+   "high": 6000,
    "unit": "stall",
-   "status": "sme",
-   "source": "Our working rate, indicative"
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
   },
   "D50eb.item": {
    "rate": 400,
@@ -6305,6 +6463,13 @@ const RATE_SET = {
     "name": "Bulk and trench excavation hauled away, m³ per working day",
     "rate": true
    },
+   "shaleDigRate": {
+    "value": 100,
+    "low": 60,
+    "high": 175,
+    "name": "Sound shale broken out and hauled away, m³ per working day",
+    "rate": true
+   },
    "digCrewArea": {
     "value": 2500,
     "low": 2500,
@@ -6467,6 +6632,13 @@ const RATE_SET = {
     "low": 50,
     "high": 150,
     "name": "Excavation hauled away, m³ per working day (small machine)",
+    "rate": true
+   },
+   "shaleDigRate": {
+    "value": 40,
+    "low": 25,
+    "high": 75,
+    "name": "Sound shale broken out and hauled away, m³ per working day (small machine)",
     "rate": true
    },
    "levelStructure": {

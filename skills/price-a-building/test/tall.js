@@ -74,14 +74,14 @@ near(line('hoistClimb').qty, 30, 'hoist climbs');
   near(T.pricedSpeed(3, [1, 1.75, 2.5, 3.5, 4]), 3.5, 'the middle of a step is its top speed'); near(T.pricedSpeed(9, [1, 1.75, 2.5]), 2.5, 'never past the fastest');
   { const t = []; for (let n = 28; n <= 92; n++) t.push(cost(tower(n, { core: { elevators: 6 }, tall: { bmu: 0 } })).total);
     const d = t.slice(1).map((v, i) => v - t[i]), mid = [...d].sort((a, b) => a - b)[d.length >> 1]; ok(Math.max(...d) < 1.6 * mid && Math.min(...d) > 0.4 * mid, `no storey leaps: ${Math.round(Math.min(...d))} to ${Math.round(Math.max(...d))}, usually ${Math.round(mid)}`); }
-  const e = tower(8).quantities, f = tower(40).quantities; near(e.roofAnchors, 36.667, 'anchors', 0.001); near(e.davitBases, 1.8333, 'davit bases', 0.001); near(e.davitArms, 1.8333, 'arms', 0.001);
-  near(f.davitBases, 18.333, 'davits all round', 0.001); near(f.davitArms, 2, 'a pair of arms'); near(tower(4).quantities.roofAnchors, 0, 'none on a four-storey building');
-  near(Q.davitBases, 0, 'the BMU takes over'); near(Q.bmuTravel, 240, 'its reach'); near(Q.bmuTrack, 0, 'a fixed mast: no track'); near(tower(80, { tall: { bmu: 0 } }).quantities.davitBases, 18.333, 'davits only, as entered', 0.001);
+  const e = tower(8).quantities, f = tower(40).quantities; near(e.roofAnchors, 37, 'anchors, whole ones (2026-12-31)'); near(e.davitBases, 2, 'davit bases'); near(e.davitArms, 2, 'arms');
+  near(f.davitBases, 18, 'davits all round'); near(f.davitArms, 2, 'a pair of arms'); near(tower(4).quantities.roofAnchors, 0, 'none on a four-storey building');
+  near(Q.davitBases, 0, 'the BMU takes over'); near(Q.bmuTravel, 240, 'its reach'); near(Q.bmuTrack, 0, 'a fixed mast: no track'); near(tower(80, { tall: { bmu: 0 } }).quantities.davitBases, 18, 'davits only, as entered');
   {
     const wall = (x0, x1, z0) => ({ tag: 'parapet', face: 'street', length: x1 - x0, geom: { x0, x1, y0: 0, y1: 0, z0 } }), E = T.roofEdges([wall(0, 10, 20), wall(0, 5, 15)]);
     near(E.filter((y) => y.z === 20 && y.drop === 5).reduce((a, y) => a + y.length, 0), 5, 'half of it over the terrace'); near(E.filter((y) => y.drop === 20).reduce((a, y) => a + y.length, 0), 5, 'half to the ground'); }
   near(tower(80, { tall: { lobbyDoors: false } }).quantities.lobbyDoors, 0, 'the lobby doors have their own switch');
-  { const a = tower(50).quantities, b = tower(51).quantities; ok(a.facadeMachines === 0 && a.davitBases > 18 && b.facadeMachines === 1 && b.davitBases === 0, 'a BMU past 150 m, at once');
+  { const a = tower(50).quantities, b = tower(51).quantities; ok(a.facadeMachines === 0 && a.davitBases === 18 && b.facadeMachines === 1 && b.davitBases === 0, 'a BMU past 150 m, at once');
     near(b.bmuTravel, 153, 'its reach'); ok(tower(12, { tall: { bmu: 1 } }).quantities.facadeMachines === 1, 'as entered'); }
   { const b = cost(x).elements.find((y) => y.code === 'E1099f'), base = b.components.reduce((a, y) => a + y.qty * { item: 1.2e6, travel: 2000, track: 2500 }[y.id], 0); near(base, 1680000, 'the BMU by its parts');
     const railed = cost(tower(80, { tall: { bmuTrack: 110 } })).elements.find((y) => y.code === 'E1099f').components.reduce((a, y) => a + y.qty * { item: 1.2e6, travel: 2000, track: 2500 }[y.id], 0); near(railed, 1955000, 'on a track, as entered');

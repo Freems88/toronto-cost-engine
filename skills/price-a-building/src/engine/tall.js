@@ -153,6 +153,7 @@ const BFTall = (() => {
       anchors += e.length * own * ramp(e.drop, A.anchorsFrom, 2 * A.anchorsFrom) / A.anchorSpacing;
       bases += e.length * own * ramp(e.drop, A.davitsFrom, 3 * A.davitsFrom) / A.davitSpacing;
     }
+    anchors = Math.round(anchors); bases = Math.round(bases);
     q.roofAnchors = anchors; q.davitBases = bases;
     q.davitArms = Math.min(A.davitArms || 0, bases);
     q.facadeMachines = bmu; q.bmuTravel = bmu * reach; q.bmuTrack = bmu ? +T.bmuTrack || 0 : 0;

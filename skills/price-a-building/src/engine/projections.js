@@ -57,7 +57,7 @@ const BFProjections = (() => {
         add({ ...bb, tag: 'balconyGuard', sub: 'juliette', length: b.w, area: b.w * B.guardHeight, formula: `${n2(b.w)} across the door opening (Juliette, no platform)`,
           geom: { kind: 'segs', ...gz, segs: [seg(q0, q1, nf)] } });
       } else if (b.type === 'projecting') {
-        add({ ...bb, tag: 'balcony', sub: 'projecting', over: 'open', area: a, ...(b.gallery ? { gallery: true } : {}),
+        add({ ...bb, tag: 'balcony', sub: 'projecting', over: 'open', area: a, depth: b.d, ...(b.gallery ? { gallery: true } : {}),
           formula: `${n2(b.w)} × ${n2(b.d)} ${b.gallery ? 'open gallery' : 'cantilevered'}`, geom: { kind: 'h', z: fl.z0, rects: [b.box] } });
         add({ ...bb, tag: 'balconySoffit', sub: 'projecting underside', area: a,
           formula: `underside of balcony ${n2(b.w)} × ${n2(b.d)} (projection)`, geom: { kind: 'h', z: fl.z0 - 0.2, rects: [b.box] } });
@@ -68,7 +68,7 @@ const BFProjections = (() => {
       } else {
         const stacked = below && below.balconies.some((x) => x.key === b.key && x.type === 'recessed');
         const over = !below ? 'grade' : stacked ? 'balcony' : 'interior';
-        add({ ...bb, tag: 'balcony', sub: 'recessed', over, area: a,
+        add({ ...bb, tag: 'balcony', sub: 'recessed', over, area: a, depth: b.d,
           formula: `${n2(b.w)} × ${n2(b.d)} recessed, over ` +
             (over === 'interior' ? `enclosed ${below.label} (waterproofed deck)` : over === 'balcony' ? 'the balcony below' : 'grade'),
           geom: { kind: 'h', z: fl.z0, rects: [b.box] } });

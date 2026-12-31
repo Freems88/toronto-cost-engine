@@ -289,13 +289,14 @@ Rarely changed, by name and default: `suites.suiteEntryDoors` (1), `suites.kitch
 
 ## Finishes (`finishes`)
 
-Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js.
+Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js. Kitchens: basic is about $18,000 a home in cabinets, countertops and appliances, standard about $22,750 (a standard package: fridge, range, hood or microwave, dishwasher), high-end about $29,000. The level is about finish, not about rental or condo: a rental built to last can cost as much or more.
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
 | `finishes.suiteFloor` | Unit flooring (outside tiled rooms) | `resilient` Vinyl plank / laminate; `engineered` Engineered hardwood; `hardwood` Solid hardwood | `resilient` |
 | `finishes.kitchenTile` | Tile kitchen floors | true / false | `false` |
 | `finishes.suiteWallTile` | Unit wall tile | `tub` Tub / shower surround; `vanity` Tub / shower + vanity wall; `throughout` Throughout the washroom; `none` None | `tub` |
+| `finishes.kitchens` | Kitchens: finish level | `basic` Basic; `standard` Standard; `high` High-end | `standard` |
 
 ## Shared kitchens & laundry (`shared`)
 
@@ -319,13 +320,14 @@ Stackers and car elevators are counted as entered, and only their machinery is p
 | `parking.puzzleStackers` | Spaces in semi-automated stackers (platforms also slide) | count | `0` |
 | `parking.carElevators` | Car elevators | count | `0` |
 
-## Bicycle parking (`mobility`)
+## Bicycle and visitor parking (`mobility`)
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
 | `mobility.bikeRequired` | By-law bicycle parking required | true / false | `true` |
+| `mobility.visitorStalls` | Visitor stalls, of all the stalls (they need no outlet for a car) | count | `0` |
 
-Rarely changed, by name and default: `mobility.bikeZone` (1), `mobility.nonResExemptArea` (2000), `mobility.evResidentialShare` (1), `mobility.visitorStalls` (0), `mobility.eBikeShare` (0.15), `mobility.bikeAreaSingle` (1.62), `mobility.bikeAreaStacked` (0.915).
+Rarely changed, by name and default: `mobility.bikeZone` (1), `mobility.nonResExemptArea` (2000), `mobility.evResidentialShare` (1), `mobility.eBikeShare` (0.15), `mobility.bikeAreaSingle` (1.62), `mobility.bikeAreaStacked` (0.915).
 
 ## Wall build-up & window position (`wall`)
 
@@ -495,8 +497,13 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.openFloorBeams` | Floor held on beams over open ground | m² | `0` |
 | `extras.retainingWalls` | Retaining walls outside (face) | m² | `0` |
 | `extras.underpinning` | Underpinning of old walls that stay | m² | `0` |
+| `extras.slidingEntrances` | Automatic sliding entrances, besides the doors counted | count | `0` |
+| `extras.revolvingDoors` | Revolving doors, besides the doors counted | count | `0` |
 | `extras.skylights` | Skylights, about 1.3 × 1.8 m each | count | `0` |
 | `extras.dormers` | Dormers, small and gabled, about 2.3 m wide each | count | `0` |
+| `extras.storageLockers` | Storage lockers, about 1.2 × 1.5 m each | count | `0` |
+| `extras.balconyDividers` | Balcony dividers, about 1.5 m wide and 2 m high each | count | `0` |
+| `extras.blinds` | Homes given window blinds | count | `0` |
 | `extras.windowWells` | Window wells | count | `0` |
 | `extras.ramps` | Ramps outside | m² | `0` |
 | `extras.canopies` | Canopies over the doors | m² | `0` |
@@ -575,12 +582,13 @@ A sprinkler system throughout is priced on all GEA, plus a control valve a floor
 | `sprinklers.system` | Sprinkler system throughout | true / false | `true` |
 | `sprinklers.windowSprinklers` | Window sprinklers (protected windows) | count | `0` |
 
-## Common doors (`doors`)
+## Doors (`doors`)
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
 | `doors.servicePerFloor` | Service room doors per floor | count | `2` |
 | `doors.roofAccess` | Roof access doors | count | `1` |
+| `doors.balconyGrade` | Balcony and terrace doors of homes | `home` Home grade; `heavy` Heavy use (institutional) | `home` |
 
 Rarely changed, by name and default: `doors.retailRear` (1), `doors.loadingMan` (1), `doors.amenityDeck` (1).
 
@@ -743,7 +751,7 @@ A column grid over the lowest plate sets interior and perimeter pads; a strip fo
 | `foundation.raftCaissonDiameter` | Their diameter | m | `1.3` |
 | `foundation.raftCaissonLength` | Their length | m | `20` |
 | `foundation.shaleDepth` | Shale below grade (blank = not known) | m | blank |
-| `foundation.shaleWeathered` | Weathered shale on top | m | `1` |
+| `foundation.shaleWeathered` | Weathered shale on top, that can be ripped | m | `1` |
 | `foundation.shaleBearing` | Allowable bearing on sound shale (kPa) | number | `3500` |
 | `foundation.shaleShotcrete` | Shale face with shotcrete (share) | number | `0.5` |
 | `foundation.shaleProtection` | Shale face with a protection layer (share) | number | `1` |

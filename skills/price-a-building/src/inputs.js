@@ -77,7 +77,7 @@ const BFInputs = (() => {
     'extras.greenRoof': ['Green roof', 'm2'], 'extras.roofScreens': ['Screens on the roof', 'm2'], 'extras.solarPanels': ['Solar panels', 'm2'],
     'extras.platformLifts': ['Platform lifts', '', count(100)], 'extras.escalators': ['Escalators', '', count(200)], 'extras.elevatorStops': ['Stops of other elevators', '', count()],
     'extras.openFloorBeams': ['Floor on beams over open ground', 'm2'], 'extras.retainingWalls': ['Retaining walls outside', 'm2'],
-    'extras.underpinning': ['Underpinning of old walls', 'm2'], 'extras.skylights': ['Skylights', '', count()], 'extras.dormers': ['Dormers', '', count()], 'extras.windowWells': ['Window wells', '', count()], 'extras.ramps': ['Ramps outside', 'm2'], 'extras.canopies': ['Canopies over the doors', 'm2'], 'extras.outbuildings': ['Small separate sheds', 'm2'],
+    'extras.underpinning': ['Underpinning of old walls', 'm2'], 'extras.slidingEntrances': ['Automatic sliding entrances', '', count()], 'extras.revolvingDoors': ['Revolving doors', '', count()], 'extras.skylights': ['Skylights', '', count()], 'extras.dormers': ['Dormers', '', count()], 'extras.storageLockers': ['Storage lockers', '', count()], 'extras.balconyDividers': ['Balcony dividers', '', count()], 'extras.blinds': ['Homes with window blinds', '', count()], 'extras.windowWells': ['Window wells', '', count()], 'extras.ramps': ['Ramps outside', 'm2'], 'extras.canopies': ['Canopies over the doors', 'm2'], 'extras.outbuildings': ['Small separate sheds', 'm2'],
     'extras.commercialKitchens': ['Commercial kitchens', '', count(100)], 'extras.pools': ['Pools', '', count(100)], 'extras.sloshTank': ['Water tank that steadies a tower', 'm3'], 'extras.massDamper': ['Steel weight that steadies a tower (t)', ''],
     'extras.movedHouse': ['Old house moved aside and back', 'm2'], 'extras.keptHouse': ['Old buildings kept and renewed', 'm2'],
     'crown.steel': ['Steel behind a crown screen', 'kg/m2'], 'crown.wallThickness': ['Concrete wall behind a crown screen, thickness', 'm', { max: 3 }],
@@ -424,6 +424,14 @@ const BFInputs = (() => {
     }
     if (p.allowances && isObj(p.allowances.halls)) for (const [band, v] of Object.entries(p.allowances.halls)) {
       if (v != null) E.field(['allowances', 'halls', band], v, `Hall, ${band}`, { unit: 'm2', def: null }, true);
+    }
+    if (p.finishes && isObj(p.finishes) && p.finishes.kitchens != null && !['basic', 'standard', 'high'].includes(p.finishes.kitchens)) {
+      E.report(['finishes', 'kitchens'], p.finishes.kitchens, 'Kitchen finish level', '', { value: 'standard', kind: 'notAllowed', problem: `${quote(p.finishes.kitchens)} is not one of basic, standard or high` });
+      E.set(['finishes', 'kitchens'], 'standard');
+    }
+    if (p.doors && isObj(p.doors) && p.doors.balconyGrade != null && !['home', 'heavy'].includes(p.doors.balconyGrade)) {
+      E.report(['doors', 'balconyGrade'], p.doors.balconyGrade, 'Balcony door grade', '', { value: 'home', kind: 'notAllowed', problem: `${quote(p.doors.balconyGrade)} is not one of home or heavy` });
+      E.set(['doors', 'balconyGrade'], 'home');
     }
     if (p.heights && isObj(p.heights.byFloor)) for (const [fl, v] of Object.entries(p.heights.byFloor)) {
       if (!/^[LB]\d+$/.test(fl)) { E.report(['heights', 'byFloor', fl], v, `Height, ${fl}`, '', { value: undefined, kind: 'notGroup', problem: `${quote(fl)} is not a floor such as L8 or B1` }); continue; }
