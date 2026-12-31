@@ -1,9 +1,9 @@
 
 const BFStack = (() => {
   const inNode = typeof module !== 'undefined' && typeof require === 'function';
-  const { ringArea, ringBbox, ringClean, ringEdges, ringInset, rectRing, taperPlate, cornersAt, cutPlate, bbox, plateEdges, edgeRect, rArea, rInter, rDiff } = inNode ? require('../plan.js') : BFPlan;
+  const { ringArea, ringBbox, ringClean, ringEdges, ringInset, rectRing, taperPlate, cornersAt, cutPlate, bbox, diffList, plateEdges, edgeRect, rArea, rInter, rDiff } = inNode ? require('../plan.js') : BFPlan;
   const { mixFor, stairPopup } = inNode ? require('../uses.js') : BFUses;
-  const { EPS, n2, walledAbove, onPartyLine, splitMeets } = inNode ? require('./common.js') : BFCommon;
+  const { EPS, n2, walledAbove, onPartyLine, splitMeets, storeysOf } = inNode ? require('./common.js') : BFCommon;
 
   function p1Height(p, SL) {
     const H = p.heights, S = p.structure;
@@ -56,7 +56,8 @@ const BFStack = (() => {
     const notchFrom = notchOf(p) ? Math.max(1, (p.shape && p.shape.fromStorey) || 1) : 0;
     const auto = [];
     for (let st = 2; st <= S; st++) {
-      const changes = key(outlineAt(p, st)) !== key(outlineAt(p, st - 1)) || (notchFrom > 1 && st === notchFrom) || (notchFrom > 0 && st === throughStorey(p));
+      const changes = key(outlineAt(p, st)) !== key(outlineAt(p, st - 1)) || (notchFrom > 1 && st === notchFrom) || (notchFrom > 0 && st === throughStorey(p))
+        || JSON.stringify(ownNotches(p, st)) !== JSON.stringify(ownNotches(p, st - 1));
       if (changes && st - 1 >= 2) auto.push(st - 1);
     }
     const raw = Array.isArray(H.mechTransferAt) ? H.mechTransferAt : String(H.mechTransferAt || '').split(/[\s,;]+/);
@@ -112,6 +113,19 @@ const BFStack = (() => {
     if (side === 'street') { const x0 = S.at != null ? b.x0 + Number(S.at) : cx - w / 2; return { x0, x1: x0 + w, y0: b.y0, y1: b.y0 + d }; }
     if (side === 'left') return { x0: b.x0, x1: b.x0 + d, y0: cy - w / 2, y1: cy + w / 2 };
     return { x0: b.x1 - d, x1: b.x1, y0: cy - w / 2, y1: cy + w / 2 };
+  }
+  function ownNotches(p, storey) {
+    const S = p.shape || {};
+    if ((S.type !== 'L' && S.type !== 'U') || !(storey >= 1)) return null;
+    const rows = (S.notches || []).filter((r) => storeysOf(r.floors).has(storey));
+    if (!rows.length) return null;
+    const b = outlineAt(p, storey);
+    return rows.filter((r) => r.width > 0 && r.depth > 0).map((r) => {
+      const along = r.side === 'left' || r.side === 'right', from = along ? b.y0 : b.x0, to = along ? b.y1 : b.x1;
+      const a = r.at != null ? from + Number(r.at) : (from + to - r.width) / 2, z = a + r.width, d = r.depth;
+      return r.side === 'left' ? { x0: b.x0, x1: b.x0 + d, y0: a, y1: z } : r.side === 'right' ? { x0: b.x1 - d, x1: b.x1, y0: a, y1: z }
+        : r.side === 'street' ? { x0: a, x1: z, y0: b.y0, y1: b.y0 + d } : { x0: a, x1: z, y0: b.y1 - d, y1: b.y1 };
+    });
   }
   function taperOf(p) {
     const S = p.shape || {};
@@ -187,12 +201,16 @@ const BFStack = (() => {
       }
       const cut = notch && (fl.storey >= Math.max(1, p.shape.fromStorey || 1) || (p.shape.type === 'L' && p.shape.notchOnLotLine) || p.shape.notchBelow)
         ? (throughStorey(p) && fl.storey >= throughStorey(p) ? throughCut(p, notch, rect) : notch) : null;
-      const rects = cut ? rDiff(rect, cut) : [rect];
+      const mine = ownNotches(p, fl.storey), rects = mine ? diffList([rect], mine) : cut ? rDiff(rect, cut) : [rect];
       if (!rects.length || rects.reduce((a, x) => a + rArea(x), 0) <= EPS) throw new Error(`${fl.label}: the ${p.shape.type}-shape notch leaves no floor`);
       const edges = fl.type === 'basement' ? plateEdges(rects) : splitMeets(plateEdges(rects), fl.storey, p.wall && p.wall.meets,
         (e, a, b) => ({ ...e, a, b, len: b - a, r: edgeRect(e.face, e.coord, a, b) }));
       return { ...fl, rect: bbox(rects), rects, edges, z1: fl.z0 + fl.h };
     });
+    const open = notch && !throughStorey(p) ? (p.shape.type === 'U' ? [p.shape.side || 'rear'] : [/Right$/.test(p.shape.corner || 'rearRight') ? 'right' : 'left', /^front/.test(p.shape.corner || '') ? 'street' : 'rear']) : [];
+    const past = { right: (r) => r.x1 - notch.x1, left: (r) => notch.x0 - r.x0, rear: (r) => r.y1 - notch.y1, street: (r) => notch.y0 - r.y0 };
+    const wells = open.length ? stack.filter((f) => f.type !== 'basement' && f.storey >= Math.max(1, p.shape.fromStorey || 1) && f.rects.length > 1 && !ownNotches(p, f.storey) && open.every((s) => past[s](f.rect) > EPS)).map((f) => f.label) : [];
+    if (wells.length) warnings.push(`The notch is placed on storey ${notchStorey(p)}'s plate, and ${wells.join(', ')} reach${wells.length > 1 ? '' : 'es'} past it: a well closed on every side there. Give those storeys their own notch (shape.notches)`);
     if (cutCapped.length) warnings.push(`Cut corners: ${n2(+p.shape.cut || 0)} m or a row's own cut is past the middle of the shorter side on ${cutCapped.join(', ')}; held there`);
     if (notch && stack.some((f) => f.rects.length > 1)) {
       const b = outlineAt(p, notchStorey(p));

@@ -434,6 +434,17 @@ const BFInputs = (() => {
       if (v != null) E.field(['structure', 'openToBelow', fl], v, `Open to below, ${fl}`, { unit: 'm2', def: 0 }, true);
     }
     const GF = p.glazing && p.glazing.faces;
+    const SN = p.shape && p.shape.notches;
+    if (SN != null) {
+      const okNotch = (r) => isObj(r) && ['street', 'rear', 'left', 'right'].includes(r.side) && /\d/.test(String(r.floors)) && toNumber(r.width) > 0 && toNumber(r.depth) > 0;
+      if (!Array.isArray(SN)) { E.report(['shape', 'notches'], SN, 'Notches by storey', '', { value: undefined, kind: 'notGroup', problem: `${quote(SN)} is not a list of rows` }); E.set(['shape', 'notches'], []); }
+      else {
+        const keep = SN.filter((r, i) => okNotch(r) || (E.report(['shape', 'notches', i], r, `Notches by storey, row ${i + 1}`, '', { value: undefined, kind: 'notGroup', problem: 'needs its storeys, a side of street, rear, left or right, a width and a depth' }), false));
+        if (keep.length !== SN.length) E.set(['shape', 'notches'], keep);
+        keep.forEach((r, i) => { for (const f of ['width', 'depth']) E.field(['shape', 'notches', i, f], r[f], `Notches by storey, row ${SN.indexOf(r) + 1}, ${f}`, { unit: 'm', def: 0 });
+          if (r.at != null) E.field(['shape', 'notches', i, 'at'], r.at, `Notches by storey, row ${SN.indexOf(r) + 1}, start`, { unit: 'm', def: 0 }); });
+      }
+    }
     if (GF != null) {
       const okRow = (r) => isObj(r) && toNumber(r.share) >= 0 && (r.drawn == null || typeof r.drawn === 'boolean') && (r.face == null || r.face === '' || ['street', 'rear', 'left', 'right', 'court'].includes(r.face)) && (r.floors == null || r.floors === '' || /\d/.test(String(r.floors)));
       if (!Array.isArray(GF)) { E.report(['glazing', 'faces'], GF, 'Glass by face', '', { value: undefined, kind: 'notGroup', problem: `${quote(GF)} is not a list of rows` }); E.set(['glazing', 'faces'], []); }

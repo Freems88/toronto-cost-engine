@@ -218,6 +218,16 @@ An L or U is the plate less a notch, from the storey you give up; the notch is p
 | `shape.cut` | Cut corners: cut along each wall | m | `0` |
 | `shape.cutAt` | Cut corners: which | `all` All four; `front` The two at the front; `rear` The two at the rear; `left` The two on the left; `right` The two on the right; `frontLeft` Front left; `frontRight` Front right; `rearLeft` Rear left; `rearRight` Rear right | `all` |
 
+**`shape.notches`**: Notches of some floors only, one row each (shape.type 'L' or 'U'). On the storeys a row names they stand in for the shape's own notch, each placed on that storey's outline.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `floors` | Storeys, such as "2-3" | text |
+| `side` | The side it is open to | `street`; `rear`; `left`; `right` |
+| `width` | Width along that side | m |
+| `depth` | Depth into the floor | m |
+| `at` | Where it starts, from the floor's left or front end (blank = centred) | m |
+
 Rarely changed, by name and default: `shape.placedAt` (blank), `shape.at` (blank).
 
 ## Roof (`roof`)

@@ -2837,6 +2837,36 @@
     ]
    }
   },
+  "shape.notches": {
+   "about": "Notches of some floors only, one row each (shape.type 'L' or 'U'). On the storeys a row names they stand in for the shape's own notch, each placed on that storey's outline.",
+   "fields": {
+    "floors": [
+     "Storeys, such as \"2-3\"",
+     ""
+    ],
+    "side": [
+     "The side it is open to",
+     [
+      "street",
+      "rear",
+      "left",
+      "right"
+     ]
+    ],
+    "width": [
+     "Width along that side",
+     "m"
+    ],
+    "depth": [
+     "Depth into the floor",
+     "m"
+    ],
+    "at": [
+     "Where it starts, from the floor's left or front end (blank = centred)",
+     "m"
+    ]
+   }
+  },
   "wall.fins": {
    "about": "Metal fins on the outside walls, one row a kind. They are over the walls, whose own areas and cost don't move. The engine adds none by itself.",
    "fields": {

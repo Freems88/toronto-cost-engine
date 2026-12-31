@@ -646,7 +646,7 @@ const BFSite = (() => {
     if (copy.site) delete copy.site.parcel;
     for (const k of ['neighbourHeight', 'beyondLotLine', 'bays', 'balconies', 'partyShare']) if (copy[k]) copy[k] = swap(copy[k]);
     if (Array.isArray(copy.stepbacks)) copy.stepbacks = copy.stepbacks.map(swap);
-    if (copy.shape) copy.shape = { ...copy.shape, ...(copy.shape.corner ? { corner: flip(copy.shape.corner) } : {}), ...(copy.shape.side ? { side: flip(copy.shape.side) } : {}) };
+    if (copy.shape) copy.shape = { ...copy.shape, ...(copy.shape.corner ? { corner: flip(copy.shape.corner) } : {}), ...(copy.shape.side ? { side: flip(copy.shape.side) } : {}), ...((copy.shape.notches || []).length ? { notches: copy.shape.notches.map((r) => ({ ...r, side: flip(r.side) })) } : {}) };
     if (copy.porches) copy.porches = { ...copy.porches, ...(copy.porches.streetAlign ? { streetAlign: flip(copy.porches.streetAlign) } : {}), ...(copy.porches.rearAlign ? { rearAlign: flip(copy.porches.rearAlign) } : {}) };
     copy.setbacks = { ...sb, left: 0, right: sb.left };
     copy.sides = { ...sd, left: 'party', right: sd.left };

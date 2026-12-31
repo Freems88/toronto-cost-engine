@@ -23,7 +23,7 @@ const BuiltForm = (() => {
     sides: { left: 'party', right: 'party' },
     partyShare: { left: 1, right: 1 },
     neighbourHeight: { left: null, right: null },
-    shape: { type: 'rect', corner: 'rearRight', side: 'rear', width: 0, depth: 0, fromStorey: 1, placedAt: null, throughFrom: null, at: null, taperLeft: 0, taperRight: 0, cut: 0, cutAt: 'all' },
+    shape: { type: 'rect', corner: 'rearRight', side: 'rear', width: 0, depth: 0, fromStorey: 1, placedAt: null, throughFrom: null, at: null, notches: [], taperLeft: 0, taperRight: 0, cut: 0, cutAt: 'all' },
     stepbacks: [],
     plateCap: { area: 0, podium: 0 },
     floors: { basement: 0, commercial: 0, residential: 5 },
