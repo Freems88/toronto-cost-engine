@@ -116,7 +116,7 @@ const BFBalconies = (() => {
         if (!allowedEdge(e)) return;
         const L = e.len;
         let nb = nbBy[ei] || 0;
-        const items = (kBy[ei] || []).map((g) => ({ type: g.type, w: g.w, d: g.d, ...(g.gallery ? { gallery: true, guard: g.guard } : {}) }));
+        const items = (kBy[ei] || []).map((g) => ({ type: g.type, w: g.w, d: g.d, ...(g.gallery ? { gallery: true } : {}), ...(g.guard && g.type === 'projecting' ? { guard: g.guard } : {}) }));
         if (nb * p.bays.width > L + EPS) {
           warnings.push(`${fl.label} ${face}: ${nb} bays don't fit in ${n2(L)} m; capped`);
           nb = Math.floor(L / p.bays.width);
@@ -142,7 +142,7 @@ const BFBalconies = (() => {
         const er = e.r, coord = n2(e.coord);
         const push = (it, center) => {
           if (it.type === 'juliette') juliettes++;
-          fl.balconies.push({ face, edge: ei, er, center, key: `${face}|${coord}|${n2(center)}`, type: it.type, w: it.w, d: it.d, ...(it.gallery ? { gallery: true, guard: it.guard } : {}), box: boxOf(er, face, center, it) });
+          fl.balconies.push({ face, edge: ei, er, center, key: `${face}|${coord}|${n2(center)}`, type: it.type, w: it.w, d: it.d, ...(it.gallery ? { gallery: true } : {}), ...(it.guard ? { guard: it.guard } : {}), box: boxOf(er, face, center, it) });
         };
         const bay = (center, n) => fl.bays.push({ face, edge: ei, er, n, center, key: `${face}|${coord}|${n2(center)}`, box: bayBox(er, face, center, p.bays.width, p.bays.projection) });
         const pe = e.outer ? porchEnd(face) : null;
