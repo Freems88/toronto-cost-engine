@@ -1,5 +1,5 @@
 const BFRollUp = (() => {
-  const { USES } = require('./uses.js');
+  const { USES } = typeof module !== 'undefined' && typeof require === 'function' ? require('./uses.js') : BFUses;
   const r0 = Math.round, r1 = (v) => Math.round(v * 10) / 10;
   const FLOOR = [
     ['homes', 'Homes', true], ['let', 'Leased and community space', true], ['support', 'Shared dining and support rooms (supportive housing)', true],
@@ -87,6 +87,35 @@ const BFRollUp = (() => {
     ['Z10', 'General conditions', '', null],
   ];
   const level2 = (code) => (code === 'A40' ? 'A10' : code === 'B1015p' ? 'C20' : code === 'G35' ? 'G30' : /^F104/.test(code) ? 'F104' : /^D1090[sp]$/.test(code) ? 'D109s' : code === 'D1090c' ? 'D109c' : code.slice(0, 3));
+  const LEVEL1 = { A: 'Substructure', B: 'Shell', C: 'Interiors', D: 'Services', E: 'Equipment & furnishings', F: 'Special construction & demolition', G: 'Building sitework', Z: 'General' };
+  const LEVEL3 = {
+    A1010: 'Standard foundations', A1020: 'Special foundations', A1030: 'Slab on grade', A2010: 'Basement excavation', A2020: 'Basement walls',
+    B1010: 'Floor construction', B1020: 'Roof construction', B2010: 'Exterior walls', B2020: 'Exterior windows', B2030: 'Exterior doors', B3010: 'Roof coverings', B3020: 'Roof openings',
+    C1010: 'Partitions', C1020: 'Interior doors', C1030: 'Fittings', C3010: 'Wall finishes', C3020: 'Floor finishes', C3030: 'Ceiling finishes',
+    D1090: 'Other conveying systems', E1010: 'Commercial equipment', E1090: 'Other equipment', E2010: 'Fixed furnishings', F1040: 'Special facilities',
+  };
+  const level3 = (code) => (code === 'A20' ? 'A2020' : /^[A-Z]\d{4}/.test(code) ? `${code.slice(0, 4)}0` : null);
+  function treeOf(elements, q, floors) {
+    const cost = (list) => list.reduce((a, e) => a + (e.cost || 0), 0), leaf = (element) => ({ element });
+    const groups = LEVEL2.map(([key, name, unit, qtyOf]) => {
+      const list = elements.filter((e) => level2(e.code) === key);
+      if (!list.length) return null;
+      if (list.length === 1 && list[0].code === key) return { letter: key[0], cost: cost(list), elements: list, node: leaf(list[0]) };
+      const parent = (e) => (key.length === 3 && e.code[0] === key[0] ? level3(e.code) : null), done = new Set(), children = [];
+      for (const e of list) {
+        const p = parent(e), mates = p ? list.filter((x) => parent(x) === p) : [e];
+        if (mates.length === 1 || mates.length === list.length) { children.push(leaf(e)); continue; }
+        if (done.has(p)) continue;
+        done.add(p); children.push({ id: `${key}/${p}`, code: p, name: LEVEL3[p], level: 3, cost: cost(mates), elements: mates, children: mates.map(leaf) });
+      }
+      const mixed = key === 'E20' && list.some((e) => e.code !== 'E2010b'), qty = qtyOf && !mixed ? qtyOf(q, floors) : null;
+      return { letter: key[0], cost: cost(list), elements: list, node: { id: key, code: { D109s: 'D1090', D109c: 'D1090', F104: 'F1040' }[key] || key, name: mixed ? 'Furnishings' : name, level: 2, cost: cost(list), elements: list, children, qty: qty > 0 ? qty : null, unit } };
+    }).filter(Boolean);
+    return Object.entries(LEVEL1).map(([code, name]) => {
+      const mine = groups.filter((g) => g.letter === code), list = mine.flatMap((g) => g.elements);
+      return { id: code, code, name, level: 1, cost: cost(list), elements: list, children: mine.map((g) => g.node) };
+    }).filter((g) => g.children.length);
+  }
   const PACKAGE_MEASURE = {
     forming: ['m² of formwork', () => true], placing: ['m³ of concrete placed', (c) => c.key !== 'B1010pm.pumping'], finishing: ['m² of concrete finished', () => true], breaks: ['m of thermal break', () => true],
     readymix: ['m³ of concrete', (c) => c.unit === 'm3' && !/^B1010hs\./.test(c.key)],
@@ -125,6 +154,6 @@ const BFRollUp = (() => {
       counts: { baths: room('fullBath') + room('powder'), kitchens: room('kitchen') + room('kitchenette') + ((p.shared || {}).kitchens || 0), stairsInside: r.egress.stairs, stairsOutside: p.egress.exteriorStair ? 1 : 0, elevators: p.core.elevators || 0 },
       lotArea: r1(p.site.frontage * p.site.depth), ownRates, model: modelOf(p) };
   }
-  return { FLOOR, PRIMARY, floorGroup, floorOf, floorAboveOf, COST, costGroup, costOf, footprintOf, aboveGradeOf, LEVEL2, level2, PACKAGE_MEASURE, FORMING, sheetPackage, sheetOf, modelOf, detailOf };
+  return { FLOOR, PRIMARY, floorGroup, floorOf, floorAboveOf, COST, costGroup, costOf, footprintOf, aboveGradeOf, LEVEL2, level2, LEVEL1, LEVEL3, level3, treeOf, PACKAGE_MEASURE, FORMING, sheetPackage, sheetOf, modelOf, detailOf };
 })();
 if (typeof module !== 'undefined') module.exports = BFRollUp;

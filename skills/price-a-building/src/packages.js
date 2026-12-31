@@ -50,6 +50,20 @@ const PackageEditor = (() => {
     return c;
   }
 
+  const DIVISIONS = { 1: 'General requirements', 2: 'Existing conditions', 3: 'Concrete', 4: 'Masonry', 5: 'Metals', 6: 'Wood, plastics and composites', 7: 'Thermal and moisture protection',
+    8: 'Openings', 9: 'Finishes', 10: 'Specialties', 11: 'Equipment', 12: 'Furnishings', 13: 'Special construction', 14: 'Conveying equipment', 21: 'Fire suppression', 22: 'Plumbing', 23: 'HVAC',
+    25: 'Integrated automation', 26: 'Electrical', 27: 'Communications', 28: 'Electronic safety and security', 31: 'Earthwork', 32: 'Exterior improvements', 33: 'Utilities' };
+  function byDivision(packages) {
+    const divOf = (p) => (/^\d+/.test(p.mf || '') ? parseInt(String(p.mf).slice(0, 2), 10) : null), out = [], sum = (list, k) => list.reduce((a, p) => a + (p[k] || 0), 0);
+    for (const p of packages) {
+      const n = divOf(p), mates = n == null ? [p] : packages.filter((x) => divOf(x) === n);
+      if (mates.length === 1) { out.push({ package: p }); continue; }
+      if (mates[0] !== p) continue;
+      const mf = String(n).padStart(2, '0');
+      out.push({ id: mf, mf, name: DIVISIONS[n] || `Division ${mf}`, packages: mates, cost: sum(mates, 'cost'), inScope: sum(mates, 'inScope'), pricedCount: sum(mates, 'pricedCount') });
+    }
+    return out;
+  }
   function addPackage(template, name, mf = '') {
     if (!String(name || '').trim()) throw new Error('A package needs a name');
     const c = norm(template);
@@ -134,7 +148,7 @@ const PackageEditor = (() => {
     return norm(o.template);
   }
 
-  return { STATUSES, STATUS_LABEL, copy, rename, tradePackage, packageOf, moveTrade, moveItem, addPackage, renamePackage,
+  return { DIVISIONS, byDivision, STATUSES, STATUS_LABEL, copy, rename, tradePackage, packageOf, moveTrade, moveItem, addPackage, renamePackage,
     removePackage, setScope, validate, checklist, scopeCsv, serialize, parse };
 })();
 

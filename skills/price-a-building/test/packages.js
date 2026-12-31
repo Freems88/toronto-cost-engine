@@ -89,6 +89,16 @@ eq(csv[0], 'Package,Division,Status,Item,Element,Quantity,Unit,Note', 'scope she
 ok(csv.some((l) => l.startsWith('Cladding & soffits,07,Excluded,Cladding and sub-framing (mixed / not chosen),') && l.endsWith(',m2,Owner-supplied panels')), 'excluded item on the scope sheet');
 eq(csv.length - 2, c4.componentCount, 'one scope sheet line per item (header and final newline aside)');
 
+{
+  const pk = (id, mf, cost, inScope = cost) => ({ id, mf, cost, inScope, pricedCount: 1 });
+  const g = PE.byDivision([pk('forming', '03', 100), pk('rebar', '03 20', 40, 0), pk('masonry', '04', 25), pk('odd', '', 5)]);
+  eq(g.length, 3, 'one division, two packages alone');
+  eq([g[0].mf, g[0].name, g[0].cost, g[0].inScope, g[0].packages.length].join('|'), '03|Concrete|140|100|2', 'division 03 adds up');
+  eq(g[1].package.id + g[2].package.id, 'masonryodd', 'alone in its division, or without one');
+  const T = require('../data/packages/toronto-draft.js').packages, all = PE.byDivision(T);
+  eq(all.flatMap((x) => (x.package ? [x.package] : x.packages)).map((x) => x.id).sort().join(), T.map((x) => x.id).sort().join(), 'each package once');
+  ok(T.every((x) => PE.DIVISIONS[+x.mf]), 'every division has a title');
+}
 const t6 = PE.addPackage(mine, 'Building envelope (single source)', '07');
 const added = t6.packages[t6.packages.length - 1];
 eq([added.id, added.trades], ['building-envelope-single-source', []], 'new package starts empty');
