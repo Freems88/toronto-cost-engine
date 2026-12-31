@@ -918,6 +918,11 @@
    "label": "Floor held on beams over open ground",
    "unit": "m2"
   },
+  "extras.openTerraces": {
+   "default": 0,
+   "label": "Terraces on their own slab over open ground",
+   "unit": "m2"
+  },
   "extras.retainingWalls": {
    "default": 0,
    "label": "Retaining walls outside (face)",
@@ -2862,7 +2867,7 @@
    }
   },
   "structure.canopies": {
-   "about": "Drawing only: flat roofs on columns outside the walls. Their cost is extras.canopies, by area.",
+   "about": "Drawing only: flat roofs on columns outside the walls. Their cost is extras.canopies, by area, or extras.openTerraces for a terrace.",
    "fields": {
     "x": [
      "From the left lot line",

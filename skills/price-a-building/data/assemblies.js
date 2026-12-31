@@ -878,6 +878,9 @@ const ASSEMBLIES = {
     };
   })(),
   B1013: concreteSlab('Balcony slab', (p) => p.structure.slabThickness, 'balconyEdgeArea', 'balconyArea'),
+  B1013o: { name: 'Terrace on its own slab', components: [...concreteSlab('', (p) => p.structure.slabThickness).components,
+    { id: 'membrane', name: 'Waterproofing membrane', unit: 'm2', factor: 1, trade: 'roofing' }, { id: 'pavers', name: 'Pavers on pedestals', unit: 'm2', factor: 1, trade: 'pavers' },
+    { id: 'soffit', name: 'Soffit finish (paint or panel)', unit: 'm2', factor: 1, trade: 'cladding' }] },
   A40: {
     name: 'Slab on grade',
     components: [

@@ -1225,6 +1225,9 @@ const RATE_SET = {
     "B1013.edge": {
      "rate": 148
     },
+    "B1013o.form": {
+     "rate": 148
+    },
     "B1020d.form": {
      "fixed": 148
     },
@@ -1689,6 +1692,26 @@ const RATE_SET = {
    "rate": 150,
    "low": 90,
    "high": 220,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B1013o.membrane": {
+   "rate": 262,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B1013o.pavers": {
+   "rate": 352,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B1013o.soffit": {
+   "rate": 90,
+   "low": 40,
+   "high": 160,
    "unit": "m2",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"

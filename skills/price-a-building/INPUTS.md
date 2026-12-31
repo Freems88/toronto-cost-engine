@@ -495,6 +495,7 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.escalators` | Escalators (flights; a pair is 2) | count | `0` |
 | `extras.elevatorStops` | Stops of other elevators (bikes, garage, shops) | count | `0` |
 | `extras.openFloorBeams` | Floor held on beams over open ground | m² | `0` |
+| `extras.openTerraces` | Terraces on their own slab over open ground | m² | `0` |
 | `extras.retainingWalls` | Retaining walls outside (face) | m² | `0` |
 | `extras.underpinning` | Underpinning of old walls that stay | m² | `0` |
 | `extras.slidingEntrances` | Automatic sliding entrances, besides the doors counted | count | `0` |
@@ -681,7 +682,7 @@ Turns areas into the units trades price in: m³ of ready-mix and placing, m² of
 | `floor` | Storey they stand on, such as L3 (the ground floor if left out) | text |
 | `at` | Drawing only: where each one stands, [from the left lot line, from the front], one pair for each, m | text |
 
-**`structure.canopies`**: Drawing only: flat roofs on columns outside the walls. Their cost is extras.canopies, by area.
+**`structure.canopies`**: Drawing only: flat roofs on columns outside the walls. Their cost is extras.canopies, by area, or extras.openTerraces for a terrace.
 
 | Field | What it is | Unit or choices |
 | --- | --- | --- |

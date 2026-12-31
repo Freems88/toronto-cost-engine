@@ -71,7 +71,7 @@ const BFQuantities = (() => {
       evReadyStalls: mob.ev, eBikeOutlets: mob.eBike,
       pitStackerSpaces: +p.parking.pitStackers || 0, puzzleStackerSpaces: +p.parking.puzzleStackers || 0, carElevators: +p.parking.carElevators || 0,
       greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), escalators: X('escalators'), underpinningArea: X('underpinning'), otherElevatorStops: X('elevatorStops'),
-      openFloorBeamArea: X('openFloorBeams'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), slidingEntrances: X('slidingEntrances'), revolvingDoors: X('revolvingDoors'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
+      openFloorBeamArea: X('openFloorBeams'), openTerraceArea: X('openTerraces'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), slidingEntrances: X('slidingEntrances'), revolvingDoors: X('revolvingDoors'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), outbuildingArea: X('outbuildings'),
       commercialKitchens: X('commercialKitchens'), pools: X('pools'), massDamperWeight: X('massDamper'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
       storageLockers: X('storageLockers'), balconyDividers: X('balconyDividers'),
       balconyDividerLength: X('balconyDividers') * balconyDepth(surfaces), blindHomes: X('blinds'),
@@ -312,7 +312,7 @@ const BFQuantities = (() => {
       const slabsBelow = sumS((s) => (s.tag === 'floorSlab' || s.tag === 'gradeSlab') && s.structure === 'concrete' && (s.tag === 'gradeSlab' || fromBelow.has(s.floor)), 'volume');
       const below = Q.foundationConcrete + Q.basementColumnConcrete + Q.basementWallArea * S.basementWallThickness + Q.groundSlabArea * S.slabOnGradeThickness + slabsBelow
         + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow + Q.beamConcreteBelow;
-      const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + Q.balconyArea * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
+      const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + (Q.balconyArea + Q.openTerraceArea) * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)
         + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete + Q.outriggerConcrete
         + Q.beamConcrete - Q.beamConcreteBelow + Q.crownWallConcrete;

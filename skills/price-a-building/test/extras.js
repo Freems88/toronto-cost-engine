@@ -14,7 +14,7 @@ const LINES = [['underpinning', 'A2010u', 10, 16000], ['greenRoof', 'B3010gr', 1
   ['elevatorStops', 'D10e', 3, 120000], ['solarPanels', 'D50pv', 100, 50000], ['commercialKitchens', 'E1093', 1, 200000], ['pools', 'F104p', 1, 400000],
   ['outbuildings', 'F104s', 25, 30000], ['retainingWalls', 'G20rw', 30, 15000], ['windowWells', 'G20ww', 4, 10000], ['skylights', 'B3020', 2, 9000], ['slidingEntrances', 'B2030s', 2, 50000], ['revolvingDoors', 'B2030r', 1, 140000], ['storageLockers', 'C1030l', 10, 7000], ['balconyDividers', 'B2015d', 5, 6000], ['blinds', 'E2010w', 20, 18000], ['dormers', 'B3010dm', 1, 30000], ['ramps', 'G20rp', 50, 20000], ['canopies', 'B3010c', 6, 17100], ['massDamper', 'B1010td', 10, 120000],
   ['movedHouse', 'F10hm', 100, 540000], ['keptHouse', 'F10hk', 200, 500000]];
-ok(LINES.length + 1 === Object.keys(BF.DEFAULTS.extras).length, 'every extra has a line here');
+ok(LINES.length + 2 === Object.keys(BF.DEFAULTS.extras).length, 'every extra has a line here');
 for (const [, code] of LINES) near(row(base, code), 0, `${code}: nothing unless entered`);
 const all = run({ extras: Object.fromEntries(LINES.map(([k, , n]) => [k, n])) }), c = cost(all);
 for (const [k, code, , $] of LINES) near(row(c, code), $, `${k}: ${code}`);
@@ -44,6 +44,15 @@ const neg = run({ extras: { greenRoof: -5 } }); ok(neg.quantities.greenRoofArea 
   ok(v.posts[0].round && v.posts[0].z0 === 0 && v.posts[0].z1 === 6 && v.posts[6].x === -6 && v.posts[6].y === 3 && v.posts[6].depth === 0.5 && v.posts[6].z1 === 4, 'each at its place, its own size and height');
   ok(run({ structure: { openColumns: [{ ...rows[0], at: [[1, 1]] }] } }).inputIssues.length === 1 && run({ structure: { canopies: [{ x: 1 }] } }).inputIssues.length === 1, 'one place for five columns, or a canopy with no size, is reported');
   const badRow = run({ structure: { openColumns: [{ count: 2.5, round: 1, height: 3 }, rows[0]] } }); ok(badRow.inputIssues.length === 1 && Math.abs(badRow.quantities.aboveColumnConcrete - plain.quantities.aboveColumnConcrete - 33.93) < 0.01, 'half a column is left out and said');
+}
+
+{
+  const w = run({ extras: { openTerraces: 50 }, balconies: { rows: [{ floors: '3', face: 'street', type: 'projecting', count: 1, width: 3, depth: 1.5 }] } }), line = cost(w).elements.find((e) => e.code === 'B1013o'), item = (id) => line.components.find((x) => x.id === id);
+  const v = run({ extras: { openTerraces: 50 } }), of = (code, id) => cost(w).elements.find((e) => e.code === code).components.find((x) => x.id === id).rate;
+  near(item('supply').qty, 10, 'concrete: 50 × 0.2'); near(item('form').qty, 53, 'forms: 50, with the 6% of extras'); near(item('pavers').qty, 50, 'pavers');
+  for (const [id, code, as] of [['form', 'B1013', 'form'], ['supply', 'B1013', 'supply'], ['membrane', 'B3010t', 'membrane'], ['pavers', 'B3010t', 'pavers'], ['soffit', 'B2016b', 'finish']]) near(item(id).rate, of(code, as), `${id} at ${code}'s rate`);
+  near(v.quantities.concretePlacedAbove - plain.quantities.concretePlacedAbove, 10, 'placed above grade'); ok(v.quantities.gea === plain.quantities.gea && v.quantities.balconyArea === plain.quantities.balconyArea, 'no floor area and no balcony moves');
+  near(row(base, 'B1013o'), 0, 'nothing unless entered');
 }
 
 {

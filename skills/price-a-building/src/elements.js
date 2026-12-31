@@ -89,6 +89,7 @@ const Elements = (() => {
     { code: 'B1013', name: 'Balcony floors',            unit: 'm2', driver: 'balconyArea', trade: 'concrete' },
     { code: 'B1013w',name: 'Balcony decks over interior (waterproofing)', unit: 'm2', driver: 'balconyOverInteriorArea', trade: 'roofing' },
     { code: 'B1013t',name: 'Balcony slab thermal breaks', unit: 'm', driver: 'balconyThermalBreakLength', trade: 'concrete' },
+    { code: 'B1013o',name: 'Terraces on their own slab over open ground (slab, waterproofing, pavers, finished underside)', unit: 'm2', driver: 'openTerraceArea', trade: 'concrete' },
     { code: 'B2015', name: 'Balcony guards & rails',    unit: 'm',  driver: 'balconyGuardLength', trade: 'railings' },
     { code: 'B2015t', name: 'Terrace and roof guards (glass)', unit: 'm', driver: 'terraceGuardLength', trade: 'railings' },
     { code: 'B1013p', name: 'Porches (steel frame and deck with concrete topping, posts and footings)', unit: 'm2', driver: 'porchArea', trade: 'misc-metals' },
