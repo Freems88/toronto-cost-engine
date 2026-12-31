@@ -38,6 +38,11 @@ const neg = run({ extras: { greenRoof: -5 } }); ok(neg.quantities.greenRoofArea 
   near(d('aboveColumnFormwork'), 137.1, 'forms: 30 m × π × 1.2 = 113.10, and 8 m × 2 × 1.5 = 24'); near(d('aboveColumnCount'), 7, 'seven more'); near(d('aboveColumnLength'), 38, '30 + 8 m');
   for (const k of ['gea', 'concreteFloorVolume', 'coreWallArea', 'extWallArea']) ok(w.quantities[k] === plain.quantities[k], `${k} does not move`);
   ok(row(cost(w), 'B1010k') > row(base, 'B1010k'), 'priced with the columns above grade'); ok(w.concreteWork.working.filter((x) => /standing outside/.test(x)).length === 2, 'in the working');
+  const placed = [{ ...rows[0], at: [[-3, 1], [-3, 3], [-3, 5], [-3, 7], [-3, 9]] }, { ...rows[1], at: [[-6, 1], [-6, 3]] }], v = run({ structure: { openColumns: placed, canopies: [{ x: -7, y: 0, width: 5, depth: 10, top: 6.3 }] } });
+  ok(JSON.stringify(v.quantities) === JSON.stringify(w.quantities) && cost(v).total === cost(w).total, 'places and canopies change no quantity and no cost');
+  ok(w.posts.length === 0 && v.posts.length === 7 && v.canopies.length === 1, 'drawn only where a place is given');
+  ok(v.posts[0].round && v.posts[0].z0 === 0 && v.posts[0].z1 === 6 && v.posts[6].x === -6 && v.posts[6].y === 3 && v.posts[6].depth === 0.5 && v.posts[6].z1 === 4, 'each at its place, its own size and height');
+  ok(run({ structure: { openColumns: [{ ...rows[0], at: [[1, 1]] }] } }).inputIssues.length === 1 && run({ structure: { canopies: [{ x: 1 }] } }).inputIssues.length === 1, 'one place for five columns, or a canopy with no size, is reported');
   const badRow = run({ structure: { openColumns: [{ count: 2.5, round: 1, height: 3 }, rows[0]] } }); ok(badRow.inputIssues.length === 1 && Math.abs(badRow.quantities.aboveColumnConcrete - plain.quantities.aboveColumnConcrete - 33.93) < 0.01, 'half a column is left out and said');
 }
 

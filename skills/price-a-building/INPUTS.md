@@ -678,7 +678,19 @@ Turns areas into the units trades price in: m³ of ready-mix and placing, m² of
 | `width` | Width | m |
 | `depth` | Depth | m |
 | `round` | Diameter, if round | m |
-| `floor` | Storey they stand on | count |
+| `floor` | Storey they stand on, such as L3 (the ground floor if left out) | text |
+| `at` | Drawing only: where each one stands, [from the left lot line, from the front], one pair for each, m | text |
+
+**`structure.canopies`**: Drawing only: flat roofs on columns outside the walls. Their cost is extras.canopies, by area.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `x` | From the left lot line | m |
+| `y` | From the front lot line | m |
+| `width` | Width | m |
+| `depth` | Depth | m |
+| `top` | Top, above grade | m |
+| `thick` | Thickness (0.3 if left out) | m |
 
 **`structure.beams`**: Concrete beams under the slabs, one row a floor or a kind: the formed area and concrete of a takeoff, or the beams' own size. The engine counts none by itself.
 

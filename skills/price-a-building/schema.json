@@ -2852,8 +2852,41 @@
      "m"
     ],
     "floor": [
-     "Storey they stand on",
-     "n"
+     "Storey they stand on, such as L3 (the ground floor if left out)",
+     ""
+    ],
+    "at": [
+     "Drawing only: where each one stands, [from the left lot line, from the front], one pair for each, m",
+     ""
+    ]
+   }
+  },
+  "structure.canopies": {
+   "about": "Drawing only: flat roofs on columns outside the walls. Their cost is extras.canopies, by area.",
+   "fields": {
+    "x": [
+     "From the left lot line",
+     "m"
+    ],
+    "y": [
+     "From the front lot line",
+     "m"
+    ],
+    "width": [
+     "Width",
+     "m"
+    ],
+    "depth": [
+     "Depth",
+     "m"
+    ],
+    "top": [
+     "Top, above grade",
+     "m"
+    ],
+    "thick": [
+     "Thickness (0.3 if left out)",
+     "m"
     ]
    }
   },

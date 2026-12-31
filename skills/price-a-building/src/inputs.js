@@ -326,12 +326,18 @@ const BFInputs = (() => {
     const OC = p.structure && p.structure.openColumns;
     if (OC != null) {
       const more = (v) => toNumber(v) > 0;
-      const okCol = (r) => isObj(r) && Number.isInteger(toNumber(r.count)) && more(r.count) && more(r.height) && (r.round != null ? more(r.round) : more(r.width) && more(r.depth));
+      const okCol = (r) => isObj(r) && Number.isInteger(toNumber(r.count)) && more(r.count) && more(r.height) && (r.round != null ? more(r.round) : more(r.width) && more(r.depth)) &&
+        (r.at == null || (Array.isArray(r.at) && r.at.length === toNumber(r.count) && r.at.every((q) => Array.isArray(q) && q.length === 2 && q.every((v) => Number.isFinite(toNumber(v))))));
       if (!Array.isArray(OC)) { E.report(['structure', 'openColumns'], OC, 'Columns standing outside', '', { value: undefined, kind: 'notGroup', problem: `${quote(OC)} is not a list of columns` }); E.set(['structure', 'openColumns'], []); }
       else if (!OC.every(okCol)) {
-        OC.forEach((r, i) => { if (!okCol(r)) E.report(['structure', 'openColumns', i], r, `Columns standing outside, row ${i + 1}`, '', { value: undefined, kind: 'notGroup', problem: 'needs a whole count, a height and a size' }); });
+        OC.forEach((r, i) => { if (!okCol(r)) E.report(['structure', 'openColumns', i], r, `Columns standing outside, row ${i + 1}`, '', { value: undefined, kind: 'notGroup', problem: 'needs a whole count, a height and a size, and a place for each one if places are given' }); });
         E.set(['structure', 'openColumns'], OC.filter(okCol));
       }
+    }
+    const CN = p.structure && p.structure.canopies;
+    if (CN != null) {
+      const okRoof = (r) => isObj(r) && ['x', 'y'].every((k) => Number.isFinite(toNumber(r[k]))) && ['width', 'depth', 'top'].every((k) => toNumber(r[k]) > 0) && (r.thick == null || toNumber(r.thick) > 0);
+      if (!Array.isArray(CN) || !CN.every(okRoof)) { E.report(['structure', 'canopies'], CN, 'Canopies drawn', '', { value: undefined, kind: 'notGroup', problem: 'each needs x, y, width, depth and top' }); E.set(['structure', 'canopies'], Array.isArray(CN) ? CN.filter(okRoof) : []); }
     }
     const rowsOf = (path, what, good, why) => {
       const R = path.reduce((o, k) => (o ? o[k] : o), p);

@@ -245,7 +245,17 @@ const BFProjections = (() => {
     return out;
   }
 
-  return { bayCovers, balconies, overhangs, porches, homeStairs, posts };
+  function drawnColumns({ p, stack }) {
+    return (p.structure.openColumns || []).flatMap((r) => {
+      const on = stack.find((fl) => fl.label === r.floor), z0 = on && on.type !== 'basement' ? on.z0 : 0;
+      return (r.at || []).map(([x, y]) => {
+        const over = stack.find((fl) => fl.z0 > z0 + EPS && insideOf(fl, x, y));
+        return { x: +x, y: +y, ...(r.round ? { size: +r.round, round: true } : { width: +r.width, depth: +r.depth }), z0, z1: over ? over.z0 : z0 + +r.height };
+      });
+    });
+  }
+
+  return { bayCovers, balconies, overhangs, porches, homeStairs, posts, drawnColumns };
 })();
 
 if (typeof module !== 'undefined') module.exports = BFProjections;
