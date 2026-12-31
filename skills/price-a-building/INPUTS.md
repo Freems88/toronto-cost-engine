@@ -356,6 +356,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `share` | Share of that wall (blank = all) | share, 0 to 1 |
 | `cladding` | Cladding | `mixed`; `brick`; `stone`; `metalPanel`; `metalSiding`; `precast`; `stucco`; `fibreCement`; `none`; `kept` |
 | `backup` | Backup wall | `steelStud`; `block`; `woodStud`; `none`; `icf` |
+| `between` | Beside window wall: share of the solid part that is this cladding, the rest the system's panels (blank = the building's claddedShare) | share, 0 to 1 |
 
 **`wall.extra`**: Outside wall the modelled outline leaves out (jogs, recesses, stair towers).
 
@@ -508,6 +509,8 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.blinds` | Homes given window blinds | count | `0` |
 | `extras.windowWells` | Window wells | count | `0` |
 | `extras.ramps` | Ramps outside | m² | `0` |
+| `extras.playgrounds` | Playgrounds | m² | `0` |
+| `extras.sportCourts` | Outdoor sport courts | m² | `0` |
 | `extras.canopies` | Canopies over the doors | m² | `0` |
 | `extras.outbuildings` | Small separate sheds | m² | `0` |
 | `extras.commercialKitchens` | Commercial kitchens | count | `0` |

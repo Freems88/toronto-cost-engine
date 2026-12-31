@@ -978,6 +978,16 @@
    "label": "Ramps outside",
    "unit": "m2"
   },
+  "extras.playgrounds": {
+   "default": 0,
+   "label": "Playgrounds",
+   "unit": "m2"
+  },
+  "extras.sportCourts": {
+   "default": 0,
+   "label": "Outdoor sport courts",
+   "unit": "m2"
+  },
   "extras.canopies": {
    "default": 0,
    "label": "Canopies over the doors",
@@ -2698,6 +2708,10 @@
       "none",
       "icf"
      ]
+    ],
+    "between": [
+     "Beside window wall: share of the solid part that is this cladding, the rest the system's panels (blank = the building's claddedShare)",
+     "pct"
     ]
    }
   },

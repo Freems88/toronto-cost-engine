@@ -3721,6 +3721,22 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "G20pg.item": {
+   "rate": 600,
+   "low": 300,
+   "high": 1000,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "G20pc.item": {
+   "rate": 150,
+   "low": 80,
+   "high": 300,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "G20rp.item": {
    "rate": 400,
    "low": 200,

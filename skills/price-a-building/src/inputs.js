@@ -77,6 +77,7 @@ const BFInputs = (() => {
     'extras.greenRoof': ['Green roof', 'm2'], 'extras.roofScreens': ['Screens on the roof', 'm2'], 'extras.solarPanels': ['Solar panels', 'm2'],
     'extras.platformLifts': ['Platform lifts', '', count(100)], 'extras.escalators': ['Escalators', '', count(200)], 'extras.elevatorStops': ['Stops of other elevators', '', count()],
     'extras.openFloorBeams': ['Floor on beams over open ground', 'm2'], 'extras.openTerraces': ['Terraces on their own slab over open ground', 'm2'], 'extras.retainingWalls': ['Retaining walls outside', 'm2'],
+    'extras.playgrounds': ['Playgrounds', 'm2'], 'extras.sportCourts': ['Outdoor sport courts', 'm2'],
     'extras.underpinning': ['Underpinning of old walls', 'm2'], 'extras.slidingEntrances': ['Automatic sliding entrances', '', count()], 'extras.revolvingDoors': ['Revolving doors', '', count()], 'extras.skylights': ['Skylights', '', count()], 'extras.dormers': ['Dormers', '', count()], 'extras.storageLockers': ['Storage lockers', '', count()], 'extras.balconyDividers': ['Balcony dividers', '', count()], 'extras.blinds': ['Homes with window blinds', '', count()], 'extras.windowWells': ['Window wells', '', count()], 'extras.ramps': ['Ramps outside', 'm2'], 'extras.canopies': ['Canopies over the doors', 'm2'], 'extras.outbuildings': ['Small separate sheds', 'm2'],
     'extras.commercialKitchens': ['Commercial kitchens', '', count(100)], 'extras.pools': ['Pools', '', count(100)], 'extras.sloshTank': ['Water tank that steadies a tower', 'm3'], 'extras.massDamper': ['Steel weight that steadies a tower (t)', ''],
     'extras.movedHouse': ['Old house moved aside and back', 'm2'], 'extras.keptHouse': ['Old buildings kept and renewed', 'm2'],
@@ -371,7 +372,8 @@ const BFInputs = (() => {
           return false;
         });
         if (keep.length !== WF.length) E.set(['wall', 'faces'], keep);
-        keep.forEach((row, i) => { if (row.share != null) E.field(['wall', 'faces', i, 'share'], row.share, `Wall row ${WF.indexOf(row) + 1}, share`, { max: 1, def: 1 }); });
+        keep.forEach((row, i) => { if (row.share != null) E.field(['wall', 'faces', i, 'share'], row.share, `Wall row ${WF.indexOf(row) + 1}, share`, { max: 1, def: 1 });
+          if (row.between != null) E.field(['wall', 'faces', i, 'between'], row.between, `Wall row ${WF.indexOf(row) + 1}, cladding between window wall`, { max: 1, def: 1 }); });
       }
     }
     const HP = p.heritage && p.heritage.pieces;

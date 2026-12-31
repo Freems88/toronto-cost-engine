@@ -765,6 +765,10 @@ const ASSEMBLIES = {
     components: [{ id: 'item', name: 'Lines, stall numbers and arrows', unit: 'stall', factor: 1, trade: 'painting' }] },
   G20ww: { name: 'Window well',
     components: [{ id: 'item', name: 'Well, gravel, drain and cover', unit: 'no.', factor: 1, trade: 'landscape' }] },
+  G20pg: { name: 'Playground',
+    components: [{ id: 'item', name: 'Play equipment, soft surface and edging, over the paving', unit: 'm2', factor: 1, trade: 'landscape' }] },
+  G20pc: { name: 'Outdoor sport court',
+    components: [{ id: 'item', name: 'Sport surface, lines, hoops and court fence, over the paving', unit: 'm2', factor: 1, trade: 'landscape' }] },
   G20rp: { name: 'Ramp outside',
     components: [{ id: 'item', name: 'Concrete ramp on grade, curbs, drain and handrails', unit: 'm2', factor: 1, trade: 'landscape' }] },
   D1095e: {

@@ -213,6 +213,8 @@ const Elements = (() => {
     { code: 'B3010dm', name: 'Dormers, small and gabled, about 2.3 m wide each, with a window', unit: 'no.', driver: 'dormers', trade: 'framing-wood' },
     { code: 'G20ww', name: 'Window wells', unit: 'no.', driver: 'windowWells', trade: 'landscape' },
     { code: 'G20rp', name: 'Ramps outside', unit: 'm2', driver: 'rampArea', trade: 'landscape' },
+    { code: 'G20pg', name: 'Playgrounds (equipment and soft surface, over the paving)', unit: 'm2', driver: 'playgroundArea', trade: 'landscape' },
+    { code: 'G20pc', name: 'Outdoor sport courts (surface, lines, hoops and fence, over the paving)', unit: 'm2', driver: 'sportCourtArea', trade: 'landscape' },
     { code: 'F10hs', name: 'Kept heritage wall: temporary support, up and back down', unit: 'm2', driver: 'heritageWallArea', trade: 'heritage-support' },
     { code: 'F10hr', name: 'Kept heritage wall: restoration, windows and ties to the new structure', unit: 'm2', driver: 'heritageWallArea', trade: 'heritage-restoration' },
     { code: 'F10hp', name: 'Old roof that stays: repaired, reshingled and insulated (its sloped area)', unit: 'm2', driver: 'keptRoofArea', trade: 'heritage-restoration' },

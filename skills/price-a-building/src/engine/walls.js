@@ -231,7 +231,8 @@ const BFWalls = (() => {
   function claddingMix(p, floors, surfaces) {
     const W = p.wall, rows = (Array.isArray(W.faces) ? W.faces : []).map((r) => ({ face: r.face || null,
       storeys: r.floors == null || r.floors === '' ? null : storeysOf(r.floors),
-      share: r.share == null ? 1 : Math.min(1, Math.max(0, +r.share)), cladding: r.cladding, backup: r.backup || W.backup }));
+      share: r.share == null ? 1 : Math.min(1, Math.max(0, +r.share)), cladding: r.cladding, backup: r.backup || W.backup,
+      between: r.between == null || r.between === '' ? null : Math.min(1, Math.max(0, +r.between)) }));
     const raised = surfaces.filter((s) => s.tag === 'wall' && s.sub === 'basement above grade');
     if (!rows.length && !(raised.length && W.backup !== 'icf')) return null;
     const storey = Object.fromEntries(floors.map((f) => [f.label, f.storey]));
@@ -240,13 +241,14 @@ const BFWalls = (() => {
       for (const r of rows) {
         if ((r.face && r.face !== s.face) || (r.storeys && (s.floorType === 'basement' || !r.storeys.has(storey[s.floor])))) continue;
         const share = Math.min(left, r.share);
-        if (share > EPS) out.push({ cladding: r.cladding, backup: r.backup, share });
+        if (share > EPS) out.push({ cladding: r.cladding, backup: r.backup, share, between: r.between });
         left -= share;
       }
       if (left > EPS) out.push({ cladding: W.cladding, backup: W.backup, share: left });
       return s.foundation ? out.map((x) => (x.backup === 'icf' ? x : { ...x, backup: 'none' })) : out;
     };
     for (const s of raised) if (partsOf(s).sort((a, b) => b.share - a.share)[0].backup !== 'icf') s.foundation = true;
+    for (const s of surfaces) if (s.spandrel && rows.some((r) => r.between != null)) s.cladded = partsOf(s).reduce((a, x) => a + x.share * (x.between ?? s.cladded), 0);
     const mix = (test, measure = 'area', part = () => 1) => {
       const by = new Map(); let sum = 0;
       for (const s of surfaces) if (test(s)) for (const x of partsOf(s)) {
