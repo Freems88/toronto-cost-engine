@@ -27,20 +27,26 @@ const BFAsDrawn = (() => {
     return { ...params, ...wall, ...stops };
   }
 
-  const GARAGE_HALL = 35, PARKED = 0.4;
+  const GARAGE_HALL = 35, PARKED = 0.4, ROOM_HALL = 0.095;
   const parkingOf = (r) => r.floors.reduce((a, f) => a + f.uses.filter((u) => u.use === 'parking').reduce((b, u) => b + u.area, 0), 0);
   function garageHalls(params, halls = {}) {
     const BuiltForm = engine(), { DEFAULTS } = BuiltForm;
     const r = BuiltForm.compute(params), next = { ...params, useMix: { ...params.useMix } }, set = {}, seen = {};
+    const roomy = (params.egress || {}).regime === 'manual' && !r.floors.some((f) => f.type === 'basement' && f.uses.some((u) => u.use === 'parking'));
     for (const f of r.floors.filter((x) => x.type === 'basement' || halls[x.label] != null)) {
       const has = (use) => f.uses.filter((u) => u.use === use).reduce((a, u) => a + u.area, 0), was = f.parts.circulation;
       const key = (params.useMix || {})[f.label] ? f.label : f.type, rows = (params.useMix || {})[key];
-      if (!rows || (halls[f.label] == null && (has('parking') < PARKED * f.area || !was || rows.some((u) => u.use === 'residentialLobby' && u.area == null && u.share == null)))) continue;
-      const hall = halls[f.label] ?? (has('residentialLobby') ? 0 : Math.min(GARAGE_HALL, was));
+      const others = (rows || []).filter((u) => u.use !== 'residentialLobby'), rooms = roomy && f.type === 'basement' && others.length > 0;
+      const entered = ((params.allowances || {}).halls || {})[key] != null;
+      if (rooms && halls[f.label] == null && (!was || entered)) continue;
+      if (!rows || (!rooms && halls[f.label] == null && (has('parking') < PARKED * f.area || !was || rows.some((u) => u.use === 'residentialLobby' && u.area == null && u.share == null)))) continue;
+      const hall = halls[f.label] ?? (rooms ? ROOM_HALL * f.area : has('residentialLobby') ? 0 : Math.min(GARAGE_HALL, was));
       const net = 1 - ['stairs', 'elevators', 'circulation', 'risers', 'services'].reduce((a, k) => a + (f.parts[k] || 0), 0) / f.area, factor = net / (net + (was - hall) / f.area), at = JSON.stringify([factor.toFixed(9), hall]);
       if (seen[key] && seen[key] !== at) throw new Error(`the levels that share the uses of '${key}' differ: give ${f.label} its own row`);
       seen[key] = at;
-      next.useMix[key] = rows.map((u) => (u.area != null ? { ...u, area: u.area * factor } : u));
+      const open = others.some((u) => u.area == null), all = others.reduce((a, u) => a + (u.area || 0), 0);
+      next.useMix[key] = !rooms || open ? (rooms ? others : rows).map((u) => (u.area != null ? { ...u, area: u.area * factor } : u))
+        : others.map((u, i) => { const { area, ...row } = u; return i === others.length - 1 ? row : { ...row, area: area * f.area / all }; });
       set[key] = hall;
     }
     if (!Object.keys(set).length) return params;
@@ -49,7 +55,7 @@ const BFAsDrawn = (() => {
     return was && per ? { ...next, parking: { ...params.parking, areaPerStall: per * parkingOf(BuiltForm.compute(next)) / was } } : next;
   }
 
-  return { uses, coreRule, withCore, garageHalls, GARAGE_HALL, sum, r2 };
+  return { uses, coreRule, withCore, garageHalls, GARAGE_HALL, ROOM_HALL, sum, r2 };
 })();
 
 if (typeof module !== 'undefined') module.exports = BFAsDrawn;

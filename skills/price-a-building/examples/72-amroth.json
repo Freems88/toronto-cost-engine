@@ -59,11 +59,11 @@
    "basement": [
     {
      "use": "bikes",
-     "area": 75.9
+     "area": 78.136927
     },
     {
      "use": "mechanical",
-     "area": 98.33
+     "area": 101.227984
     },
     {
      "use": "storage"
@@ -101,7 +101,10 @@
    "regime": "manual"
   },
   "allowances": {
-   "circulation": 0.061
+   "circulation": 0.061,
+   "halls": {
+    "basement": 27
+   }
   },
   "structure": {
    "aboveGrade": "woodFrame",
@@ -246,6 +249,6 @@
  "expected": {
   "homes": 28,
   "floorArea": 2331,
-  "buildCost": 8061713
+  "buildCost": 8063940
  }
 }

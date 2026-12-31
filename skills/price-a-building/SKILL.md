@@ -74,7 +74,7 @@ Metres and square metres, to the outside face of the outside walls. Left and rig
 - `circulation` is the hall's share of a typical floor: hall m² ÷ floor m². The hall excludes stairs, elevators and shafts.
 - `homes` is the area of the homes on that floor, to the outside of the outside walls and the middle of the walls between homes. `rooms` are the others. `rest` is what fills any space left; without it, lobby.
 - Uses: `residential`, `residentialLobby`, `retail`, `office`, `amenity`, `loading`, `garbage`, `bikes`, `storage`, `mechanical`, `parking`. For a garage level, list its rooms and set `"rest": "parking"`.
-- `coreWall` is metres of stair and elevator wall on a typical floor, a shared wall once. `halls: { "B1": 34 }` is the hall you measured on a floor that differs from the typical one, such as a garage level or the top floor. Leave out what you can't measure.
+- `coreWall` is metres of stair and elevator wall on a typical floor, a shared wall once. `halls: { "B1": 34 }` is the hall you measured on a floor that differs from the typical one, such as a garage level or the top floor. Leave out what you can't measure: a garage level then takes a 35 m² vestibule, and a basement of rooms in a building with no garage 9.5% of its floor, lobby included.
 - The engine takes the stairs, elevators, shafts and halls off every floor, basements and the top one too. A warning that the rooms are more than the floor has usually means that floor's hall is smaller: give it in `halls`.
 
 Beside `params`, say where the building stands (`"stage"`: Built, Under construction, Approved or In review) and, if the drawings don't name the structure, `"structureAssumed": true`.
