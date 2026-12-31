@@ -1864,6 +1864,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "B2012.cladstone": {
+   "rate": 750,
+   "low": 600,
+   "high": 950,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B2012.cladprecast": {
    "rate": 885,
    "low": 885,
@@ -2046,6 +2054,14 @@ const RATE_SET = {
    "status": "sme",
    "source": "Our working rate, indicative"
   },
+  "B2010.cladstone": {
+   "rate": 750,
+   "low": 600,
+   "high": 950,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B2010.cladprecast": {
    "rate": 885,
    "unit": "m2",
@@ -2152,6 +2168,14 @@ const RATE_SET = {
    "rate": 550,
    "low": 450,
    "high": 650,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010g.cladstone": {
+   "rate": 750,
+   "low": 600,
+   "high": 950,
    "unit": "m2",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"

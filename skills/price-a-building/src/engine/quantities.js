@@ -25,7 +25,7 @@ const BFQuantities = (() => {
     const lowRisers = total(lowerStairs(p, floors), 'risers');
     const crash = (() => {
       const W = p.crashWall || {}, L = +W.length || 0, H = +W.height || 0, t = +W.thickness || 0;
-      const low = Math.min(H, total(floors.filter((f) => f.type === 'basement'), 'height'));
+      const low = W.apart ? 0 : Math.min(H, total(floors.filter((f) => f.type === 'basement'), 'height'));
       const below = L * low * Math.max(0, t - p.structure.basementWallThickness), above = L * (H - low) * t;
       return { crashWallArea: L * H, crashWallForms: 2 * L * (H - low), crashWallBelow: below, crashWallConcrete: below + above };
     })();

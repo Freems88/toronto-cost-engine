@@ -67,6 +67,7 @@ A thick concrete wall beside a railway that keeps a derailed train out of the bu
 | `crashWall.side` | Drawn on which side | `rear` Rear; `left` Left, seen from the street; `right` Right, seen from the street | `rear` |
 | `crashWall.top` | Drawn: its top above the ground (blank = its height less the basements) | m | blank |
 | `crashWall.turn` | Drawn: length round the rear left corner, or the front corner of a side (blank = shared evenly) | m | blank |
+| `crashWall.apart` | Stands clear of the garage (none of the basement wall is taken off) | true / false | `false` |
 
 ## Heritage wall kept (`heritage`)
 
@@ -342,7 +343,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `wall.partyThickness` | Party wall thickness | m | `0.25` |
 | `wall.windowPosition` | Window position | `inline` Inline (centred in insulation); `outie` Outie (outer face of insulation); `innie` Innie (at structure) | `inline` |
 | `wall.frameDepth` | Window frame depth | m | `0.1` |
-| `wall.cladding` | Cladding material | `mixed` Mixed / not chosen (generic allowance); `fibreCement` Fibre cement panel; `metalPanel` Metal panel; `metalSiding` Metal siding; `brick` Brick veneer; `precast` Architectural precast; `stucco` Stucco / EIFS; `none` None (exposed block) | `mixed` |
+| `wall.cladding` | Cladding material | `mixed` Mixed / not chosen (generic allowance); `fibreCement` Fibre cement panel; `metalPanel` Metal panel; `metalSiding` Metal siding; `brick` Brick veneer; `stone` Stone veneer; `precast` Architectural precast; `stucco` Stucco / EIFS; `none` None (exposed block) | `mixed` |
 | `wall.backup` | Backup wall | `steelStud` Steel stud; `block` Concrete block; `woodStud` Wood stud; `none` None (insulated precast carries it); `icf` ICF (set by an ICF structure) | `steelStud` |
 | `wall.precastFace` | Face of the precast panels, for the whole building: plain; thin real brick cast in, red (brick), dark or light; or brickPattern, concrete cast to a brick pattern and stained | `plain`; `brick`; `brickDark`; `brickLight`; `brickPattern` | `plain` |
 
@@ -353,7 +354,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `face` | Face (blank = every face) | `street`; `rear`; `left`; `right` |
 | `floors` | Storeys, such as "2-8" (blank = every storey) | text |
 | `share` | Share of that wall (blank = all) | share, 0 to 1 |
-| `cladding` | Cladding | `mixed`; `brick`; `metalPanel`; `metalSiding`; `precast`; `stucco`; `fibreCement`; `none`; `kept` |
+| `cladding` | Cladding | `mixed`; `brick`; `stone`; `metalPanel`; `metalSiding`; `precast`; `stucco`; `fibreCement`; `none`; `kept` |
 | `backup` | Backup wall | `steelStud`; `block`; `woodStud`; `none`; `icf` |
 
 **`wall.extra`**: Outside wall the modelled outline leaves out (jogs, recesses, stair towers).

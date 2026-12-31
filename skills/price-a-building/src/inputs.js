@@ -359,7 +359,7 @@ const BFInputs = (() => {
     if (WF != null) {
       if (!Array.isArray(WF)) { E.report(['wall', 'faces'], WF, 'Wall rows', '', { value: undefined, kind: 'notGroup', problem: `${quote(WF)} is not a list of wall rows` }); E.set(['wall', 'faces'], []); }
       else {
-        const FACES = ['street', 'rear', 'left', 'right'], CLADS = ['mixed', 'fibreCement', 'metalPanel', 'metalSiding', 'brick', 'precast', 'stucco', 'none', 'kept'], BACKS = ['steelStud', 'block', 'woodStud', 'none'];
+        const FACES = ['street', 'rear', 'left', 'right'], CLADS = ['mixed', 'fibreCement', 'metalPanel', 'metalSiding', 'brick', 'stone', 'precast', 'stucco', 'none', 'kept'], BACKS = ['steelStud', 'block', 'woodStud', 'none'];
         const keep = WF.filter((row, i) => {
           const blank = (v) => v == null || v === '';
           const why = !isObj(row) ? 'is not a row' : !CLADS.includes(row.cladding) ? `has no cladding (${CLADS.join(', ')})`

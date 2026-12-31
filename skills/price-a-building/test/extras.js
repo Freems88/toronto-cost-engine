@@ -64,6 +64,7 @@ const neg = run({ extras: { greenRoof: -5 } }); ok(neg.quantities.greenRoofArea 
   near(row(base, 'B1010cw'), 0, 'nothing unless entered');
   const line = cost(w).elements.find((e) => e.code === 'B1010cw'), item = (id) => line.components.find((x) => x.id === id);
   near(item('form').qty, 74.2, 'forms priced, with the 6% of forming extras every form takes'); near(item('form').cost, 74.2 * 154, 'at the basement wall\'s rate'); near(item('supply').qty, Q.crashWallConcrete, 'concrete priced');
+  { const c = run({ crashWall: { length: 20, height: 10, thickness: 0.76, apart: true } }).quantities; near(c.crashWallForms, 400, 'apart: both faces'); near(c.crashWallConcrete, 152, 'apart: all its concrete'); }
   near(run({ crashWall: { length: 20, height: 10, thickness: 0.1 } }).quantities.crashWallConcrete, 3.5, 'thinner than the basement wall: nothing below, 20 × 1.75 × 0.1 above');
 {
   const plate = { site: { frontage: 12, depth: 24 }, setbacks: { front: 2, rear: 10, left: 1, right: 1 }, sides: { left: 'exposed', right: 'exposed' }, bylaw: { type: 'none' }, stepbacks: [],
