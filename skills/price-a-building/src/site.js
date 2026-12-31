@@ -625,7 +625,7 @@ const BFSite = (() => {
       return { id: b.id, name: b.name || b.id, kind: b.kind, deferred: deferredIds.has(b.id), units: b.result.quantities.suiteCount || 0, cls: (b.result.params && b.result.params.dc && b.result.params.dc.class) || null,
         types: ((b.result.suites && b.result.suites.types) || []).filter((t) => t.count > 0).map((t) => {
           const s = st.find((y) => y.id === t.id);
-          return { id: t.id, name: t.name, count: t.count, bedrooms: s && s.rooms ? s.rooms.bedroom : undefined };
+          return { id: t.id, name: t.name, count: t.count, bedrooms: s && s.rooms ? s.rooms.bedroom : undefined, size: (s && s.area) || t.area, den: !!(s && s.rooms && s.rooms.den) };
         }) };
     });
     let homes = 0, below = 0;
