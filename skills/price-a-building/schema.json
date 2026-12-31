@@ -1990,6 +1990,7 @@
     "metalSiding",
     "brick",
     "stone",
+    "porcelain",
     "precast",
     "stucco",
     "none"
@@ -2001,6 +2002,7 @@
     "metalSiding": "Metal siding",
     "brick": "Brick veneer",
     "stone": "Stone veneer",
+    "porcelain": "Porcelain panel",
     "precast": "Architectural precast",
     "stucco": "Stucco / EIFS",
     "none": "None (exposed block)"
@@ -2690,6 +2692,7 @@
       "mixed",
       "brick",
       "stone",
+      "porcelain",
       "metalPanel",
       "metalSiding",
       "precast",

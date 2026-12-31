@@ -343,7 +343,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `wall.partyThickness` | Party wall thickness | m | `0.25` |
 | `wall.windowPosition` | Window position | `inline` Inline (centred in insulation); `outie` Outie (outer face of insulation); `innie` Innie (at structure) | `inline` |
 | `wall.frameDepth` | Window frame depth | m | `0.1` |
-| `wall.cladding` | Cladding material | `mixed` Mixed / not chosen (generic allowance); `fibreCement` Fibre cement panel; `metalPanel` Metal panel; `metalSiding` Metal siding; `brick` Brick veneer; `stone` Stone veneer; `precast` Architectural precast; `stucco` Stucco / EIFS; `none` None (exposed block) | `mixed` |
+| `wall.cladding` | Cladding material | `mixed` Mixed / not chosen (generic allowance); `fibreCement` Fibre cement panel; `metalPanel` Metal panel; `metalSiding` Metal siding; `brick` Brick veneer; `stone` Stone veneer; `porcelain` Porcelain panel; `precast` Architectural precast; `stucco` Stucco / EIFS; `none` None (exposed block) | `mixed` |
 | `wall.backup` | Backup wall | `steelStud` Steel stud; `block` Concrete block; `woodStud` Wood stud; `none` None (insulated precast carries it); `icf` ICF (set by an ICF structure) | `steelStud` |
 | `wall.precastFace` | Face of the precast panels, for the whole building: plain; thin real brick cast in, red (brick), dark or light; or brickPattern, concrete cast to a brick pattern and stained | `plain`; `brick`; `brickDark`; `brickLight`; `brickPattern` | `plain` |
 
@@ -354,7 +354,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `face` | Face (blank = every face) | `street`; `rear`; `left`; `right` |
 | `floors` | Storeys, such as "2-8" (blank = every storey) | text |
 | `share` | Share of that wall (blank = all) | share, 0 to 1 |
-| `cladding` | Cladding | `mixed`; `brick`; `stone`; `metalPanel`; `metalSiding`; `precast`; `stucco`; `fibreCement`; `none`; `kept` |
+| `cladding` | Cladding | `mixed`; `brick`; `stone`; `porcelain`; `metalPanel`; `metalSiding`; `precast`; `stucco`; `fibreCement`; `none`; `kept` |
 | `backup` | Backup wall | `steelStud`; `block`; `woodStud`; `none`; `icf` |
 | `between` | Beside window wall: share of the solid part that is this cladding, the rest the system's panels (blank = the building's claddedShare) | share, 0 to 1 |
 
