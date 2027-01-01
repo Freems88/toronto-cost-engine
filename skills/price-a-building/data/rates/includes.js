@@ -29,6 +29,8 @@ const RATE_INCLUDES = (() => {
     "B2010.cladmetal": ["Prefinished metal panel, z-girts, returns, trims and flashings", "Insulation, air barrier, backup wall", "m² of wall, windows and doors taken out", "draft"],
     "B2010.extins": ["75 mm mineral wool board on clips, installed", "Air barrier, cladding and its girts, insulation between studs (B2010.batt)", "m² of wall, windows and doors taken out", "stated"],
     "B2010.extinswood": ["50 mm mineral wool board with long fasteners, installed", "Air barrier, cladding, insulation between studs (B2010.batt)", "m² of wall, windows and doors taken out", "stated"],
+    "B2010.extinsclt": ["150 mm mineral wool board on clips, installed", "Air barrier, cladding and its girts", "m² of wall, windows and doors taken out", "draft"],
+    "B2010.cltwall": ["3-ply CLT wall panel, about 105 mm, cut for its windows, connections, installed", "Air barrier, insulation, cladding, drywall inside", "m² of wall, windows and doors taken out", "draft"],
     "B2010.sheathing": ["Exterior gypsum board, 12.7 to 15.9 mm, fixed to the studs", "Studs, air barrier, joint treatment by the air barrier trade", "m² of wall, windows and doors taken out", "draft"],
     "B2010.sheathingwood": ["Plywood or OSB, nailed to the studs", "Studs, air barrier", "m² of wall, windows and doors taken out", "stated"],
     "B2010.studs": ["152 mm wind-bearing steel studs, track, bracing and anchors, with their engineering", "Sheathing, insulation, drywall, bearing studs (B2010.lgsbearing)", "m² of wall, windows and doors taken out", "draft"],

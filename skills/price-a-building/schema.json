@@ -2015,6 +2015,7 @@
     "steelStud",
     "block",
     "woodStud",
+    "clt",
     "none",
     "icf"
    ],
@@ -2022,6 +2023,7 @@
     "steelStud": "Steel stud",
     "block": "Concrete block",
     "woodStud": "Wood stud",
+    "clt": "CLT panel (mass timber)",
     "none": "None (insulated precast carries it)",
     "icf": "ICF (set by an ICF structure)"
    }
@@ -2708,6 +2710,7 @@
       "steelStud",
       "block",
       "woodStud",
+      "clt",
       "none",
       "icf"
      ]
@@ -3175,10 +3178,15 @@
  "dynamic": {
   "useMix": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
   "allowances.halls": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
+  "partitions.demisingLengths": "^(basement|commercial|residential|ground|[LB]\\d{1,2})$",
   "heights.byFloor": "^[LB]\\d{1,2}$",
   "structure.openToBelow": "^[LB]\\d{1,2}$"
  },
  "byFloor": {
+  "partitions.demisingLengths": [
+   "Metres of wall between homes on a floor, measured off its plan, in place of the usual rule: { \"L5\": 40 }",
+   "m"
+  ],
   "allowances.halls": [
    "The hall on a floor, in place of the usual share: { \"B1\": 34 }",
    "m2"

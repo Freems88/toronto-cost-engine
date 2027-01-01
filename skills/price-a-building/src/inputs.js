@@ -360,7 +360,7 @@ const BFInputs = (() => {
     if (WF != null) {
       if (!Array.isArray(WF)) { E.report(['wall', 'faces'], WF, 'Wall rows', '', { value: undefined, kind: 'notGroup', problem: `${quote(WF)} is not a list of wall rows` }); E.set(['wall', 'faces'], []); }
       else {
-        const FACES = ['street', 'rear', 'left', 'right'], CLADS = ['mixed', 'fibreCement', 'metalPanel', 'metalSiding', 'brick', 'stone', 'porcelain', 'precast', 'stucco', 'none', 'kept'], BACKS = ['steelStud', 'block', 'woodStud', 'none'];
+        const FACES = ['street', 'rear', 'left', 'right'], CLADS = ['mixed', 'fibreCement', 'metalPanel', 'metalSiding', 'brick', 'stone', 'porcelain', 'precast', 'stucco', 'none', 'kept'], BACKS = ['steelStud', 'block', 'woodStud', 'clt', 'none'];
         const keep = WF.filter((row, i) => {
           const blank = (v) => v == null || v === '';
           const why = !isObj(row) ? 'is not a row' : !CLADS.includes(row.cladding) ? `has no cladding (${CLADS.join(', ')})`
@@ -432,6 +432,9 @@ const BFInputs = (() => {
     }
     if (p.allowances && isObj(p.allowances.halls)) for (const [band, v] of Object.entries(p.allowances.halls)) {
       if (v != null) E.field(['allowances', 'halls', band], v, `Hall, ${band}`, { unit: 'm2', def: null }, true);
+    }
+    if (p.partitions && isObj(p.partitions.demisingLengths)) for (const [band, v] of Object.entries(p.partitions.demisingLengths)) {
+      if (v != null) E.field(['partitions', 'demisingLengths', band], v, `Walls between homes, ${band}`, { unit: 'm', def: null }, true);
     }
     if (p.finishes && isObj(p.finishes) && p.finishes.kitchens != null && !['basic', 'standard', 'high'].includes(p.finishes.kitchens)) {
       E.report(['finishes', 'kitchens'], p.finishes.kitchens, 'Kitchen finish level', '', { value: 'standard', kind: 'notAllowed', problem: `${quote(p.finishes.kitchens)} is not one of basic, standard or high` });

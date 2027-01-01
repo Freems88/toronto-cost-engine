@@ -60,7 +60,7 @@ const BuiltForm = (() => {
     glazing: { storefront: 0.8, street: 0.4, rear: 0.3, side: 0.2, windowWidth: 1.4, pattern: 'stacked', groupSize: 2, groupGap: 0.1, system: 'punched', panes: 'double', interiorArea: 0, claddedShare: 0 },
     core: { lowerStairs: [], stairs: 2, stairArea: 16, scissor: false, scissorArea: 24, elevators: 1, elevatorArea: 7, elevatorStops: 0, lowElevators: 0, lowElevatorsTo: 0, riserArea: 2, serviceArea: 0, stairRiser: 0.185, stairGoing: 0.28, popup: false },
     allowances: { circulation: 0.08, walls: 0.03, services: 0.01, halls: {} },
-    partitions: { overallRatio: 1.5, parkingRatio: 0.5, commercialRatio: 1.0, stairWidth: 2.6, coreWallLength: 0, checkTolerance: 0.2, homesAcross: 0, homesAcrossFrom: 2 },
+    partitions: { overallRatio: 1.5, parkingRatio: 0.5, commercialRatio: 1.0, stairWidth: 2.6, coreWallLength: 0, checkTolerance: 0.2, homesAcross: 0, homesAcrossFrom: 2, demisingLengths: {} },
     parking: { areaPerStall: 32, pitStackers: 0, puzzleStackers: 0, carElevators: 0 },
     siteWorks: { fenceLength: null, hardscapeShare: 0.35, driveShare: 0, boulevardDepth: 3.0, boulevardMeasured: true, streetTreeSpacing: 8 },
     demolition: { area: 0 },

@@ -1374,6 +1374,22 @@ const RATE_SET = {
    "status": "sme",
    "source": "Our working rate, indicative"
   },
+  "B2010.extinsclt": {
+   "rate": 65,
+   "low": 45,
+   "high": 90,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010.cltwall": {
+   "rate": 340,
+   "low": 240,
+   "high": 480,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B2010.batt": {
    "rate": 15,
    "low": 10,

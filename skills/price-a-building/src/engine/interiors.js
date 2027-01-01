@@ -58,6 +58,8 @@ const BFInteriors = (() => {
       const n = suites.count, depth = plateDepth(f);
       return { floor: f.label, suites: n, depth, area: Math.max(0, n - 1) * depth * f.height, townhouse: true };
     }) : saleableResidential > EPS ? floors.filter((f) => resiOf(f) > EPS).map((f) => {
+      const given = (Pt.demisingLengths || {})[f.label] ?? (Pt.demisingLengths || {})[f.type];
+      if (given != null) return { floor: f.label, suites: suites.count * resiOf(f) / saleableResidential, length: +given, area: given * f.height, measured: true };
       if (across > 1 && f.type !== 'basement' && f.storey >= acrossFrom) {
         const depth = plateDepth(f);
         return { floor: f.label, suites: across, depth, area: (across - 1) * depth * f.height, sideBySide: true };
@@ -67,7 +69,7 @@ const BFInteriors = (() => {
       return { floor: f.label, suites: n, depth, area: Math.max(0, n - ends) * depth * f.height, ...(f.joined ? { joined: true } : {}) };
     }) : [];
     pw.demising = pw.demisingFloors.reduce((a, x) => a + x.area, 0);
-    const beside = pw.demisingFloors.filter((x) => x.sideBySide), rows = pw.demisingFloors.filter((x) => !x.sideBySide);
+    const beside = pw.demisingFloors.filter((x) => x.sideBySide), rows = pw.demisingFloors.filter((x) => !x.sideBySide && !x.measured), taped = pw.demisingFloors.filter((x) => x.measured);
     const roomCats = ['common', 'service'];
     pw.rooms = floors.reduce((a, f) => a
       + (f.uses.length > 1 ? f.uses.filter((u) => u.net > EPS && roomCats.includes(useInfo(u.use).category))
@@ -92,6 +94,7 @@ const BFInteriors = (() => {
           pw.demisingFloors.map((x) => `${x.floor} ${x.suites - 1} × ${n2(x.depth)} × ${n2(floors.find((f) => f.label === x.floor).height)}`).join(' + ') + ` = ${n2(pw.demising)} m²`
         : `Demising walls between units (indicative) = Σ unit floors (units on the floor − ${rows.some((x) => x.joined) ? '2, or 1 where the floor carries on into the building beside it' : '2'}) × unit depth × floor height` +
         (rows.length ? `; e.g. ${rows[0].floor}: (${n2(rows[0].suites)} − ${rows[0].joined ? 1 : 2}) × ${n2(rows[0].depth)} m` : '') +
+        (taped.length ? `; as measured: ${taped.map((x) => `${x.floor} ${n2(x.length)} m × ${n2(floors.find((f) => f.label === x.floor).height)}`).join(' + ')}` : '') +
         (beside.length ? `; units side by side: ${beside.map((x) => `${x.floor} (${x.suites} − 1) × ${n2(x.depth)} × ${n2(floors.find((f) => f.label === x.floor).height)}`).join(' + ')}` : '') + ` = ${n2(pw.demising)} m²`,
       `Common and service room walls (indicative) = Σ rooms 4 × √area × floor height = ${n2(pw.rooms)} m²`,
       `Measured so far = ${n2(pw.measured)} m² = ${n2(pw.measuredRatio)} m² per m² of GEA`,
