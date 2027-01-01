@@ -1975,6 +1975,26 @@
    "label": "Water level the dig is pumped dry from, where groundwater isn’t given",
    "unit": "m"
   },
+  "foundation.rigPlatformWidth": {
+   "default": 12,
+   "label": "Platform for the shoring’s drill rigs, width",
+   "unit": "m"
+  },
+  "foundation.rigPlatformDepth": {
+   "default": 0.7,
+   "label": "Platform for the shoring’s drill rigs, depth",
+   "unit": "m"
+  },
+  "foundation.rigPlatformFrom": {
+   "default": 3,
+   "label": "Dig that starts to need that platform",
+   "unit": "m"
+  },
+  "foundation.rigPlatformFull": {
+   "default": 6,
+   "label": "Dig that needs all of it",
+   "unit": "m"
+  },
   "foundation.shalePileSocket": {
    "default": 2,
    "label": "Shoring piles carried into sound shale",

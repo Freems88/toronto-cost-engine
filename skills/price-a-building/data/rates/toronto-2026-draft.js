@@ -2973,6 +2973,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "A2010rg.item": {
+   "rate": 70,
+   "low": 50,
+   "high": 100,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "A2010sp.item": {
    "rate": 700,
    "low": 400,

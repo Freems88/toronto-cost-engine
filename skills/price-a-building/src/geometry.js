@@ -129,6 +129,7 @@ const BuiltForm = (() => {
       raftCaissons: 0, raftCaissonDiameter: 1.3, raftCaissonLength: 20,
       shaleDepth: null, shaleWeathered: 1.0, shaleBearing: 3500,
       deepFrom: 7, deepWallGrowth: 0.01, waterTaken: 5,
+      rigPlatformWidth: 12, rigPlatformDepth: 0.7, rigPlatformFrom: 3, rigPlatformFull: 6,
       shalePileSocket: 2, shalePileSpacing: 3,
       rampSlope: 0.15, pitLabourLoss: 0.02,
       shaleShotcrete: 0.5, shaleProtection: 1,

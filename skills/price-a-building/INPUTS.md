@@ -813,6 +813,10 @@ A column grid over the lowest plate sets interior and perimeter pads; a strip fo
 | `foundation.deepFrom` | Shoring, digging and walls cost more each metre below | m | `7` |
 | `foundation.deepWallGrowth` | Basement wall thicker for each metre below that | m | `0.01` |
 | `foundation.waterTaken` | Water level the dig is pumped dry from, where groundwater isn’t given | m | `5` |
+| `foundation.rigPlatformWidth` | Platform for the shoring’s drill rigs, width | m | `12` |
+| `foundation.rigPlatformDepth` | Platform for the shoring’s drill rigs, depth | m | `0.7` |
+| `foundation.rigPlatformFrom` | Dig that starts to need that platform | m | `3` |
+| `foundation.rigPlatformFull` | Dig that needs all of it | m | `6` |
 | `foundation.shalePileSocket` | Shoring piles carried into sound shale | m | `2` |
 | `foundation.shalePileSpacing` | Shoring piles apart | m | `3` |
 | `foundation.rampSlope` | Slope of a truck ramp into the hole | share, 0 to 1 | `0.15` |

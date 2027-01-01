@@ -157,6 +157,8 @@ const BFInputs = (() => {
     'foundation.tub.fill': ['Stepped raft fill (m³)', ''], 'foundation.tub.shoring': ['Stepped raft shoring', 'm²'],
     'foundation.shaleDepth': ['Depth to shale', 'm'], 'foundation.shaleWeathered': ['Weathered shale', 'm'], 'foundation.shaleShotcrete': ['Shotcrete on the shale face', '%', share], 'foundation.shaleProtection': ['Protection layer on the shale face', '%', share],
     'foundation.deepFrom': ['Depth from which each metre adds', 'm'], 'foundation.deepWallGrowth': ['Wall thicker for each metre deeper', 'm'], 'foundation.waterTaken': ['Water level taken for pumping', 'm'],
+    'foundation.rigPlatformWidth': ['Drill rig platform width', 'm'], 'foundation.rigPlatformDepth': ['Drill rig platform depth', 'm'],
+    'foundation.rigPlatformFrom': ['Dig that starts to need a drill rig platform', 'm'], 'foundation.rigPlatformFull': ['Dig that needs all of it', 'm'],
     'foundation.rampSlope': ['Truck ramp slope', '%', share], 'foundation.pitLabourLoss': ['Crews’ time lost a level down', '%', share],
     'foundation.shalePileSocket': ['Shoring piles into sound shale', 'm'], 'foundation.shalePileSpacing': ['Shoring piles apart', 'm', pos],
     'foundation.shaleBearing': ['Allowable bearing on shale (kPa)', '', pos],

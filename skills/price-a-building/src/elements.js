@@ -18,6 +18,7 @@ const Elements = (() => {
     { code: 'A2010f',name: 'Imported fill (backfill + sub-base)', unit: 'm3', driver: 'importedFill', trade: 'excavation' },
     { code: 'A2010s',name: 'Shoring (basement perimeter)', unit: 'm2', driver: (q) => q.shoringArea - (q.shaleFaceArea || 0), parts: ['shoringArea', 'shaleFaceArea'], trade: 'shoring' },
     { code: 'A2010sd',name: 'Shoring, deeper down (longer tiebacks, heavier wall; added cost)', unit: 'm2·m', driver: 'deepShoring', trade: 'shoring' },
+    { code: 'A2010rg',name: 'Drill rig platform for the shoring (fill placed, then taken away)', unit: 'm3', driver: 'rigPlatformVolume', trade: 'excavation' },
     { code: 'A2010h', name: 'Soil lifted out by a long-reach machine, below where a truck ramp reaches (added cost)', unit: 'm3', driver: 'liftedDig', trade: 'excavation' },
     { code: 'A2010ts',name: 'Temporary stairs into the pit', unit: 'm', driver: 'pitStairs', trade: 'height-access' },
     { code: 'A2010l', name: 'Labour lost getting crews and materials down to deeper levels', unit: 'm2·%', driver: 'pitLabour', trade: 'height-labour' },

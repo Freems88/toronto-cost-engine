@@ -25,6 +25,11 @@ near(el(c, 'A2010h').cost, 43200, '× $15'); near(el(c, 'A2010ts').cost, 37200, 
 ok(one.liftedDig === 0 && one.pitLabour === 0, 'one level: a ramp does'); near(one.pitStairs, 0.6, 'and hardly any stair');
 ok(run(4, {}, { site: { frontage: 50, depth: 60 } }).quantities.liftedDig === 0, 'a large hole: the ramp reaches 16.5 m');
 
+near(q.rigPlatformVolume, 420, 'platform'); near(one.rigPlatformVolume, 42, 'one level'); near(el(c, 'A2010rg').cost, 29400, '× $70');
+near(run(4, {}, { site: { frontage: 50, depth: 60 } }).quantities.rigPlatformVolume, 1444.8, 'a large site: a strip, corners once');
+near(run(4, { rigPlatformWidth: 5, rigPlatformDepth: 0.5 }).quantities.rigPlatformVolume, 200, '400 × 0.5'); ok(run(0).quantities.rigPlatformVolume === 0, 'no garage: none');
+near(run(4, { rigPlatformDepth: 0 }).quantities.bulkExcavation, q.bulkExcavation, 'not in the dig'); ok(r4.assumptions.some((a) => /drill rigs work from a platform/.test(a)), 'listed');
+
 near(run(4, { groundwaterDepth: 9 }).quantities.drawdownVolume, 1980, '600 × (12.3 − 9)');
 near(run(4, { type: 'raft' }).quantities.drawdownVolume, 4920, '600 × (12.3 + 0.9 − 5)');
 ok(run(4, { type: null, bearingPressure: 3000, tallBearingPressure: 3000 }).quantities.foundationType === 'pads', 'water taken at 5 m: still pads');
@@ -33,11 +38,11 @@ const s = run(4, { shaleDepth: 8 }).quantities; near(s.deepShoring, 200, 'to sou
 near(s.shalePileLength, 66.667, 'piles 2 m on into it, 3 m apart: 100 ÷ 3 × 2'); ok(q.shalePileLength === 0, 'none in soil');
 
 const slope = run(4, { excavation: 'unshored' }, { site: { frontage: 60, depth: 70 }, setbacks: { front: 20, rear: 20, left: 20, right: 20 } }).quantities;
-near(slope.deepDig, 12153.33, 'sloped'); ok(slope.deepShoring === 0, 'no shoring, none added');
+near(slope.deepDig, 12153.33, 'sloped'); ok(slope.deepShoring === 0 && slope.rigPlatformVolume === 0, 'no shoring, none added');
 
 const two = run(2, { deepFrom: 2 }, { belowGrade: { extent: 'site', rows: [{ level: 1, left: 0, right: 0, front: 0, rear: 0 }, { level: 2, left: 0, right: 10, front: 0, rear: 0 }] } }).quantities;
 near(two.deepDig, 600 * 0.845 + 300 * 8.4, 'dig, level by level'); near(two.deepShoring, 100 * 0.845 + 80 * 8.4, 'shoring, level by level');
-near(two.drawdownVolume, 300 * 1.3, 'only the lower level is under water');
+near(two.rigPlatformVolume, 420, 'levels of different outlines: the top one, 600 m² × 0.7'); near(two.drawdownVolume, 300 * 1.3, 'only the lower level is under water');
 
 const T = [1, 2, 3, 4, 5, 6].map((n) => cost(run(n)).elements.filter((e) => /^(A2010(sd|bd|w)?[bdst]?$|A20)/.test(e.code)).reduce((a, e) => a + e.cost, 0));
 for (let n = 3; n < 6; n++) ok(T[n] - T[n - 1] > T[n - 1] - T[n - 2], `level ${n + 1} adds more than level ${n}`);

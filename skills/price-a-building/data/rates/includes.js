@@ -8,6 +8,7 @@ const RATE_INCLUDES = (() => {
     "rebar-place": ["Unloading, placing and tying, chairs and wire", "The steel itself, mechanical couplers", "kg, the same as supply", "draft"],
   };
   const items = {
+    "A2010rg.item": ["Fill for the drill rig platform, compacted, kept up, then dug out and taken away", "Shoring itself (A2010s), the building's own dig and haul (A2010b, A2010d), the engineer's design", "m³ in place", "draft"],
     "A2010d.item": ["Trucking off site and tipping fees, clean soil", "Digging and loading (A2010b), contaminated soil, shale (A2010rd)", "m³ in the ground", "draft"],
     "A2010f.item": ["Granular fill, delivered, spread and compacted by machine", "Digging, drainage pipe, insulation, slab on grade", "m³ in place", "stated"],
     "A2010s.item": ["Caisson wall with its steel, drilling, bracing or tiebacks, and removal of what comes out. Low end: soldier piles and lagging", "Bulk digging, waterproofing, underpinning a neighbour, monitoring", "m² of shored face", "draft"],
