@@ -51,7 +51,7 @@ const BFFlags = (() => {
 
   function limits({ p, flags, floors, above, suites, quantities, services, SL }) {
     const R = p.rules || {};
-    const mxService = quantities.obcPart === 9 || (quantities.serviceSuites > 0 && quantities.serviceSuites <= (R.multiplexServiceSuites ?? 8));
+    const mxService = (quantities.obcPart === 9 && !quantities.firewallParts) || (quantities.serviceSuites > 0 && quantities.serviceSuites <= (R.multiplexServiceSuites ?? 8));
     if (services.chosen === 'central' && suites.count > 0 && quantities.obcPart === 9) flags.push('Central water loop chosen, but a Part 9 building is priced with in-unit equipment (its own per-unit rates): the choice changes nothing here.');
     if (services.chosen === 'geothermal' && suites.count > 0 && quantities.obcPart === 9) flags.push('Geothermal chosen, but a Part 9 building is priced with in-unit equipment (its own per-unit rates): the choice changes nothing here.');
     if (services.wantsRadiant && !services.radiant && suites.count > 0) flags.push(quantities.obcPart === 9
@@ -325,7 +325,7 @@ const BFFlags = (() => {
       if (suites.count >= 20 && ind < 2.0 * suites.count - EPS) flags.push(`Amenity: ${suites.count} units need ${fmt0(2.0 * suites.count)} m² of indoor amenity (2.0 per unit, By-law 569-2013 15.10.40.50(1), from 20 units); ${ind > EPS ? `${fmt0(ind)} m² is modelled` : 'none is modelled'}. Site-specific by-laws often set their own figure.`);
     }
     {
-      const fp = ground ? plateAreaOf(ground) : 0, st = above.length - (above.length > 1 && roofEnclosure(p, above[above.length - 1]) ? 1 : 0);
+      const fp = (ground ? plateAreaOf(ground) : 0) / Math.max(1, Math.round((p.rules || {}).firewallParts || 1)), st = above.length - (above.length > 1 && roofEnclosure(p, above[above.length - 1]) ? 1 : 0);
       if ((st === 4 && fp <= 600 + EPS) || (st <= 3 && fp > 600 + EPS && fp <= 750)) flags.push(`Part 3 of the Building Code by a small margin: ${st} storeys above grade and a ${fmt0(fp)} m² footprint (Part 9 is 3 storeys or less and 600 m² or less). Small buildings stay in Part 9 where they can; ${st === 4 ? 'dropping a storey' : 'trimming the footprint to 600 m²'} would do it.`);
     }
   }

@@ -7,6 +7,7 @@ const BFQuantities = (() => {
   const { roofEnclosure, stairPopup } = inNode ? require('../uses.js') : BFUses;
 
   const SLOSH = { concrete: 0.375 };
+  const firewallParts = (p) => Math.max(1, Math.round((p.rules || {}).firewallParts || 1));
 
   function balconyDepth(surfaces) {
     const b = surfaces.filter((s) => s.tag === 'balcony' && !s.gallery && s.depth > 0), area = b.reduce((a, s) => a + s.area, 0);
@@ -31,7 +32,8 @@ const BFQuantities = (() => {
     })();
     const X = (k) => +(p.extras || {})[k] || 0;
     const quantities = {
-      obcPart: SL.column && SL.serviceClass ? SL.serviceClass.obcPart : above.length - (above.length > 1 && roofEnclosure(p, above[above.length - 1]) ? 1 : 0) <= ((p.rules || {}).part9Storeys ?? 3) && (ground ? plateAreaOf(ground) : 0) <= 600 + EPS ? 9 : 3,
+      obcPart: SL.column && SL.serviceClass ? SL.serviceClass.obcPart : above.length - (above.length > 1 && roofEnclosure(p, above[above.length - 1]) ? 1 : 0) <= ((p.rules || {}).part9Storeys ?? 3) && (ground ? plateAreaOf(ground) : 0) / firewallParts(p) <= 600 + EPS ? 9 : 3,
+      ...(firewallParts(p) > 1 ? { firewallParts: firewallParts(p) } : {}),
       serviceSuites: SL.column && SL.serviceClass ? SL.serviceClass.suites || 0 : suites.count,
       serviceSprinklered: (SL.column && SL.serviceClass ? SL.serviceClass.sprinklered : p.sprinklers && p.sprinklers.system) ? 1 : 0,
       stormTankVolume: (p.stormwater || {}).type === 'none' ? 0 : p.stormwater && p.stormwater.volume != null && p.stormwater.volume !== '' ? +p.stormwater.volume || 0 : (siteArea || 0) * ((p.rules || {}).stormStorage ?? 0.035),
@@ -71,7 +73,7 @@ const BFQuantities = (() => {
       evReadyStalls: mob.ev, eBikeOutlets: mob.eBike,
       pitStackerSpaces: +p.parking.pitStackers || 0, puzzleStackerSpaces: +p.parking.puzzleStackers || 0, carElevators: +p.parking.carElevators || 0,
       greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), escalators: X('escalators'), underpinningArea: X('underpinning'), otherElevatorStops: X('elevatorStops'),
-      openFloorBeamArea: X('openFloorBeams'), openTerraceArea: X('openTerraces'), retainingWallArea: X('retainingWalls'), earthBermVolume: X('earthBerms'), windowWells: X('windowWells'), slidingEntrances: X('slidingEntrances'), revolvingDoors: X('revolvingDoors'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), playgroundArea: X('playgrounds'), sportCourtArea: X('sportCourts'), outbuildingArea: X('outbuildings'),
+      openFloorBeamArea: X('openFloorBeams'), openTerraceArea: X('openTerraces'), retainingWallArea: X('retainingWalls'), earthBermVolume: X('earthBerms'), waterTreatmentSystems: X('waterTreatment'), firewallArea: X('firewalls'), basementGlassArea: X('basementGlass'), windowWells: X('windowWells'), slidingEntrances: X('slidingEntrances'), revolvingDoors: X('revolvingDoors'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), playgroundArea: X('playgrounds'), sportCourtArea: X('sportCourts'), outbuildingArea: X('outbuildings'),
       commercialKitchens: X('commercialKitchens'), pools: X('pools'), massDamperWeight: X('massDamper'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
       storageLockers: X('storageLockers'), balconyDividers: X('balconyDividers'),
       balconyDividerLength: X('balconyDividers') * balconyDepth(surfaces), blindHomes: X('blinds'),

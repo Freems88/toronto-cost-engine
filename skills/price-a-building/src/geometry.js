@@ -64,7 +64,7 @@ const BuiltForm = (() => {
     parking: { areaPerStall: 32, pitStackers: 0, puzzleStackers: 0, carElevators: 0 },
     siteWorks: { fenceLength: null, hardscapeShare: 0.35, driveShare: 0, boulevardDepth: 3.0, boulevardMeasured: true, streetTreeSpacing: 8 },
     demolition: { area: 0 },
-    extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, escalators: 0, elevatorStops: 0, openFloorBeams: 0, openTerraces: 0, retainingWalls: 0, earthBerms: 0, underpinning: 0, slidingEntrances: 0, revolvingDoors: 0, skylights: 0, dormers: 0, storageLockers: 0, balconyDividers: 0, blinds: 0, windowWells: 0,
+    extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, escalators: 0, elevatorStops: 0, openFloorBeams: 0, openTerraces: 0, retainingWalls: 0, earthBerms: 0, waterTreatment: 0, firewalls: 0, basementGlass: 0, underpinning: 0, slidingEntrances: 0, revolvingDoors: 0, skylights: 0, dormers: 0, storageLockers: 0, balconyDividers: 0, blinds: 0, windowWells: 0,
       ramps: 0, playgrounds: 0, sportCourts: 0, canopies: 0, outbuildings: 0, commercialKitchens: 0, pools: 0, sloshTank: 0, massDamper: 0, movedHouse: 0, keptHouse: 0 },
     crashWall: { length: 0, height: 0, thickness: 0.76, side: 'rear', top: null, turn: null, apart: false },
     crown: { screens: [], steel: 40, wallThickness: 0.3, lean: null },
@@ -88,7 +88,7 @@ const BuiltForm = (() => {
     roof: { type: 'flat', pitch: 6, overhang: 0.4, ridge: 'auto', covering: 'metal', guardLength: 0 },
     terraces: { privateDepth: null },
     amenity: { outdoorPerSuite: 2.0, outdoorMin: 40, roofDeck: false },
-    doors: { servicePerFloor: 2, roofAccess: 1, retailRear: 1, loadingMan: 1, amenityDeck: 1,
+    doors: { homeGarages: 0, homeGarageWidth: 2.7, servicePerFloor: 2, roofAccess: 1, retailRear: 1, loadingMan: 1, amenityDeck: 1,
       balconyGrade: 'home' },
     structure: {
       slabThickness: 0.20, slabOnGradeThickness: 0.15, basementWallThickness: 0.30, rebarDensity: 110, rebarByHeight: true,
@@ -152,7 +152,7 @@ const BuiltForm = (() => {
       waterMax: 550, waterMin: 250, loopHeight: 100, hoseMin: 690, hoseMax: 1207, standpipeMax: 2070,
       windFrom: 45, labourPerFloor: 0.01, labourFromStoreys: 15,
       pumpedShare: 0.2, pumpedPerStorey: 0.018 },
-    rules: { stormStorage: 0.035, treeSoilDepth: 1, part9Storeys: 3, maxTowerPlate: 750, tallFromStoreys: 12, scissorFromStoreys: 6, towerFromStorey: 0, maxSuiteDepth: 12, centralPlantSuites: 100, boosterOverStoreys: 6, highBuildingFloor: 18, voiceOver: 36, standpipeStoreys: 3, standpipeHeight: 14, generatorKw: 100, generatorKwPerM: 6.5, largeServiceSuites: 60, transformerOverKva: 300, kvaPerSuite: 5, commercialKvaPerM2: 0.05, kvaPerElevator: 20, parcelFit: 0.05, retailMinFrontage: 20, multiplexServiceSuites: 8,
+    rules: { stormStorage: 0.035, treeSoilDepth: 1, part9Storeys: 3, firewallParts: 1, maxTowerPlate: 750, tallFromStoreys: 12, scissorFromStoreys: 6, towerFromStorey: 0, maxSuiteDepth: 12, centralPlantSuites: 100, boosterOverStoreys: 6, highBuildingFloor: 18, voiceOver: 36, standpipeStoreys: 3, standpipeHeight: 14, generatorKw: 100, generatorKwPerM: 6.5, largeServiceSuites: 60, transformerOverKva: 300, kvaPerSuite: 5, commercialKvaPerM2: 0.05, kvaPerElevator: 20, parcelFit: 0.05, retailMinFrontage: 20, multiplexServiceSuites: 8,
       wetGroupsPerStack: 2, suiteFeederRun: 20, alarmDevicesPerSuite: 2, alarmDevicesPerFloor: 4, serviceVolts: 208,
       smallHomeServices: 0.5, smallHomeArea: 20, smallHomeFullArea: 30,
       radiantWattsPerM2: 45, radiantDuctShare: 0.5 },
@@ -224,7 +224,7 @@ const BuiltForm = (() => {
 
     const saleableResidential = areasByUse.residential ? areasByUse.residential.saleable : 0;
     const suites = deriveSuites(p, saleableResidential, warnings);
-    Doors.garageDoors({ doors, xd, TH, areasByUse, suites });
+    Doors.garageDoors({ p, doors, xd, TH, areasByUse, suites });
     const mob = Mobility.count({ p, suites, areasByUse, TH });
     const stacked = (+p.parking.pitStackers || 0) + (+p.parking.puzzleStackers || 0);
     if (mob.stalls > 0 && stacked > mob.stalls) warnings.push(`Parking: ${stacked} spaces in stackers, but the parking area gives ${mob.stalls} stalls. Lower the area per stall, or the number in stackers.`);

@@ -1,6 +1,6 @@
 
 const guardShare = (key) => (p, q) => (q.balconyGuardLength > 0 ? (q[key] || 0) / q.balconyGuardLength : 0);
-const mxService = (p, q) => q.obcPart === 9 || (q.serviceSuites > 0 && q.serviceSuites <= ((p.rules && p.rules.multiplexServiceSuites) ?? 8));
+const mxService = (p, q) => (q.obcPart === 9 && !q.firewallParts) || (q.serviceSuites > 0 && q.serviceSuites <= ((p.rules && p.rules.multiplexServiceSuites) ?? 8));
 const part3 = (p, q) => (q.obcPart !== 9 && q.suiteCount > 0 ? 1 : 0);
 const homeSet = (p, q) => part3(p, q) * (q.suiteCount > 0 ? (q.homeServiceSets ?? q.suiteCount) / q.suiteCount : 0);
 const per = (key) => (p, q) => (part3(p, q) ? (q[key] || 0) / q.suiteCount : 0);
@@ -736,6 +736,12 @@ const ASSEMBLIES = {
     components: [{ id: 'item', name: 'Roof, floors strengthened, rooms and services renewed, ready for a tenant', unit: 'm2', factor: 1, trade: 'heritage-restoration' }] },
   A2010u: { name: 'Underpinning an old wall, per m² of its length × depth',
     components: [{ id: 'item', name: 'Digging by hand in short pieces, forms, concrete, dry pack and shores', unit: 'm2', factor: 1, trade: 'heritage-support' }] },
+  C1010fw: { name: 'Firewall inside the building, per m² of wall',
+    components: [{ id: 'item', name: 'Concrete block, 190 mm, reinforced and grouted, 2 h rated, carried up through the roof', unit: 'm2', factor: 1, trade: 'masonry' }] },
+  B2020bw: { name: 'Basement windows and patio doors, per m²',
+    components: [{ id: 'item', name: 'Window or glazed patio door in a basement wall', unit: 'm2', factor: 1, trade: 'windows' }] },
+  D20wt: { name: 'Treatment of drained groundwater before the sewer, per system',
+    components: [{ id: 'item', name: 'Settling tank, filters, pumps, controls and piping', unit: 'no.', factor: 1, trade: 'plumbing' }] },
   G20eb: { name: 'Earth berm, per m³ of soil in it',
     components: [{ id: 'item', name: 'Clean soil from the dig placed, shaped and packed, topsoil and grass over it', unit: 'm3', factor: 1, trade: 'landscape' }] },
   G20rw: { name: 'Retaining walls outside, per m² of wall',

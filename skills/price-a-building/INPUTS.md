@@ -500,6 +500,9 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.openTerraces` | Terraces on their own slab over open ground | m² | `0` |
 | `extras.retainingWalls` | Retaining walls outside (face) | m² | `0` |
 | `extras.earthBerms` | Earth berms, railway or noise (soil) | m³ | `0` |
+| `extras.waterTreatment` | Groundwater treatment systems (drained garage) | count | `0` |
+| `extras.firewalls` | Firewalls inside the building, block (one face) | m² | `0` |
+| `extras.basementGlass` | Basement windows and patio doors | m² | `0` |
 | `extras.underpinning` | Underpinning of old walls that stay | m² | `0` |
 | `extras.slidingEntrances` | Automatic sliding entrances, besides the doors counted | count | `0` |
 | `extras.revolvingDoors` | Revolving doors, besides the doors counted | count | `0` |
@@ -592,6 +595,8 @@ A sprinkler system throughout is priced on all GEA, plus a control valve a floor
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
+| `doors.homeGarages` | Homes with their own garage | count | `0` |
+| `doors.homeGarageWidth` | Width of a home’s garage door | m | `2.7` |
 | `doors.servicePerFloor` | Service room doors per floor | count | `2` |
 | `doors.roofAccess` | Roof access doors | count | `1` |
 | `doors.balconyGrade` | Balcony and terrace doors of homes | `home` Home grade; `heavy` Heavy use (institutional) | `home` |
@@ -805,7 +810,7 @@ Raise flags, never block. Tower plate limit applies to tall buildings on tower f
 | `rules.towerFromStorey` | Tower floors from storey (0 = above the base) | count | `0` |
 | `rules.maxSuiteDepth` | Max unit depth from a window | m | `12` |
 
-Rarely changed, by name and default: `rules.treeSoilDepth` (1), `rules.part9Storeys` (3), `rules.centralPlantSuites` (100), `rules.boosterOverStoreys` (6), `rules.highBuildingFloor` (18), `rules.voiceOver` (36), `rules.standpipeStoreys` (3), `rules.standpipeHeight` (14), `rules.generatorKw` (100), `rules.generatorKwPerM` (6.5), `rules.largeServiceSuites` (60), `rules.transformerOverKva` (300), `rules.kvaPerSuite` (5), `rules.commercialKvaPerM2` (0.05), `rules.kvaPerElevator` (20), `rules.parcelFit` (0.05), `rules.retailMinFrontage` (20), `rules.multiplexServiceSuites` (8), `rules.wetGroupsPerStack` (2), `rules.suiteFeederRun` (20), `rules.alarmDevicesPerSuite` (2), `rules.alarmDevicesPerFloor` (4), `rules.serviceVolts` (208), `rules.smallHomeServices` (0.5), `rules.smallHomeArea` (20), `rules.smallHomeFullArea` (30), `rules.radiantWattsPerM2` (45), `rules.radiantDuctShare` (0.5).
+Rarely changed, by name and default: `rules.treeSoilDepth` (1), `rules.part9Storeys` (3), `rules.firewallParts` (1), `rules.centralPlantSuites` (100), `rules.boosterOverStoreys` (6), `rules.highBuildingFloor` (18), `rules.voiceOver` (36), `rules.standpipeStoreys` (3), `rules.standpipeHeight` (14), `rules.generatorKw` (100), `rules.generatorKwPerM` (6.5), `rules.largeServiceSuites` (60), `rules.transformerOverKva` (300), `rules.kvaPerSuite` (5), `rules.commercialKvaPerM2` (0.05), `rules.kvaPerElevator` (20), `rules.parcelFit` (0.05), `rules.retailMinFrontage` (20), `rules.multiplexServiceSuites` (8), `rules.wetGroupsPerStack` (2), `rules.suiteFeederRun` (20), `rules.alarmDevicesPerSuite` (2), `rules.alarmDevicesPerFloor` (4), `rules.serviceVolts` (208), `rules.smallHomeServices` (0.5), `rules.smallHomeArea` (20), `rules.smallHomeFullArea` (30), `rules.radiantWattsPerM2` (45), `rules.radiantDuctShare` (0.5).
 
 ## building (`building`)
 

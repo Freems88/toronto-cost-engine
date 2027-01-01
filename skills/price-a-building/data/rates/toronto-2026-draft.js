@@ -3649,6 +3649,30 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "C1010fw.item": {
+   "rate": 260,
+   "low": 180,
+   "high": 400,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2020bw.item": {
+   "rate": 800,
+   "low": 750,
+   "high": 850,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D20wt.item": {
+   "rate": 175000,
+   "low": 100000,
+   "high": 250000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "G20eb.item": {
    "rate": 45,
    "low": 25,

@@ -18,7 +18,7 @@ const BFDoors = (() => {
       utility: countUses((u) => ['garbage', 'bikes', 'storage', 'mechanical', 'amenity', 'loading'].includes(u.use)),
       entrance: countUses((u) => (u.use === 'residentialLobby' || u.use === 'retail') && u.frontage > EPS),
       loadingBays: bays,
-      overhead: bays + (areasByUse.parking && !TH ? 1 : 0),
+      overhead: bays + (areasByUse.parking && !TH && !(Dr.homeGarages > 0) ? 1 : 0),
     };
     const Ws = p.waste || {};
     const garbageFloor = floors.find((f) => f.uses.some((u) => u.use === 'garbage' && u.area > EPS));
@@ -72,11 +72,13 @@ const BFDoors = (() => {
     return { allocs, doors, chute, xd };
   }
 
-  function garageDoors({ doors, xd, TH, areasByUse, suites }) {
-    doors.garage = TH && areasByUse.parking ? suites.count : 0;
-    doors.garageWidth = doors.garage * ((TH && TH.garage && TH.garage.doorWidth) || 0);
+  function garageDoors({ p, doors, xd, TH, areasByUse, suites }) {
+    const own = !TH && areasByUse.parking ? Math.round((p.doors || {}).homeGarages || 0) : 0;
+    doors.garage = TH && areasByUse.parking ? suites.count : own;
+    const wide = own ? (p.doors || {}).homeGarageWidth || 0 : (TH && TH.garage && TH.garage.doorWidth) || 0;
+    doors.garageWidth = doors.garage * wide;
     if (doors.garage) doors.exterior.push(xd('garage', 'Garage doors (townhouses)', doors.garage,
-      `one per unit = ${doors.garage}, ${n2(TH.garage.doorWidth || 0)} m wide each = ${n2(doors.garageWidth)} m of door (sectional, priced per m)`, 'B2030g'));
+      `${own ? 'as drawn' : 'one per unit'} = ${doors.garage}, ${n2(wide)} m wide each = ${n2(doors.garageWidth)} m of door (sectional, priced per m)`, 'B2030g'));
   }
 
   function terraceAndBalconyDoors({ doors, surfaces, floors, suites, saleableResidential, depthOf, E, SL }) {

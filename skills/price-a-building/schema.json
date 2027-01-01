@@ -933,6 +933,21 @@
    "label": "Earth berms, railway or noise (soil)",
    "unit": "m3"
   },
+  "extras.waterTreatment": {
+   "default": 0,
+   "label": "Groundwater treatment systems (drained garage)",
+   "unit": "n"
+  },
+  "extras.firewalls": {
+   "default": 0,
+   "label": "Firewalls inside the building, block (one face)",
+   "unit": "m2"
+  },
+  "extras.basementGlass": {
+   "default": 0,
+   "label": "Basement windows and patio doors",
+   "unit": "m2"
+  },
   "extras.underpinning": {
    "default": 0,
    "label": "Underpinning of old walls that stay",
@@ -1418,6 +1433,16 @@
   "amenity.roofDeck": {
    "default": false,
    "unit": "bool"
+  },
+  "doors.homeGarages": {
+   "default": 0,
+   "label": "Homes with their own garage",
+   "unit": "n"
+  },
+  "doors.homeGarageWidth": {
+   "default": 2.7,
+   "label": "Width of a home’s garage door",
+   "unit": "m"
   },
   "doors.servicePerFloor": {
    "default": 2,
@@ -2250,6 +2275,9 @@
   },
   "rules.part9Storeys": {
    "default": 3
+  },
+  "rules.firewallParts": {
+   "default": 1
   },
   "rules.maxTowerPlate": {
    "default": 750,

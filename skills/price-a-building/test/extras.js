@@ -12,7 +12,7 @@ const row = (c, code) => c.elements.find((e) => e.code === code).cost;
 const plain = run({}), base = cost(plain);
 const LINES = [['underpinning', 'A2010u', 10, 16000], ['greenRoof', 'B3010gr', 120, 30000], ['roofScreens', 'B3010sc', 40, 20000], ['openFloorBeams', 'B1010ob', 200, 100000], ['platformLifts', 'D10p', 2, 90000], ['escalators', 'D10x', 2, 500000],
   ['elevatorStops', 'D10e', 3, 120000], ['solarPanels', 'D50pv', 100, 50000], ['commercialKitchens', 'E1093', 1, 200000], ['pools', 'F104p', 1, 400000],
-  ['outbuildings', 'F104s', 25, 30000], ['retainingWalls', 'G20rw', 30, 15000], ['earthBerms', 'G20eb', 100, 4500], ['windowWells', 'G20ww', 4, 10000], ['skylights', 'B3020', 2, 9000], ['slidingEntrances', 'B2030s', 2, 50000], ['revolvingDoors', 'B2030r', 1, 140000], ['storageLockers', 'C1030l', 10, 7000], ['balconyDividers', 'B2015d', 5, 6000], ['blinds', 'E2010w', 20, 18000], ['dormers', 'B3010dm', 1, 30000], ['playgrounds', 'G20pg', 100, 60000], ['sportCourts', 'G20pc', 300, 45000], ['ramps', 'G20rp', 50, 20000], ['canopies', 'B3010c', 6, 17100], ['massDamper', 'B1010td', 10, 120000],
+  ['outbuildings', 'F104s', 25, 30000], ['retainingWalls', 'G20rw', 30, 15000], ['earthBerms', 'G20eb', 100, 4500], ['waterTreatment', 'D20wt', 0.5, 87500], ['firewalls', 'C1010fw', 50, 13000], ['basementGlass', 'B2020bw', 10, 8000], ['windowWells', 'G20ww', 4, 10000], ['skylights', 'B3020', 2, 9000], ['slidingEntrances', 'B2030s', 2, 50000], ['revolvingDoors', 'B2030r', 1, 140000], ['storageLockers', 'C1030l', 10, 7000], ['balconyDividers', 'B2015d', 5, 6000], ['blinds', 'E2010w', 20, 18000], ['dormers', 'B3010dm', 1, 30000], ['playgrounds', 'G20pg', 100, 60000], ['sportCourts', 'G20pc', 300, 45000], ['ramps', 'G20rp', 50, 20000], ['canopies', 'B3010c', 6, 17100], ['massDamper', 'B1010td', 10, 120000],
   ['movedHouse', 'F10hm', 100, 540000], ['keptHouse', 'F10hk', 200, 500000]];
 ok(LINES.length + 2 === Object.keys(BF.DEFAULTS.extras).length, 'every extra has a line here');
 for (const [, code] of LINES) near(row(base, code), 0, `${code}: nothing unless entered`);
@@ -20,7 +20,7 @@ const all = run({ extras: Object.fromEntries(LINES.map(([k, , n]) => [k, n])) })
 for (const [k, code, , $] of LINES) near(row(c, code), $, `${k}: ${code}`);
 for (const code of ['B2030s', 'B2030r', 'B3020', 'B3010dm', 'C1030l', 'B2015d']) ok(/\d m/.test(EL.ELEMENTS.find((e) => e.code === code).name), `${code} says its size`);
 const trades = (x) => x.elements.filter((e) => !/^Z/.test(e.code)).reduce((a, e) => a + e.cost, 0);
-near(trades(c) - trades(base), 3147600, 'the extras and nothing else', 1);
+near(trades(c) - trades(base), 3256100, 'the extras and nothing else', 1);
 for (const k of ['gea', 'elevatorStops', 'concreteVolume', 'roofArea', 'siteOpenArea']) ok(all.quantities[k] === plain.quantities[k], `${k} does not move`);
 ok(all.assumptions.some((a) => /Extras as entered/.test(a)) && !plain.assumptions.some((a) => /Extras as entered/.test(a)), 'listed with the assumptions when there are any');
 const neg = run({ extras: { greenRoof: -5 } }); ok(neg.quantities.greenRoofArea === 0 && neg.inputIssues.length === 1, 'a negative area is corrected and said');
