@@ -1490,6 +1490,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "B2016g.ins": {
+   "rate": 60,
+   "low": 40,
+   "high": 95,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B2016.finish": {
    "rate": 1305,
    "low": 1292,

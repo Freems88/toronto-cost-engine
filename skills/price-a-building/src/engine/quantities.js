@@ -17,7 +17,7 @@ const BFQuantities = (() => {
   function measure(ctx) {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
       egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
-      wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, bridge, crown, fins, frames } = ctx;
+      wallT, extDepth, intDepth, aboveSite, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, bridge, crown, fins, frames } = ctx;
     const SH = { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0, ...(p.shared || {}) };
     const amenityRooms = allocs.filter((u) => u.use === 'amenity' && u.area > EPS).length;
     const { siteArea, openA, hardA, driveA, softA, fenceL, boulevardA, streetTrees, demolitionA, siteShared } = ctx.works;
@@ -242,6 +242,9 @@ const BFQuantities = (() => {
       quantities.miscMetalsArea = part3 ? gea : 0;
       quantities.mailboxes = part3 ? suites.count : 0;
       quantities.signedHomes = part3 ? suites.count : 0;
+      { const pShare = (f) => (f.area > EPS ? Math.min(1, f.uses.reduce((a, u) => a + (u.use === 'parking' ? u.area : 0), 0) / f.area) : 0), st = [...floors].sort((a, b) => a.z0 - b.z0);
+        quantities.garageCeilingArea = (p.parking.ceilingInsulation ?? 1) * st.reduce((a, f, i) => { const up = st[i + 1], s = pShare(f); if (!(s > EPS)) return a;
+          const over = up ? up.area * (1 - pShare(up)) : (aboveSite || []).reduce((b, x) => b + x.rects.reduce((c, r) => c + rArea(r), 0), 0); return a + s * Math.min(f.area, over); }, 0); }
       quantities.markedStalls = part3 ? mob.stalls : 0;
       quantities.suspendedParkingArea = part3 ? floors.filter((f) => f.storey > bottom).reduce((a, f) => a + f.uses.reduce((b, u) => b + (u.use === 'parking' ? u.area : 0), 0) * offGround(f), 0) : 0;
     }

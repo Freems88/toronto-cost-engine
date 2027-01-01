@@ -41,6 +41,7 @@ const RATE_INCLUDES = (() => {
     "B2012.cladmetal": ["Prefinished metal panel on the outer face, with girts and trims", "Parapet framing, cap flashing and membrane upstand (B2012.upstand)", "m² of outer face", "draft"],
     "B2015.slab": ["Aluminium-framed railing with 6 mm tempered heat-soaked glass, posts, base plates and anchors", "Dividers between balconies, thermal breaks (B1013t), slab edge work", "m of guard", "draft"],
     "B2015t.item": ["Aluminium-framed glass guard fixed to the parapet, with its anchors", "The parapet, waterproofing round the posts", "m of guard", "draft"],
+    "B2016g.ins": ["Insulation sprayed or pinned to the underside of the slab, fire-rated", "A finish below it, heating for the garage", "m² of garage ceiling under heated rooms", "draft"],
     "B2016.finish": ["Suspended metal soffit panel with trims", "Framing (B2016.framing), insulation (B2016.ins), lights", "m² of soffit", "stated"],
     "B2020.punched": ["Aluminium windows with double glazing, operable parts, supply, installation and caulking", "Air seal and tape (B2020p), sills (B2020e), returns, balcony doors (B2030b)", "m² of window", "draft"],
     "B2020.windowwall": ["Aluminium window wall with double glazing, operable parts, slab edge covers, supply, installation and caulking", "Solid panels (B2010s), balcony doors (B2030b), slab edge firestopping (B1010pf)", "m² of clear glass and its frame", "draft"],

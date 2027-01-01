@@ -61,7 +61,7 @@ const BuiltForm = (() => {
     core: { lowerStairs: [], stairs: 2, stairArea: 16, scissor: false, scissorArea: 24, elevators: 1, elevatorArea: 7, elevatorStops: 0, lowElevators: 0, lowElevatorsTo: 0, riserArea: 2, serviceArea: 0, stairRiser: 0.185, stairGoing: 0.28, popup: false },
     allowances: { circulation: 0.08, walls: 0.03, services: 0.01, halls: {} },
     partitions: { overallRatio: 1.5, parkingRatio: 0.25, garageConcreteWalls: 0.03, commercialRatio: 1.0, stairWidth: 2.6, coreWallLength: 0, checkTolerance: 0.2, homesAcross: 0, homesAcrossFrom: 2, demisingLengths: {}, serviceWalls: null, blockStoreys: 2 },
-    parking: { areaPerStall: 32, pitStackers: 0, puzzleStackers: 0, carElevators: 0 },
+    parking: { areaPerStall: 32, ceilingInsulation: 1, pitStackers: 0, puzzleStackers: 0, carElevators: 0 },
     siteWorks: { fenceLength: null, hardscapeShare: 0.35, driveShare: 0, boulevardDepth: 3.0, boulevardMeasured: true, streetTreeSpacing: 8 },
     demolition: { area: 0 },
     extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, escalators: 0, elevatorStops: 0, openFloorBeams: 0, openTerraces: 0, retainingWalls: 0, earthBerms: 0, waterTreatment: 0, firewalls: 0, basementGlass: 0, underpinning: 0, slidingEntrances: 0, revolvingDoors: 0, skylights: 0, dormers: 0, storageLockers: 0, balconyDividers: 0, blinds: 0, windowWells: 0,
@@ -111,6 +111,7 @@ const BuiltForm = (() => {
       columnSize: 0.6,
       aboveColumnSize: 0.45,
       aboveColumnShare: null, columnsPerWall: 0.87,
+      innerColumnShare: 1,
       shearPieceLength: 5,
       parapets: null, parapetThickness: 0.2,
       formworkExtras: 0.06,
@@ -257,13 +258,13 @@ const BuiltForm = (() => {
     const { siteLot, groundRects, fpInSite, siteArea, siteOpen, sitePaved, sitePlanted, siteRings, siteWorking, streets, measuredBlvd } = works;
     const heritage = Heritage.measure({ p, dig: fnd.q.excavationDepth });
     const bridge = Bridge.measure(p), crown = Crown.measure(p, stack), fins = Fins.measure(p, surfaces), frames = Fins.frames(p, surfaces);
-    const { quantities, services } = Quantities.measure({ p, tall, bridge, crown, fins, frames, heritage, keptRoof, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory,
+    const { quantities, services } = Quantities.measure({ p, tall, aboveSite, bridge, crown, fins, frames, heritage, keptRoof, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory,
       saleableResidential, egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
       wallT, extDepth, intDepth, siteRing, garageRing, works, roof, wallMix: Walls.claddingMix(p, floors, surfaces) });
     const { flags, fixes, parcelOut, bylawOut, bylawNote, daylit, spatialOut, guideOut } = Flags.check({ p, warnings, stack, floors, above, ground, groundRects, surfaces,
       suites, quantities, services, mob, doors, areasByUse, egress, E, TH, S, Pt, pw, geaAll, SL, notch, siteLot, streets, siteRing, siteFrom, garageRing,
       fpInSite, shoringOffset, suiteFloor, partyAt, wingDepth, depthOf, spatial, storeyOf, roof, posts });
-    const assumptions = Assumptions.list({ p, bridge, crown, fins, frames, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor, porchCanopyAssumed, posts,
+    const assumptions = Assumptions.list({ p, columns: concreteWork.columns, bridge, crown, fins, frames, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor, porchCanopyAssumed, posts,
       balconyDropped, measuredBlvd, bylawNote, parcelOut, SL, MT, P1, roof });
     Flags.p1Columns({ p, flags, P1 });
     return { params: p, floors, daylight: daylit, p1: { height: P1.h, driven: !!P1.driven, entered: !!P1.entered, transfer: !!P1.transfer, parts: P1.parts }, mechTransfers: { storeys: MT.storeys, auto: MT.auto, entered: MT.entered, extra: MT.extra }, surfaces, quantities, areasByUse, areasByCategory, breakdown, suites, doors, chute, egress, partitions: pw, concreteWork,

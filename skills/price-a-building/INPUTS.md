@@ -329,6 +329,7 @@ Stackers and car elevators are counted as entered, and only their machinery is p
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
 | `parking.areaPerStall` | Area per stall (incl. aisles, ramps) | m² | `32` |
+| `parking.ceilingInsulation` | Garage ceiling under heated rooms, share insulated | share, 0 to 1 | `1` |
 | `parking.pitStackers` | Spaces in pit stackers (platforms rise and drop) | count | `0` |
 | `parking.puzzleStackers` | Spaces in semi-automated stackers (platforms also slide) | count | `0` |
 | `parking.carElevators` | Car elevators | count | `0` |
@@ -706,6 +707,7 @@ Turns areas into the units trades price in: m³ of ready-mix and placing, m² of
 | `structure.columnSize` | Basement column size (square) | m | `0.6` |
 | `structure.aboveColumnSize` | Column size above grade (square) | m | `0.45` |
 | `structure.aboveColumnShare` | Columns on floors of homes, share of the grid | share, 0 to 1 | blank |
+| `structure.innerColumnShare` | Inside columns on floors with no homes, share of the grid | share, 0 to 1 | `1` |
 | `structure.shearPieceLength` | Length of a piece of concrete wall between homes | m | `5` |
 | `structure.parapets` | Parapets | `concrete` Cast-in-place concrete; `framed` Framed (studs and sheathing) | blank |
 | `structure.parapetThickness` | Concrete parapet thickness | m | `0.2` |

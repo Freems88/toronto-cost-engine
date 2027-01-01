@@ -1,7 +1,7 @@
 
 const BFStructure = (() => {
   const inNode = typeof module !== 'undefined' && typeof require === 'function';
-  const { ringArea, ringPerimeter, rArea } = inNode ? require('../plan.js') : BFPlan;
+  const { ringArea, ringPerimeter, rArea, inRing, distToRing } = inNode ? require('../plan.js') : BFPlan;
   const { foundations, none: noFoundations } = inNode ? require('../foundations.js') : BFFoundations;
   const { EPS, n2, onPartyLine, systemOf, walledAbove } = inNode ? require('./common.js') : BFCommon;
 
@@ -51,6 +51,17 @@ const BFStructure = (() => {
     const csOutline = (fl) => fl.edges.filter((e) => e.meets !== 'open').reduce((a, e) => a + e.len, 0) + fl.bays.length * 2 * p.bays.projection;
     const csSlab = Object.fromEntries(surfaces.filter((s) => s.tag === 'floorSlab').map((s) => [s.floor, s.structure]));
     const homesOn = new Set(floors.filter((f) => f.uses.some((u) => u.use === 'residential' && u.area > EPS)).map((f) => f.label));
+    const innerPoints = (fl) => {
+      const rs = fl.rects && fl.rects.length ? fl.rects : [fl.rect], g = csGrid, e = 1e-4, half = g / 2 - 1e-6;
+      const lines = (a, b) => { const n = Math.max(1, Math.ceil((b - a) / g - 1e-9)); return Array.from({ length: n - 1 }, (_, i) => a + (i + 1) * (b - a) / n); };
+      const xs = lines(Math.min(...rs.map((r) => r.x0)), Math.max(...rs.map((r) => r.x1))), ys = lines(Math.min(...rs.map((r) => r.y0)), Math.max(...rs.map((r) => r.y1)));
+      const on = (x, y) => rs.some((r) => x > r.x0 - e && x < r.x1 + e && y > r.y0 - e && y < r.y1 + e);
+      const clear = fl.ring ? (x, y) => inRing(fl.ring, x, y) && distToRing(fl.ring, x, y) >= half
+        : (x, y) => [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => on(x + i * half, y + j * half)));
+      return xs.reduce((a, x) => a + ys.filter((y) => clear(x, y)).length, 0);
+    };
+    const floorOf = Object.fromEntries(floors.map((f) => [f.label, f]));
+    const useShare = (fl, use) => (fl.area > EPS ? Math.min(1, fl.uses.reduce((a, u) => a + (u.use === use ? u.area : 0), 0) / fl.area) : 0);
     const concreteWork = { edges: [], columns: [] };
     csStack.forEach((fl, i) => {
       const up = csStack[i + 1];
@@ -68,14 +79,19 @@ const BFStructure = (() => {
             .map(([wd, n]) => `${n} × (${wd})`).join(' + ')} × ${n2(csSlabT)} m` });
       }
       if (fl.type === 'basement' || (framed && fl.storey >= S.timberFromStorey)) return;
+      const h = Math.max(0, fl.h - csSlabT), sized = tall && tall.storeys[fl.label];
+      const f = floorOf[fl.label], homes = f ? useShare(f, 'residential') : 1, core = f && f.area > EPS ? Math.min(1, (f.coreArea || 0) / f.area) : 0, points = homes < 1 - EPS ? innerPoints(fl) : 0;
+      const inner = Math.round(points * (1 - homes) * (1 - core) * S.innerColumnShare);
+      if (inner) { const is = sized ? sized.inner : csCol;
+        concreteWork.columns.push({ floor: fl.label, kind: 'inner', count: inner, height: h, length: inner * h, size: is, volume: inner * h * is * is, form: inner * h * 4 * is,
+          formula: `${points} grid points inside × ${n2((1 - homes) * 100)}% with no homes × ${n2((1 - core) * 100)}% outside the core${S.innerColumnShare !== 1 ? ` × ${n2(S.innerColumnShare * 100)}%` : ''} = ${inner} × ${n2(h)} m` }); }
       const party = fl.edges.filter((e) => onPartyLine(p, e.face, e.coord));
       const open = fl.edges.filter((e) => !party.includes(e) && e.meets !== 'open');
       if (!open.length) return;
       const grid = open.reduce((a, e) => a + Math.ceil(e.len / csGrid - 1e-9), 0) + party.length;
       const share = homesOn.has(fl.label) ? S.aboveColumnShareAs : 1, n = Math.round(grid * share);
       if (!n) return;
-      const h = Math.max(0, fl.h - csSlabT);
-      const cs = tall && tall.storeys[fl.label] ? tall.storeys[fl.label].size : csCol;
+      const cs = sized ? sized.size : csCol;
       concreteWork.columns.push({ floor: fl.label, count: n, height: h, length: n * h, size: cs, volume: n * h * cs * cs, form: n * h * 4 * cs,
         formula: `(${open.map((e) => `⌈${n2(e.len)} ÷ ${n2(csGrid)}⌉`).join(' + ')}${party.length ? ` + ${party.length} at the party walls` : ''})${share < 1 ? ` × ${n2(share * 100)}% on a floor of homes, the walls between them doing the rest` : ''} = ${n} × ${n2(h)} m` });
     });
@@ -105,6 +121,7 @@ const BFStructure = (() => {
       floorSlabEdgeLength: csSum(concreteWork.edges, 'length', (r) => r.kind === 'floor' && r.aboveGrade),
       roofSlabEdgeArea: csSum(concreteWork.edges, 'area', (r) => r.kind === 'roof'),
       balconyEdgeArea: csSum(concreteWork.edges, 'area', (r) => r.kind === 'balcony'),
+      innerColumnCount: csSum(concreteWork.columns, 'count', (r) => r.kind === 'inner'),
       aboveColumnCount: csSum(concreteWork.columns, 'count'), aboveColumnLength: colLength,
       aboveColumnConcrete: csSum(concreteWork.columns, 'volume'), aboveColumnFormwork: csSum(concreteWork.columns, 'form'),
     };

@@ -860,6 +860,11 @@
    "label": "Area per stall (incl. aisles, ramps)",
    "unit": "m2"
   },
+  "parking.ceilingInsulation": {
+   "default": 1,
+   "label": "Garage ceiling under heated rooms, share insulated",
+   "unit": "pct"
+  },
   "parking.pitStackers": {
    "default": 0,
    "label": "Spaces in pit stackers (platforms rise and drop)",
@@ -1748,6 +1753,11 @@
   },
   "structure.columnsPerWall": {
    "default": 0.87
+  },
+  "structure.innerColumnShare": {
+   "default": 1,
+   "label": "Inside columns on floors with no homes, share of the grid",
+   "unit": "pct"
   },
   "structure.shearPieceLength": {
    "default": 5,

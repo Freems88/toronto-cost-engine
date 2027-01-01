@@ -153,6 +153,12 @@ const ASSEMBLIES = {
       { id: 'finish',    name: 'Soffit finish panel',                unit: 'm2', factor: 1, trade: 'cladding' },
     ],
   },
+  B2016g: {
+    name: 'Insulated garage ceiling',
+    components: [
+      { id: 'ins', name: 'Insulation on the underside of the slab, fire-rated, no finish under it', unit: 'm2', factor: 1, trade: 'insulation-exterior' },
+    ],
+  },
   B2016e: {
     name: 'Soffit edge face under an overhang',
     components: [

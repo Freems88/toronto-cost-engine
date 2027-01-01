@@ -38,6 +38,7 @@ const BFTall = (() => {
       out.storeys[f.label] = { carried, kN, ...column(kN, S.aboveColumnSize, T, gradeAt(i / n, ground, T)) };
     });
     for (let i = n - 2; i >= 0; i--) { const lower = out.storeys[up[i].label], over = out.storeys[up[i + 1].label]; if (up[i].area <= up[i + 1].area * 1.05) lower.size = Math.max(lower.size, over.size); }
+    for (const s of Object.values(out.storeys)) s.inner = column(s.carried * grid * grid * perFloor, S.aboveColumnSize, T, s.fc).size;
     const base = out.storeys[up[0].label];
     out.working.push(`A column on the outside face carries ${n2(grid)} × ${n2(T.edgeTributary)} m of each floor over it at ${n2(p.foundation.floorLoad)} × ${n2(T.loadFactor)} = ${n2(edge * perFloor)} kN a floor: ${n2(base.carried)} floors at the ground = ${n2(base.kN)} kN, so ${base.fc} MPa and ${n2(base.size * 1000)} mm square`);
     if (ground > GRADES[0]) out.working.push(`Strength comes down with height: ${ground} MPa for the first ${n2(T.strengthFrom * 100)}% of the storeys, then evenly to 35 MPa at ${n2(T.strengthTo * 100)}%`);

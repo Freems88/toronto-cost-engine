@@ -4,7 +4,7 @@ const BFAssumptions = (() => {
   const { EPS, n2, fmt0, onPartyLine, systemOf } = inNode ? require('./common.js') : BFCommon;
 
   function list({ p, bridge, crown, fins, frames, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor,
-    porchCanopyAssumed, posts = [], balconyDropped, measuredBlvd, bylawNote, parcelOut, SL, MT, P1, roof }) {
+    porchCanopyAssumed, posts = [], columns = [], balconyDropped, measuredBlvd, bylawNote, parcelOut, SL, MT, P1, roof }) {
     const PC = p.site.parcel, OB = (p.spatialSeparation || {}).openings;
     const S0 = p.structure;
     const assumptions = [
@@ -48,6 +48,9 @@ const BFAssumptions = (() => {
     if (posts.length) assumptions.push(`Columns under floors that reach 3.5 m or more past the floor below ⚑: ${posts.length} in concrete, at most ${n2(p.foundation.columnGrid)} m apart, sized as the columns on that storey, priced with the columns above grade`);
     if (quantities.pastGarageArea > EPS) assumptions.push(`Ground floor past the garage ⚑: ${n2(quantities.pastGarageArea)} m² of slab on grade with ${n2(quantities.pastGarageFootings)} m of frost wall and footing and ${quantities.pastGaragePads} pads, at frost depth or stepped down beside the garage (${n2(quantities.pastGarageStepped)} m of the wall) to stay below a line rising ${p.foundation.stepSlope} m a metre from the foot of its wall; within ${n2(p.foundation.spanFromGarage)} m of the garage wall the slab spans to it; a pad goes on to sound shale only where on soil it would fill over ${Math.round(p.foundation.raftAbove * 100)}% of its bay`);
     const drawnCols = (p.structure.openColumns || []).reduce((a, r) => a + +r.count, 0);
+    const innerCols = columns.filter((r) => r.kind === 'inner').reduce((a, r) => a + r.count, 0);
+    if (innerCols) assumptions.push(`Inside columns on floors above grade with no homes ⚑: ${innerCols} in concrete, one at each inside point of the ${n2(p.foundation.columnGrid)} m grid, each carrying a whole bay; on floors of homes the concrete walls carry the inside`);
+    if (quantities.garageCeilingArea > EPS) assumptions.push(`Garage ceiling insulated where heated rooms stand over it ⚑: ${n2(quantities.garageCeilingArea)} m², the garage taken as unheated, at a draft rate`);
     if (drawnCols) assumptions.push(`Columns standing outside, as entered ⚑: ${drawnCols} in concrete, priced with the columns above grade`);
     if (quantities.soffitEdgeLength > EPS) assumptions.push(`Soffit edge faces under overhangs: ${n2(quantities.soffitEdgeLength)} m, ${p.heights.soffitEdge} m deep ⚑, framed, insulated and clad, on a light steel frame for wind loading (placeholder rates ⚑). The structure that carries a cantilever (beams, a thicker slab) is not priced`);
     if (p.glazing.pattern === 'grouped' && quantities.windowMullionLength > EPS) assumptions.push(`Grouped windows: ${quantities.windowPaneCount} panes in ${quantities.windowCount} ganged units (groups of up to ${p.glazing.groupSize}), one frame, sill and reveal round each unit; ${n2(quantities.windowMullionLength)} m of mullion ${p.glazing.groupGap} m wide ⚑ between panes, priced per m (placeholder rate ⚑); the mullion strips stay in the opaque wall area`);
