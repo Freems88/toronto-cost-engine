@@ -95,6 +95,9 @@ const PackageEditor = (() => {
     return [...put.keys()].sort((a, b) => a - b).map((k) => { const [mf, name] = sets[k] || ['', 'Other items'], list = put.get(k);
       return { id: `${pkgId}/${name}`, mf, name, items: list, cost: sum(list, 'cost'), inScope: sum(list, 'inScope'), pricedCount: sum(list, 'pricedCount') }; });
   }
+  const isEmpty = (I) => I.qty === 0 && !I.cost;
+  const isEmptyPackage = (p, bare = true) => (p.items.length ? p.items.every(isEmpty) : bare);
+  const emptyIn = (all, bare = true) => ({ packages: all.filter((p) => isEmptyPackage(p, bare)).length, items: all.reduce((a, p) => a + p.items.filter(isEmpty).length, 0) });
   function byDivision(all) {
     const divOf = (p) => (/^\d+/.test(p.mf || '') ? parseInt(String(p.mf).slice(0, 2), 10) : null), out = [], sum = (list, k) => list.reduce((a, p) => a + (p[k] || 0), 0);
     const key = (p) => (sectionsOf(p)[0] || '99').padEnd(8);
@@ -192,7 +195,7 @@ const PackageEditor = (() => {
     return norm(o.template);
   }
 
-  return { DIVISIONS, byDivision, SECTIONS, GROUPS, sectionsOf, groupsIn, STATUSES, STATUS_LABEL, copy, rename, tradePackage, packageOf, moveTrade, moveItem, addPackage, renamePackage,
+  return { DIVISIONS, isEmpty, isEmptyPackage, emptyIn, byDivision, SECTIONS, GROUPS, sectionsOf, groupsIn, STATUSES, STATUS_LABEL, copy, rename, tradePackage, packageOf, moveTrade, moveItem, addPackage, renamePackage,
     removePackage, setScope, validate, checklist, scopeCsv, serialize, parse };
 })();
 

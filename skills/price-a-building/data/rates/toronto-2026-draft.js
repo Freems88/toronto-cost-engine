@@ -3797,6 +3797,30 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "C1030rh.item": {
+   "rate": 350,
+   "low": 150,
+   "high": 700,
+   "unit": "suite",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1030rf.item": {
+   "rate": 3,
+   "low": 1,
+   "high": 8,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B3010rc.item": {
+   "rate": 35,
+   "low": 20,
+   "high": 60,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "C1030b.item": {
    "rate": 250,
    "low": 150,

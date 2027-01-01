@@ -54,7 +54,7 @@ const BuiltForm = (() => {
     },
     porches: { streetWidth: 0, streetDepth: 0, streetAlign: 'centre', rearWidth: 0, rearDepth: 0, rearAlign: 'centre',
       stairWidth: 0.914, tread: 0.28, guardHeight: 0.9, canopy: false },
-    finishes: { suiteFloor: 'resilient', kitchenTile: false, suiteWallTile: 'tub', kitchens: 'standard' },
+    finishes: { suiteFloor: 'resilient', kitchenTile: false, suiteWallTile: 'tub', kitchens: 'standard', roughCarpentry: 1 },
     waste: { chutes: null, roomsPerFloor: 1, roomArea: 3, roomWidth: 1.5, wainscotHeight: 1.2 },
     shared: { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0 },
     glazing: { storefront: 0.8, street: 0.4, rear: 0.3, side: 0.2, windowWidth: 1.4, pattern: 'stacked', groupSize: 2, groupGap: 0.1, system: 'punched', panes: 'double', interiorArea: 0, claddedShare: 0 },

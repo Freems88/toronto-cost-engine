@@ -65,7 +65,7 @@ const BFInputs = (() => {
     'partitions.overallRatio': ['Overall partition ratio', ''], 'partitions.parkingRatio': ['Parking partition ratio', ''],
     'partitions.commercialRatio': ['Retail and office partition ratio', ''], 'partitions.stairWidth': ['Stair width', 'm'],
     'partitions.coreWallLength': ['Core wall length per floor', 'm'],
-    'partitions.checkTolerance': ['Partition check tolerance', '%'],
+    'partitions.checkTolerance': ['Partition check tolerance', '%'], 'finishes.roughCarpentry': ['Rough carpentry allowance', ''],
     'partitions.homesAcross': ['Units side by side', '', count(100)], 'partitions.homesAcrossFrom': ['Side by side from storey', '', count()], 'partitions.garageConcreteWalls': ['Ramp walls and walls between stalls', ''], 'partitions.blockStoreys': ['Block walls up to storey', '', count()],
     'parking.areaPerStall': ['Area per parking stall', 'm2', pos],
     'parking.pitStackers': ['Spaces in pit stackers', '', count()], 'parking.puzzleStackers': ['Spaces in semi-automated stackers', '', count()],

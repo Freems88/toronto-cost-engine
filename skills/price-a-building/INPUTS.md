@@ -301,7 +301,7 @@ Rarely changed, by name and default: `suites.suiteEntryDoors` (1), `suites.kitch
 
 ## Finishes (`finishes`)
 
-Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js. Kitchens: basic is about $18,000 a home in cabinets, countertops and appliances, standard about $22,750 (a standard package: fridge, range, hood or microwave, dishwasher), high-end about $29,000. The level is about finish, not about rental or condo: a rental built to last can cost as much or more.
+Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js. Kitchens: basic is about $18,000 a home in cabinets, countertops and appliances, standard about $22,750 (a standard package: fridge, range, hood or microwave, dishwasher), high-end about $29,000. The level is about finish, not about rental or condo: a rental built to last can cost as much or more. Rough carpentry: wood blocking and backing, equipment backboards and roof edge nailers, in any building that isn't wood framed; a wood frame's crew does it as part of the framing.
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
@@ -309,6 +309,7 @@ Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chose
 | `finishes.kitchenTile` | Tile kitchen floors | true / false | `false` |
 | `finishes.suiteWallTile` | Unit wall tile | `tub` Tub / shower surround; `vanity` Tub / shower + vanity wall; `throughout` Throughout the washroom; `none` None | `tub` |
 | `finishes.kitchens` | Kitchens: finish level | `basic` Basic; `standard` Standard; `high` High-end | `standard` |
+| `finishes.roughCarpentry` | Rough carpentry allowance (1 = the draft, 0 = none) | number | `1` |
 
 ## Shared kitchens & laundry (`shared`)
 

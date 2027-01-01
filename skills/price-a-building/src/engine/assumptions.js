@@ -185,6 +185,10 @@ const BFAssumptions = (() => {
       const Q = quantities, bits = [`miscellaneous metals by floor area`, Q.mailboxes > 0 && `mailboxes and signs for ${Q.mailboxes} homes`, Q.suspendedParkingArea > EPS && `traffic coating on ${n2(Q.suspendedParkingArea)} m² of suspended parking floor`, Q.markedStalls > 0 && `lines for ${Q.markedStalls} stalls`].filter(Boolean);
       assumptions.push(`Small items at draft rates ⚑: ${bits.join('; ')}`);
     }
+    if (quantities.roughCarpentryHomes + quantities.roughCarpentryArea > EPS) {
+      const Q = quantities, x = p.finishes.roughCarpentry;
+      assumptions.push(`Rough carpentry allowance at draft rates ⚑${x === 1 ? '' : `, ${n2(x)} times the usual`}: wood blocking and backing for ${n2(Q.roughCarpentryHomes / x)} homes, ${n2(Q.roughCarpentryArea / x)} m² of other floor (parking left out) and nailers on ${n2(Q.roughCarpentryEdge / x)} m of roof edge`);
+    }
     if (bylawNote) assumptions.push(bylawNote);
     if (parcelOut) assumptions.push(`Lot fitted to the City parcel fabric${PC.label ? ` (${PC.label})` : ''}: a rectangle square to the street side, placed to miss and overhang as little of the parcel as it can (Property Boundaries, Open Data Toronto, Open Government Licence – Toronto)`);
     if (stack.some((f) => f.rects.length > 1)) assumptions.push(`${p.shape.type}-shaped plate from storey ${Math.max(1, p.shape.fromStorey || 1)}: walls inside the notch glaze at the rear-face ratio; ` +

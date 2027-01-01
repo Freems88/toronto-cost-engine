@@ -115,6 +115,11 @@ eq(csv.length - 2, c4.componentCount, 'one scope sheet line per item (header and
   const A = ASM.ASSEMBLIES || ASM, plumbing = T.find((p) => p.id === 'plumbing').trades;
   eq(ids('plumbing'), ELEMENTS.flatMap((e) => (A[e.code] ? A[e.code].components : [{ id: 'item', trade: e.trade }]).filter((c) => plumbing.includes(c.trade)).map((c) => `${e.code}.${c.id}`)).sort().join(), 'every plumbing item');
 }
+{
+  const z = { qty: 0, cost: 0 }, P = [{ items: [z, z] }, { items: [z, { qty: 5, cost: 0 }, { qty: null, cost: 0 }] }, { items: [] }];
+  eq(JSON.stringify(PE.emptyIn(P)), '{"packages":2,"items":3}', 'empty packages and items'); eq(PE.emptyIn(P, false).packages, 1, 'a package just added is shown');
+  ok(!PE.isEmpty({ qty: 0, cost: 40 }), 'a cost is never hidden');
+}
 const t6 = PE.addPackage(mine, 'Building envelope (single source)', '07');
 const added = t6.packages[t6.packages.length - 1];
 eq([added.id, added.trades], ['building-envelope-single-source', []], 'new package starts empty');

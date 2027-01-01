@@ -568,6 +568,11 @@
     "high": "High-end"
    }
   },
+  "finishes.roughCarpentry": {
+   "default": 1,
+   "label": "Rough carpentry allowance (1 = the draft, 0 = none)",
+   "unit": "x"
+  },
   "waste.chutes": {
    "default": null,
    "label": "Chutes (blank = one if there is a garbage room)",
@@ -3597,7 +3602,7 @@
   },
   "finishes": {
    "name": "Finishes",
-   "hint": "Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js. Kitchens: basic is about $18,000 a home in cabinets, countertops and appliances, standard about $22,750 (a standard package: fridge, range, hood or microwave, dishwasher), high-end about $29,000. The level is about finish, not about rental or condo: a rental built to last can cost as much or more."
+   "hint": "Unit floors: tile in washrooms and laundry (and kitchens when ticked), the chosen flooring elsewhere. Wall tile at the tub or shower at minimum; the vanity wall too; or every washroom wall (high-end). Placeholder areas per room are in data/assumptions/suite-types.js. Kitchens: basic is about $18,000 a home in cabinets, countertops and appliances, standard about $22,750 (a standard package: fridge, range, hood or microwave, dishwasher), high-end about $29,000. The level is about finish, not about rental or condo: a rental built to last can cost as much or more. Rough carpentry: wood blocking and backing, equipment backboards and roof edge nailers, in any building that isn't wood framed; a wood frame's crew does it as part of the framing."
   },
   "shared": {
    "name": "Shared kitchens & laundry",

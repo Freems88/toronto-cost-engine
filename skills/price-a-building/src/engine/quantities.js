@@ -235,6 +235,10 @@ const BFQuantities = (() => {
     {
       const part3 = quantities.obcPart !== 9, bottom = floors.reduce((m, f) => Math.min(m, f.storey), Infinity);
       const offGround = (f) => { const on = sumS((s) => s.floor === f.label && s.tag === 'slabOnGrade'); return on > EPS ? 1 - on / f.area : 1; };
+      const rough = p.structure.aboveGrade === 'woodFrame' ? 0 : Math.max(0, +(p.finishes || {}).roughCarpentry || 0);
+      quantities.roughCarpentryHomes = rough * suites.count;
+      quantities.roughCarpentryArea = rough * Math.max(0, gea - quantities.geaParking - saleableResidential);
+      quantities.roughCarpentryEdge = rough * quantities.parapetLength;
       quantities.miscMetalsArea = part3 ? gea : 0;
       quantities.mailboxes = part3 ? suites.count : 0;
       quantities.signedHomes = part3 ? suites.count : 0;
