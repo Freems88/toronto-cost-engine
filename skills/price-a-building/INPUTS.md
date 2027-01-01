@@ -799,6 +799,7 @@ A column grid over the lowest plate sets interior and perimeter pads; a strip fo
 | `foundation.floorLoad` | Load per m² of concrete floor (kPa) | number | `12` |
 | `foundation.timberFloorLoad` | Load per m² of wood floor (kPa) | number | `7` |
 | `foundation.tallBearingPressure` | Allowable bearing, tall building (kPa) | number | `600` |
+| `foundation.frostBearing` | Allowable bearing, pads past the garage (kPa) | number | `150` |
 | `foundation.raftAbove` | Raft when pads cover over (share of plate) | number | `0.5` |
 | `foundation.type` | Foundation | `pads` Pads and strip footing; `raft` Raft; `caissons` Caissons to shale (needs its depth) | blank |
 | `foundation.groundwaterDepth` | Groundwater below grade | m | blank |

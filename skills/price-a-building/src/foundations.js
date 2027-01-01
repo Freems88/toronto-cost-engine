@@ -118,7 +118,8 @@ const BFFoundations = (() => {
     const given = F.shaleDepth != null && F.shaleDepth !== '', sd = given ? +F.shaleDepth : Infinity, sound = sd + F.shaleWeathered;
     const onShale = -bearing >= sound - EPS, caissons = F.type === 'caissons' && given;
     const bp = caissons ? F.caissonBearing : onShale ? F.shaleBearing : tall ? F.tallBearingPressure : F.bearingPressure;
-    const soilBp = tall ? F.tallBearingPressure : F.bearingPressure;
+    const soilBp = F.frostBearing > 0 ? Math.min(F.frostBearing, tall ? F.tallBearingPressure : F.bearingPressure) : tall ? F.tallBearingPressure : F.bearingPressure;
+    const pastBp = onShale || caissons ? bp : soilBp;
     const need = bp > 0 ? ownLoad / bp : 0, coverage = plate > EPS ? need / plate : 0;
     const digBottom = nb ? -z0 + F.subbase : F.subbase;
     const gw = F.groundwaterDepth;
@@ -128,8 +129,9 @@ const BFFoundations = (() => {
     const raft = !!tub || F.type === 'raft' || wet || heavy;
     const rt = F.raftThickness;
     for (const pt of interior) { pt.w = Math.max(F.padSize, Math.sqrt(bp > 0 ? pt.load / bp : 0)); pt.d = F.padDepth * pt.w / F.padSize; }
-    for (const pt of pastIn) { pt.w = Math.max(F.padSize, Math.sqrt(bp > 0 ? pt.load / bp : 0)); pt.d = F.padDepth * pt.w / F.padSize; }
-    for (const pt of [...perimeter, ...pastOut]) { pt.w = Math.max(F.perimeterPadSize, Math.sqrt(bp > 0 ? pt.load / bp : 0)); pt.d = F.padDepth * pt.w / F.perimeterPadSize; }
+    for (const pt of pastIn) { pt.w = Math.max(F.padSize, Math.sqrt(pastBp > 0 ? pt.load / pastBp : 0)); pt.d = F.padDepth * pt.w / F.padSize; }
+    for (const pt of perimeter) { pt.w = Math.max(F.perimeterPadSize, Math.sqrt(bp > 0 ? pt.load / bp : 0)); pt.d = F.padDepth * pt.w / F.perimeterPadSize; }
+    for (const pt of pastOut) { pt.w = Math.max(F.perimeterPadSize, Math.sqrt(pastBp > 0 ? pt.load / pastBp : 0)); pt.d = F.padDepth * pt.w / F.perimeterPadSize; }
     if (steps && onShale && !caissons) for (const pt of pts) pt.more = Math.max(0, sound - steps[pt.step].dig);
     const toShale = (pt) => { pt.deep = true; pt.more = Math.max(0, sound - fd); };
     if (onShale && !caissons) for (const pt of pastPts) {
@@ -335,7 +337,7 @@ const BFFoundations = (() => {
         ...(past ? [`Ground floor past the garage: ${n2(past.area)} m² more than ${n2(past.span)} m from its wall, on the ground. Round its outside ${n2(pastLen)} m of frost wall × ${n2(wallDeep / (pastLen || 1))}${stepped > EPS ? ' deep on average' : ''} × ${F.frostWallThickness} = ${n2(pg.frost)} m³ on a strip footing × ${F.stripWidth} × ${F.stripDepth} = ${n2(pg.strip)} m³; ` +
           `${caissons ? `${pastPts.length} caissons under` : `${pastPads.length} pads for`} the ${n2(pastLoad)} kN of the floors over it, ${n2(pg.pads)} m³, and ${n2(pg.stubs)} m³ of short columns up to the slab; ${n2(pg.trench)} m³ of trenches and pits and ${n2(pg.bulk)} m³ of sub-base dig` +
           (stepped > EPS || padsDown ? `. Stepped down beside the garage: ${n2(stepped)} m of the wall and ${padsDown} pads go below frost depth, to stay under a line rising ${F.stepSlope} m a metre from the foot of the garage wall` : '') +
-          (onShale && !caissons ? `. Pads there bear on the soil at ${n2(soilBp)} kPa${padsToShale ? `; ${padsToShale} would cover over ${Math.round(F.raftAbove * 100)}% of their bay, so they go down to sound shale` : ''}` : '')] : []),
+          (!caissons ? `. Pads there bear on the soil at ${n2(soilBp)} kPa${padsToShale ? `; ${padsToShale} would cover over ${Math.round(F.raftAbove * 100)}% of their bay, so they go down to sound shale` : ''}` : '')] : []),
         `Foundation concrete ${n2(concrete)} m³, formwork ${n2(formwork)} m²`,
         ...(given ? [`Shale at ${n2(sd)} m, sound from ${n2(sound)} m: ${tub ? 'the dig is entered, so it is not split into soil and shale' : `${n2(shaleBulk)} m³ of the bulk dig${raft ? ' and the raft\'s cut' : ''} and ${n2(shalePits)} m³ of the trenches and pits are in shale, ${n2(shaleHard)} m³ of it in sound shale` +
           (faceArea > 0 ? `; ${n2(faceArea)} m² of the shored face is sound shale, held by bolts, mesh and shotcrete` : '')}`] : []),

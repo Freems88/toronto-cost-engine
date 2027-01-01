@@ -16,7 +16,7 @@ for (const k of ['deepShoring', 'deepDig', 'deepWallConcrete', 'drawdownVolume']
 const r4 = run(4), q = r4.quantities, c = cost(r4);
 near(q.deepShoring, 1404.5, '100 m × 14.045'); near(q.deepDig, 8427, '600 m² × 14.045');
 near(q.deepWallConcrete, 12.5, 'the wall ends at 12 m: 100 × 0.01 × 5² ÷ 2'); near(q.drawdownVolume, 4380, '600 × (12.3 − 5)');
-near(el(c, 'A2010sd').cost, 112360, '× $80'); near(el(c, 'A2010bd').cost, 16854, '× $2'); near(el(c, 'A2010w').cost, 78840, '× $18');
+near(el(c, 'A2010sd').cost, 168540, '× $120'); near(el(c, 'A2010bd').cost, 16854, '× $2'); near(el(c, 'A2010w').cost, 78840, '× $18');
 near(el(c, 'A20').components.find((x) => x.id === 'place').qty, 372.5, 'wall concrete: 1,200 m² × 0.3 + 12.5');
 ok(r4.assumptions.some((a) => /^Below 7 m, each metre/.test(a)) && r4.assumptions.some((a) => /^Water taken at 5 m/.test(a)), 'both listed as assumptions');
 

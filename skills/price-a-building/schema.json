@@ -1896,6 +1896,11 @@
    "label": "Allowable bearing, tall building (kPa)",
    "unit": "x"
   },
+  "foundation.frostBearing": {
+   "default": 150,
+   "label": "Allowable bearing, pads past the garage (kPa)",
+   "unit": "x"
+  },
   "foundation.raftAbove": {
    "default": 0.5,
    "label": "Raft when pads cover over (share of plate)",

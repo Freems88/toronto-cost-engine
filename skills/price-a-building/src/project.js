@@ -44,7 +44,7 @@ const Project = (() => {
     catch (e) { throw new Error('This file is not readable as a project (it is not valid JSON).'); }
     if (!p || p.format !== FORMAT) {
       if (p && Array.isArray(p.packages)) throw new Error('This is a package template, not a project. Load it under Cost → By trade package.');
-      throw new Error('This is not a project file saved by the cost tool.');
+      throw new Error('This is not a project file saved by the cost model.');
     }
     if (p.version > VERSION) throw new Error(`This project was saved by a newer version of the tool (version ${p.version}).`);
     if (!p.params || typeof p.params !== 'object') throw new Error('This project file has no building inputs.');

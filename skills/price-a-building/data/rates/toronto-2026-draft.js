@@ -3,7 +3,7 @@ const RATE_SET = {
  "name": "Toronto rates, 2026 (mostly placeholders)",
  "currency": "CAD",
  "date": "2026-11-13",
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "location": "Toronto",
  "locationIndex": {},
  "escalation": {
@@ -2966,9 +2966,9 @@ const RATE_SET = {
    "source": "Our working rate, indicative"
   },
   "A2010sd.item": {
-   "rate": 80,
-   "low": 40,
-   "high": 130,
+   "rate": 120,
+   "low": 60,
+   "high": 200,
    "unit": "m2·m",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"

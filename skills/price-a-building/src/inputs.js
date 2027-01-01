@@ -152,7 +152,7 @@ const BFInputs = (() => {
     'foundation.foundingDepth': ['Founding depth', 'm'], 'foundation.bearingPressure': ['Allowable bearing (kPa)', '', pos],
     'foundation.floorLoad': ['Concrete floor load (kPa)', ''], 'foundation.timberFloorLoad': ['Wood floor load (kPa)', ''],
     'foundation.deckFloorLoad': ['Steel deck floor load (kPa)', ''],
-    'foundation.tallBearingPressure': ['Allowable bearing, tall building (kPa)', '', pos], 'foundation.raftAbove': ['Raft above (share of plate)', ''],
+    'foundation.tallBearingPressure': ['Allowable bearing, tall building (kPa)', '', pos], 'foundation.frostBearing': ['Allowable bearing, pads past the garage (kPa)', ''], 'foundation.raftAbove': ['Raft above (share of plate)', ''],
     'foundation.tub.area': ['Stepped raft area', 'm²'], 'foundation.tub.edge': ['Stepped raft edge', 'm'], 'foundation.tub.dig': ['Stepped raft dig (m³)', ''],
     'foundation.tub.fill': ['Stepped raft fill (m³)', ''], 'foundation.tub.shoring': ['Stepped raft shoring', 'm²'],
     'foundation.shaleDepth': ['Depth to shale', 'm'], 'foundation.shaleWeathered': ['Weathered shale', 'm'], 'foundation.shaleShotcrete': ['Shotcrete on the shale face', '%', share], 'foundation.shaleProtection': ['Protection layer on the shale face', '%', share],

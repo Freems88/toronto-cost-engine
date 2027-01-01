@@ -124,7 +124,7 @@ const BuiltForm = (() => {
       foundingDepth: null,
       dugWith: [],
       bearingPressure: 300, floorLoad: 12, timberFloorLoad: 7, deckFloorLoad: 9,
-      tallBearingPressure: 600, raftAbove: 0.5,
+      tallBearingPressure: 600, frostBearing: 150, raftAbove: 0.5,
       type: null, groundwaterDepth: null, raftThickness: 0.9,
       raftCaissons: 0, raftCaissonDiameter: 1.3, raftCaissonLength: 20,
       shaleDepth: null, shaleWeathered: 1.0, shaleBearing: 3500,
