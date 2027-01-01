@@ -1928,6 +1928,21 @@
    "label": "Allowable bearing on sound shale (kPa)",
    "unit": "x"
   },
+  "foundation.deepFrom": {
+   "default": 7,
+   "label": "Shoring, digging and walls cost more each metre below",
+   "unit": "m"
+  },
+  "foundation.deepWallGrowth": {
+   "default": 0.01,
+   "label": "Basement wall thicker for each metre below that",
+   "unit": "m"
+  },
+  "foundation.waterTaken": {
+   "default": 5,
+   "label": "Water level the dig is pumped dry from, where groundwater isn’t given",
+   "unit": "m"
+  },
   "foundation.shaleShotcrete": {
    "default": 0.5,
    "label": "Shale face with shotcrete (share)",
@@ -3116,6 +3131,48 @@
     ],
     "depth": [
      "How far they stand out (blank = 0.2)",
+     "m"
+    ]
+   }
+  },
+  "wall.frames": {
+   "about": "Masonry-clad piers and level bands that stand clear of the wall at the outer edge of its balconies, one row a stretch. They are over the walls, whose own areas and cost don't move.",
+   "fields": {
+    "name": [
+     "What they are",
+     ""
+    ],
+    "floors": [
+     "Storeys, such as 3-7 (blank = all)",
+     ""
+    ],
+    "face": [
+     "Side (blank = all)",
+     [
+      "street",
+      "rear",
+      "left",
+      "right"
+     ]
+    ],
+    "spacing": [
+     "A pier every so many metres",
+     "m"
+    ],
+    "width": [
+     "Width of a pier",
+     "m"
+    ],
+    "bands": [
+     "How many level bands over that height",
+     "n"
+    ],
+    "band": [
+     "Height of a band",
+     "m"
+    ],
+    "off": [
+     "How far out from the wall they stand (blank = 1.5)",
      "m"
     ]
    }

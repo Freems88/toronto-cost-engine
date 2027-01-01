@@ -85,4 +85,12 @@ const P1 = { left: 5, right: 5, rear: 2, front: 38 };
   const deep = run(row, { ...one, floors: { basement: 3 } }); ok(deep.foundations.boxes.some((b) => b.kind === 'pad' && b.x0 > 27 && b.z1 < -3), 'pads step too beside a deep garage');
   ok(run(row, { ...one, foundation: { type: 'caissons', shaleDepth: 8 } }).quantities.pastGarageStepped === 0, 'caissons don\'t step');
 }
+{
+  const row = [{ left: 5, right: 25, rear: 2, front: 38 }], at = (f) => run(row, { floors: { basement: 1 }, foundation: { type: 'pads', shaleDepth: 2, ...f } });
+  const pad = (r) => r.foundations.boxes.filter((b) => b.kind === 'pad' && Math.abs((b.x0 + b.x1) / 2 - 31.667) < 0.01 && Math.abs((b.y0 + b.y1) / 2 - 44.667) < 0.01)[0];
+  const r = at({}), b = pad(r), soil = pad(at({ shaleDepth: null }));
+  close(b.z1, -1.2, 'at frost depth'); close(b.x1 - b.x0, soil.x1 - soil.x0, 'as large as with no shale'); ok(r.quantities.bearingPressure === 3500, 'the garage\'s own are on shale');
+  ok(r.foundations.working.some((w) => /Pads there bear on the soil at 300\.00 kPa(?!;)/.test(w)), 'shown');
+  const heavy = at({ floorLoad: 48, deckFloorLoad: 36 }); close(pad(heavy).z1, -3, 'a pad too large for its bay goes to sound shale'); ok(heavy.foundations.working.some((w) => /go down to sound shale/.test(w)), 'and says so');
+}
 console.log(`garage-as-drawn: ${passed} checks passed`);

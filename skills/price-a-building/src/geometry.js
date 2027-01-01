@@ -128,6 +128,7 @@ const BuiltForm = (() => {
       type: null, groundwaterDepth: null, raftThickness: 0.9,
       raftCaissons: 0, raftCaissonDiameter: 1.3, raftCaissonLength: 20,
       shaleDepth: null, shaleWeathered: 1.0, shaleBearing: 3500,
+      deepFrom: 7, deepWallGrowth: 0.01, waterTaken: 5,
       shaleShotcrete: 0.5, shaleProtection: 1,
       caissonBearing: 8000, caissonSocket: 1.5, caissonMin: 0.9, caissonCapDepth: 1.2,
       deadShare: 0.75, upliftFactor: 1.1, anchorCapacity: 1000, anchorBond: 6, anchorLength: 15,
@@ -141,6 +142,7 @@ const BuiltForm = (() => {
       precastFace: 'plain',
       faces: [],
       fins: [],
+      frames: [],
       extra: [],
       meets: [],
     },
@@ -251,14 +253,14 @@ const BuiltForm = (() => {
     const works = SiteWorks.measure({ p, ground, aboveSite, siteRing, siteFrom, SL });
     const { siteLot, groundRects, fpInSite, siteArea, siteOpen, sitePaved, sitePlanted, siteRings, siteWorking, streets, measuredBlvd } = works;
     const heritage = Heritage.measure({ p, dig: fnd.q.excavationDepth });
-    const bridge = Bridge.measure(p), crown = Crown.measure(p, stack), fins = Fins.measure(p, surfaces);
-    const { quantities, services } = Quantities.measure({ p, tall, bridge, crown, fins, heritage, keptRoof, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory,
+    const bridge = Bridge.measure(p), crown = Crown.measure(p, stack), fins = Fins.measure(p, surfaces), frames = Fins.frames(p, surfaces);
+    const { quantities, services } = Quantities.measure({ p, tall, bridge, crown, fins, frames, heritage, keptRoof, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory,
       saleableResidential, egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
       wallT, extDepth, intDepth, siteRing, garageRing, works, roof, wallMix: Walls.claddingMix(p, floors, surfaces) });
     const { flags, fixes, parcelOut, bylawOut, bylawNote, daylit, spatialOut, guideOut } = Flags.check({ p, warnings, stack, floors, above, ground, groundRects, surfaces,
       suites, quantities, services, mob, doors, areasByUse, egress, E, TH, S, Pt, pw, geaAll, SL, notch, siteLot, streets, siteRing, siteFrom, garageRing,
       fpInSite, shoringOffset, suiteFloor, partyAt, wingDepth, depthOf, spatial, storeyOf, roof, posts });
-    const assumptions = Assumptions.list({ p, bridge, crown, fins, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor, porchCanopyAssumed, posts,
+    const assumptions = Assumptions.list({ p, bridge, crown, fins, frames, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor, porchCanopyAssumed, posts,
       balconyDropped, measuredBlvd, bylawNote, parcelOut, SL, MT, P1, roof });
     Flags.p1Columns({ p, flags, P1 });
     return { params: p, floors, daylight: daylit, p1: { height: P1.h, driven: !!P1.driven, entered: !!P1.entered, transfer: !!P1.transfer, parts: P1.parts }, mechTransfers: { storeys: MT.storeys, auto: MT.auto, entered: MT.entered, extra: MT.extra }, surfaces, quantities, areasByUse, areasByCategory, breakdown, suites, doors, chute, egress, partitions: pw, concreteWork,
@@ -276,7 +278,7 @@ const BuiltForm = (() => {
       crashWall: CrashWall.draw(p, stack),
       crown: (Crown.lean(p, stack, surfaces), Crown.draw(crown.screens)),
       bridges: Bridge.draw(p),
-      fins: Fins.draw(fins.rows),
+      fins: Fins.draw(fins.rows), frames: frames.drawn,
       bylaw: bylawOut, guidelines: guideOut, spatialSeparation: spatialOut, fixes, inputIssues: checked.issues,
       assumptions, warnings, flags };
   }

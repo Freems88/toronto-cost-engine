@@ -34,7 +34,26 @@ const BFFins = (() => {
     }
     return quads.length ? { quads } : null;
   }
-  return { measure, draw };
+
+  function frames(p, surfaces) {
+    const quads = [], rows = ((p.wall && p.wall.frames) || []).map((r, i) => {
+      const spacing = +r.spacing || 0, width = +r.width || 0, bands = +r.bands || 0, band = +r.band || 0, off = num(r.off) != null ? +r.off : 1.5, runs = new Map();
+      for (const s of wallsOf(r, surfaces)) { const g = s.geom; if (s.tag !== 'wall' || !g || g.kind !== 'wall' || g.x0 == null) continue;
+        const key = [s.face, g.x0, g.y0, g.x1, g.y1].map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join(), at = runs.get(key) || { face: s.face, g, z0: g.z0, z1: g.z1 };
+        at.z0 = Math.min(at.z0, g.z0); at.z1 = Math.max(at.z1, g.z1); runs.set(key, at); }
+      let area = 0;
+      for (const { face, g, z0, z1 } of runs.values()) {
+        const L = Math.hypot(g.x1 - g.x0, g.y1 - g.y0), H = z1 - z0, a = spacing > EPS ? Math.min(1, width / spacing) : 0, b = Math.min(1, bands * band / H); area += L * H * (a + b - a * b);
+        const [nx, ny] = { street: [0, -1], rear: [0, 1], left: [-1, 0], right: [1, 0] }[face] || [0, 0]; if (!nx && !ny) continue;
+        const at = (t) => [g.x0 + (g.x1 - g.x0) * t / L + nx * off, g.y0 + (g.y1 - g.y0) * t / L + ny * off], face4 = (t0, t1, u, v) => quads.push([[...at(t0), u], [...at(t1), u], [...at(t1), v], [...at(t0), v]]);
+        const n = spacing > EPS ? Math.round(L / spacing) : 0; for (let k = 0; k < n; k++) { const m = (k + 0.5) * L / n; face4(m - width / 2, m + width / 2, z0, z1); }
+        for (let k = 0; k < bands; k++) { const z = bands > 1 ? z0 + (H - band) * k / (bands - 1) : z1 - band; face4(0, L, z, z + band); }
+      }
+      return { name: r.name || `Frame ${i + 1}`, area };
+    });
+    return { rows, quantities: { wallFrameArea: sum(rows, (r) => r.area) }, drawn: quads.length ? { quads } : null };
+  }
+  return { measure, draw, frames };
 })();
 
 if (typeof module !== 'undefined') module.exports = BFFins;

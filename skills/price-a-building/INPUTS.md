@@ -401,6 +401,19 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `run` | Which way they run | `up`; `across` |
 | `depth` | How far they stand out (blank = 0.2) | m |
 
+**`wall.frames`**: Masonry-clad piers and level bands that stand clear of the wall at the outer edge of its balconies, one row a stretch. They are over the walls, whose own areas and cost don't move.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `name` | What they are | text |
+| `floors` | Storeys, such as 3-7 (blank = all) | text |
+| `face` | Side (blank = all) | `street`; `rear`; `left`; `right` |
+| `spacing` | A pier every so many metres | m |
+| `width` | Width of a pier | m |
+| `bands` | How many level bands over that height | count |
+| `band` | Height of a band | m |
+| `off` | How far out from the wall they stand (blank = 1.5) | m |
+
 ## Glazing (`glazing`)
 
 Each face’s glazing is a share of its wall. Punched windows sit on a 0.9 m sill, about the window width wide: stacked floor over floor, staggered (alternate floors shift) or grouped: the same windows gathered in twos or threes with a mullion between them and wide piers between groups, each group one ganged unit (one frame, sill and reveal round it), so less perimeter, sill and reveal for the same glass. The mullion width and its rate are placeholders (draft). Storefront stays as it is.
@@ -792,6 +805,9 @@ A column grid over the lowest plate sets interior and perimeter pads; a strip fo
 | `foundation.shaleDepth` | Shale below grade (blank = not known) | m | blank |
 | `foundation.shaleWeathered` | Weathered shale on top, that can be ripped | m | `1` |
 | `foundation.shaleBearing` | Allowable bearing on sound shale (kPa) | number | `3500` |
+| `foundation.deepFrom` | Shoring, digging and walls cost more each metre below | m | `7` |
+| `foundation.deepWallGrowth` | Basement wall thicker for each metre below that | m | `0.01` |
+| `foundation.waterTaken` | Water level the dig is pumped dry from, where groundwater isn’t given | m | `5` |
 | `foundation.shaleShotcrete` | Shale face with shotcrete (share) | number | `0.5` |
 | `foundation.shaleProtection` | Shale face with a protection layer (share) | number | `1` |
 | `foundation.caissonBearing` | Caisson bearing on sound shale (kPa) | number | `8000` |

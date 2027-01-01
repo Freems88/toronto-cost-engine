@@ -2954,6 +2954,30 @@ const RATE_SET = {
    "status": "sme",
    "source": "Our working rate, indicative"
   },
+  "A2010sd.item": {
+   "rate": 80,
+   "low": 40,
+   "high": 130,
+   "unit": "m2·m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "A2010bd.item": {
+   "rate": 2.5,
+   "low": 1,
+   "high": 5,
+   "unit": "m3·m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "A2010w.item": {
+   "rate": 18,
+   "low": 8,
+   "high": 40,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "A2010rb.item": {
    "rate": 40,
    "low": 15,
@@ -3526,6 +3550,14 @@ const RATE_SET = {
    "rate": 1075,
    "low": 950,
    "high": 1200,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010fr.item": {
+   "rate": 1500,
+   "low": 900,
+   "high": 2200,
    "unit": "m2",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"

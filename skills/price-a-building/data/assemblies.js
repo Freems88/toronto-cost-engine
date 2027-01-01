@@ -683,6 +683,7 @@ const ASSEMBLIES = {
   B1010ob: { name: 'Beams over open ground, per m² held',
     components: [{ id: 'item', name: 'Steel beams and connections, fire-rated', unit: 'm2', factor: 1, trade: 'structural-steel' }] },
   B2020cr: { name: 'Crown, curtain wall', components: [{ id: 'item', name: 'Curtain wall carried past the roof', unit: 'm2', factor: 1, trade: 'curtain-wall' }] },
+  B2010fr: { name: 'Masonry frames before the balconies', components: [{ id: 'item', name: 'Brick piers and bands on a steel frame, clad all round', unit: 'm2', factor: 1, trade: 'masonry' }] },
   B2010fn: { name: 'Metal fins', components: [{ id: 'item', name: 'Aluminium fins and their brackets', unit: 'm', factor: 1, trade: 'cladding' }] },
   B3010cv: { name: 'Crown, louvres', components: [{ id: 'item', name: 'Louvres or panels and their rails', unit: 'm2', factor: 1, trade: 'misc-metals' }] },
   B1010cs: { name: 'Crown, steel frame', components: [{ id: 'item', name: 'Steel posts, rails, braces and base plates', unit: 'kg', factor: 1, trade: 'structural-steel' }] },
@@ -958,9 +959,9 @@ const ASSEMBLIES = {
     name: 'Cast-in-place basement wall',
     components: [
       { id: 'form',    name: 'Wall formwork (both faces)',        unit: 'm2', factor: 2, trade: 'formwork' },
-      ...rebarPair('Reinforcing steel', (p, q) => rebarFactor(p, q, p.structure.basementWallThickness)),
-      { id: 'supply',  name: 'Ready-mix concrete, delivered',     unit: 'm3', factor: (p) => p.structure.basementWallThickness, trade: 'concrete-supply' },
-      { id: 'place',   name: 'Place concrete',                    unit: 'm3', factor: (p) => p.structure.basementWallThickness, trade: 'concrete-place' },
+      ...rebarPair('Reinforcing steel', (p, q) => rebarFactor(p, q, basementWall(p, q))),
+      { id: 'supply',  name: 'Ready-mix concrete, delivered',     unit: 'm3', factor: basementWall, trade: 'concrete-supply' },
+      { id: 'place',   name: 'Place concrete',                    unit: 'm3', factor: basementWall, trade: 'concrete-place' },
     ],
   },
   A20c: {
@@ -1011,6 +1012,7 @@ function studStairShare(p, q) {
   return p.structure && p.structure.stairWalls === 'stud' && q.coreWallArea ? q.stairWallArea / q.coreWallArea : 0;
 }
 function tankConcrete(p, q) { return q && q.sloshTankVolume ? q.sloshTankConcrete / q.sloshTankVolume : 0; }
+function basementWall(p, q) { return p.structure.basementWallThickness + (q.basementWallArea > 0 ? (q.deepWallConcrete || 0) / q.basementWallArea : 0); }
 function rebarFactor(p, q, thickness) {
   if (p.structure.rebarDensity == null) return null;
   const up = p.structure.rebarByHeight === false ? 1 : rebarByHeight(q.storeysAbove || 0);

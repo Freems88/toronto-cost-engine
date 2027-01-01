@@ -10,6 +10,7 @@ const BFFoundations = (() => {
       foundationType: 'none', raftArea: 0, raftConcrete: 0, foundationLoad: 0,
       shaleBulkExcavation: 0, shalePitExcavation: 0, shaleExcavation: 0, shaleHardExcavation: 0, shaleFaceArea: 0, shaleShotcreteArea: 0, shaleProtectionArea: 0, upliftPressure: 0, upliftForce: 0, anchorCount: 0, anchorLength: 0, caissonCount: 0, caissonLength: 0, caissonConcrete: 0, bearingPressure: 0, footingCoverage: 0, raftReason: null,
       padWidth: 0, perimeterPadWidth: 0, padWidthMin: 0, padCount: 0, perimeterPadCount: 0,
+      deepShoring: 0, deepDig: 0, deepWallConcrete: 0, drawdownVolume: 0,
       pastGarageArea: 0, pastGarageFootings: 0, pastGaragePads: 0, pastGarageStepped: 0, basementColumnCount: 0, basementColumnConcrete: 0, basementColumnFormwork: 0, siteOpenArea: 0, siteConnections } };
   }
 
@@ -117,6 +118,7 @@ const BFFoundations = (() => {
     const given = F.shaleDepth != null && F.shaleDepth !== '', sd = given ? +F.shaleDepth : Infinity, sound = sd + F.shaleWeathered;
     const onShale = -bearing >= sound - EPS, caissons = F.type === 'caissons' && given;
     const bp = caissons ? F.caissonBearing : onShale ? F.shaleBearing : tall ? F.tallBearingPressure : F.bearingPressure;
+    const soilBp = tall ? F.tallBearingPressure : F.bearingPressure;
     const need = bp > 0 ? ownLoad / bp : 0, coverage = plate > EPS ? need / plate : 0;
     const digBottom = nb ? -z0 + F.subbase : F.subbase;
     const gw = F.groundwaterDepth;
@@ -129,7 +131,12 @@ const BFFoundations = (() => {
     for (const pt of pastIn) { pt.w = Math.max(F.padSize, Math.sqrt(bp > 0 ? pt.load / bp : 0)); pt.d = F.padDepth * pt.w / F.padSize; }
     for (const pt of [...perimeter, ...pastOut]) { pt.w = Math.max(F.perimeterPadSize, Math.sqrt(bp > 0 ? pt.load / bp : 0)); pt.d = F.padDepth * pt.w / F.perimeterPadSize; }
     if (steps && onShale && !caissons) for (const pt of pts) pt.more = Math.max(0, sound - steps[pt.step].dig);
-    if (onShale && !caissons) for (const pt of pastPts) pt.more = Math.max(0, sound - fd);
+    const toShale = (pt) => { pt.deep = true; pt.more = Math.max(0, sound - fd); };
+    if (onShale && !caissons) for (const pt of pastPts) {
+      const least = pastIn.includes(pt) ? F.padSize : F.perimeterPadSize, a = soilBp > 0 ? pt.load / soilBp : 0;
+      if (sound <= fd + EPS || a > F.raftAbove * (pt.bay.x1 - pt.bay.x0) * (pt.bay.y1 - pt.bay.y0)) toShale(pt);
+      else { pt.w = Math.max(least, Math.sqrt(a)); pt.d = F.padDepth * pt.w / least; }
+    }
     if (caissons) for (const [list, least] of [[interior, F.padSize], [perimeter, F.perimeterPadSize], [pastIn, F.padSize], [pastOut, F.perimeterPadSize]]) for (const pt of list) {
       pt.dia = Math.max(F.caissonMin, Math.sqrt(4 * pt.load / bp / Math.PI)); pt.w = Math.max(least, pt.dia + 0.6); pt.d = F.caissonCapDepth;
       const b0 = pt.past ? -fd : bearing + upOf(pt); pt.len = Math.max(sound, pt.d - b0) + F.caissonSocket - (pt.d - b0);
@@ -208,7 +215,8 @@ const BFFoundations = (() => {
         }
       }
     }
-    const wallDeep = sum(runs, (u) => u.len * u.dep), stepped = sum(runs.filter((u) => u.dep > fd + EPS), (u) => u.len), padsDown = pastPads.filter((pt) => more(pt) > EPS).length;
+    const padsToShale = pastPads.filter((pt) => pt.deep && more(pt) > EPS).length;
+    const wallDeep = sum(runs, (u) => u.len * u.dep), stepped = sum(runs.filter((u) => u.dep > fd + EPS), (u) => u.len), padsDown = pastPads.filter((pt) => !pt.deep && more(pt) > EPS).length;
     if (past) {
       const t = F.frostWallThickness, up = fd - S.slabOnGradeThickness, ss = F.stubSize, out = pastPads.filter((pt) => pastOut.includes(pt));
       pg.n = pastPads.length; pg.area = past.area; pg.sub = pg.bulk = past.area * F.subbase;
@@ -285,6 +293,12 @@ const BFFoundations = (() => {
     const shaleBulk = bulkBelow(sd), shalePits = pitsBelow(sd);
     const shaleHard = given ? bulkBelow(sound) + pitsBelow(sound) : 0;
     const faceArea = tub ? 0 : steps ? steps.reduce((a, s) => a + s.round * Math.max(0, s.dig - Math.max(s.next, sound)), 0) : shoredLen * Math.max(0, depthBulk - sound);
+    const from = F.deepFrom, sq = (a, b) => (Math.max(0, b - from) ** 2 - Math.max(0, a - from) ** 2) / 2, wallTo = (d) => d - F.subbase;
+    const deepShoring = tub ? 0 : steps ? steps.reduce((a, s) => a + s.round * Math.max(0, sq(s.next, Math.min(s.dig, sound))), 0) : shoredLen * sq(0, Math.min(depthBulk, sound));
+    const deepDig = tub || !nb || depthBulk <= from ? 0 : steps ? steps.reduce((a, s) => a + s.area * sq(s.next, s.dig), 0) : ((depthBulk - from) / 6) * (below(from) + 4 * below((from + depthBulk) / 2));
+    const deepWallConcrete = !nb ? 0 : F.deepWallGrowth * (steps ? steps.reduce((a, s) => a + s.round * sq(Math.max(0, wallTo(s.next)), wallTo(s.dig)), 0) : round * own * sq(0, -z0));
+    const water = gw != null && gw !== '' ? +gw : F.waterTaken, wetTo = (d) => Math.max(0, d + (raft && !tub ? rt : 0) - water);
+    const drawdown = !nb || tub ? 0 : steps ? steps.reduce((a, s) => a + s.only * wetTo(s.dig), 0) : plate * wetTo(depthBulk);
     const caissonLen = sum(drilled, (pt) => pt.len), caissonVol = sum(drilled, (pt) => Math.PI / 4 * pt.dia ** 2 * pt.len);
     const voidVol = steps ? bulk - pg.bulk - plate * F.subbase : nb ? plate * -z0 : 0;
     const subbaseVol = (tub ? 0 : plate * F.subbase) + pg.sub;
@@ -315,7 +329,8 @@ const BFFoundations = (() => {
           (nb ? '' : `; ${fd > F.frostDepth ? `foundation wall to the ${n2(fd)} m founding depth (below the ${n2(F.frostDepth)} m frost depth)` : 'frost wall'} ${n2(P)} × ${n2(fd)} × ${F.frostWallThickness} = ${n2(frost.vol)} m³; ${interior.length} stubs ${n2(stubs.vol)} m³`),
         ...(past ? [`Ground floor past the garage: ${n2(past.area)} m² more than ${n2(past.span)} m from its wall, on the ground. Round its outside ${n2(pastLen)} m of frost wall × ${n2(wallDeep / (pastLen || 1))}${stepped > EPS ? ' deep on average' : ''} × ${F.frostWallThickness} = ${n2(pg.frost)} m³ on a strip footing × ${F.stripWidth} × ${F.stripDepth} = ${n2(pg.strip)} m³; ` +
           `${caissons ? `${pastPts.length} caissons under` : `${pastPads.length} pads for`} the ${n2(pastLoad)} kN of the floors over it, ${n2(pg.pads)} m³, and ${n2(pg.stubs)} m³ of short columns up to the slab; ${n2(pg.trench)} m³ of trenches and pits and ${n2(pg.bulk)} m³ of sub-base dig` +
-          (stepped > EPS || padsDown ? `. Stepped down beside the garage: ${n2(stepped)} m of the wall and ${padsDown} pads go below frost depth, to stay under a line rising ${F.stepSlope} m a metre from the foot of the garage wall${onShale ? ', or to reach sound shale' : ''}` : '')] : []),
+          (stepped > EPS || padsDown ? `. Stepped down beside the garage: ${n2(stepped)} m of the wall and ${padsDown} pads go below frost depth, to stay under a line rising ${F.stepSlope} m a metre from the foot of the garage wall` : '') +
+          (onShale && !caissons ? `. Pads there bear on the soil at ${n2(soilBp)} kPa${padsToShale ? `; ${padsToShale} would cover over ${Math.round(F.raftAbove * 100)}% of their bay, so they go down to sound shale` : ''}` : '')] : []),
         `Foundation concrete ${n2(concrete)} m³, formwork ${n2(formwork)} m²`,
         ...(given ? [`Shale at ${n2(sd)} m, sound from ${n2(sound)} m: ${tub ? 'the dig is entered, so it is not split into soil and shale' : `${n2(shaleBulk)} m³ of the bulk dig${raft ? ' and the raft\'s cut' : ''} and ${n2(shalePits)} m³ of the trenches and pits are in shale, ${n2(shaleHard)} m³ of it in sound shale` +
           (faceArea > 0 ? `; ${n2(faceArea)} m² of the shored face is sound shale, held by bolts, mesh and shotcrete` : '')}`] : []),
@@ -323,6 +338,8 @@ const BFFoundations = (() => {
           (pull > 0 ? `${n2(pull)} kN over ÷ ${n2(F.anchorCapacity)} kN = ${anchors} anchors, ${n2(anchorLen / anchors)} m each ${given ? `(${n2(F.anchorBond)} m in sound shale)` : '(depth to shale not given)'}` : 'the building holds itself down, no anchors')] : []),
         ...(caissons ? [`Caissons: ${drilled.length}, one a grid point, ${n2(Math.min(...drilled.map((x) => x.dia)))}–${n2(Math.max(...drilled.map((x) => x.dia)))} m across (load ÷ ${n2(bp)} kPa, at least ${n2(F.caissonMin)} m), ` +
           `from under a ${n2(F.caissonCapDepth)} m cap to ${n2(F.caissonSocket)} m into sound shale: ${n2(caissonLen)} m drilled, ${n2(caissonVol)} m³`] : []),
+        ...(deepShoring + deepDig > EPS ? [`Deeper than ${n2(from)} m, each metre adds to the cost: shoring ${steps ? '' : `${n2(shoredLen)} m × (${n2(Math.min(depthBulk, sound))} − ${n2(from)})² ÷ 2 `}= ${n2(deepShoring)} m²·m, dig ${n2(deepDig)} m³·m, walls up to ${n2(F.deepWallGrowth * Math.max(0, -z0 - from))} m thicker at the bottom = ${n2(deepWallConcrete)} m³ of concrete`] : []),
+        ...(drawdown > EPS ? [`Pumped dry while building: water at ${n2(water)} m${gw != null && gw !== '' ? '' : ' (taken)'}, ${steps ? '' : `${n2(plate)} m² × ${n2(wetTo(depthBulk))} m `}= ${n2(drawdown)} m³ of ground drained`] : []),
         nb ? steps ? `Basement columns: ${colsAt.map((c, k) => `${c.length} × ${n2(chs[k])}`).join(' + ')} m, lowest level first = ${cols.n} columns ${cs} × ${cs} m = ${n2(cols.vol)} m³` : `Basement columns: ${interior.length} interior grid points × ${nb} level${nb > 1 ? 's' : ''} = ${cols.n} columns ${cs} × ${cs} m × ${chs.every((c) => Math.abs(c - chs[0]) < 1e-9) ? `${n2(ch)} m high` : `(${chs.map(n2).join(' + ')} m, lowest level first) ÷ ${nb} = ${n2(ch)} m high on average`} =${n2(cols.vol)} m³, formwork ${n2(cols.form)} m²` : 'No basement: no columns below grade',
         tub ? `Dig, fill and shoring entered with the tub: ${n2(tub.dig)} m³ dug, ${n2(tub.fill)} m³ filled, ${n2(tub.shoring)} m² shored` : `Bulk dig ${!nb ? 'sub-base strip under the footprint' : nShored === 4 ? 'shored all round, vertical at the shoring line'
           : `${nShored ? `shored on the ${Object.keys(shoredSide).filter((k) => shoredSide[k]).join(', ')} (party wall, or under the ${n2(room)} m a slope needs), ` : 'unshored: '}` +
@@ -343,6 +360,7 @@ const BFFoundations = (() => {
         foundationArea: plate, foundationConcrete: concrete, foundationFormwork: formwork,
         foundationType: raft ? 'raft' : caissons ? 'caissons' : 'pads', raftArea: raftQ.area, raftConcrete: raftQ.vol, foundationLoad: load,
         bearingPressure: bp, footingCoverage: coverage, raftReason: tub ? 'tub' : raft ? (F.type === 'raft' ? 'chosen' : wet ? 'groundwater' : 'coverage') : null,
+        deepShoring, deepDig, deepWallConcrete, drawdownVolume: drawdown,
         shaleBulkExcavation: shaleBulk, shalePitExcavation: shalePits, shaleExcavation: shaleBulk + shalePits, shaleHardExcavation: shaleHard, shaleFaceArea: faceArea,
         shaleShotcreteArea: faceArea * F.shaleShotcrete, shaleProtectionArea: faceArea * F.shaleProtection,
         upliftPressure: press, upliftForce: pull, anchorCount: anchors, anchorLength: anchorLen,

@@ -42,6 +42,11 @@ assert.ok(price(bent).workarounds.length === 1 && price(bent).buildCost.amount =
 const feet = copy(); feet.params.site = { frontage: 160, depth: 200 };
 assert.ok(price(feet).warnings.some((x) => /in feet/.test(x)), 'a lot in feet is questioned'); n++;
 
+// a garage's rows are read only on the site's outline: without that they are refused, not dropped
+const row = { level: 1, left: 1, right: 1, front: 1, rear: 1 }, garage = (extent) => { const f = copy(); f.params.belowGrade = { ...(extent ? { extent } : {}), rows: [row] }; return f; };
+assert.throws(() => price(garage()), /belowGrade\.rows: add "extent": "site"/); n++;
+assert.ok(price(garage('site')).buildCost.amount > 0); n++;
+
 // floors as drawn: 800 m² with 2 stairs of 16 and an elevator of 7, shafts 2 = 41 m² of core, halls 10%. 100 m² of shop as drawn carries
 // its share of both: 100 ÷ (1 − 41/800 − 0.1) = 117.8 m² of floor
 const d = copy();

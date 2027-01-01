@@ -17,7 +17,7 @@ const BFQuantities = (() => {
   function measure(ctx) {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
       egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
-      wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, bridge, crown, fins } = ctx;
+      wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, bridge, crown, fins, frames } = ctx;
     const SH = { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0, ...(p.shared || {}) };
     const amenityRooms = allocs.filter((u) => u.use === 'amenity' && u.area > EPS).length;
     const { siteArea, openA, hardA, driveA, softA, fenceL, boulevardA, streetTrees, demolitionA, siteShared } = ctx.works;
@@ -79,7 +79,7 @@ const BFQuantities = (() => {
       balconyDividerLength: X('balconyDividers') * balconyDepth(surfaces), blindHomes: X('blinds'),
       movedHouseArea: X('movedHouse'), keptHouseArea: X('keptHouse'),
       ...crash,
-      ...crown.quantities, ...fins.quantities, ...bridge.quantities,
+      ...crown.quantities, ...fins.quantities, ...frames.quantities, ...bridge.quantities,
       geaExParking: gea - (areasByUse.parking ? areasByUse.parking.gross : 0),
       ...fnd.q, ...(siteRing || !floors.length ? { siteOpenArea: openA } : {}), ...(siteShared ? { siteOpenArea: 0, siteConnections: SL.ownService ? 1 : 0 } : {}),
       siteHydroServices: siteShared ? 0 : fnd.q.siteConnections, sitePrivateRun: 0,
@@ -313,7 +313,7 @@ const BFQuantities = (() => {
     {
       const Q = quantities, conc = (on, a) => (on === 'concrete' ? a : 0), roofs = Q.concreteRoofArea * S.slabThickness, core = S.coreWallThicknessAs || S.coreWallThickness;
       const slabsBelow = sumS((s) => (s.tag === 'floorSlab' || s.tag === 'gradeSlab') && s.structure === 'concrete' && (s.tag === 'gradeSlab' || fromBelow.has(s.floor)), 'volume');
-      const below = Q.foundationConcrete + Q.basementColumnConcrete + Q.basementWallArea * S.basementWallThickness + Q.groundSlabArea * S.slabOnGradeThickness + slabsBelow
+      const below = Q.foundationConcrete + Q.basementColumnConcrete + Q.basementWallArea * S.basementWallThickness + (Q.basementWallArea > 0 ? Q.deepWallConcrete : 0) + Q.groundSlabArea * S.slabOnGradeThickness + slabsBelow
         + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow + Q.beamConcreteBelow;
       const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + (Q.balconyArea + Q.openTerraceArea) * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)

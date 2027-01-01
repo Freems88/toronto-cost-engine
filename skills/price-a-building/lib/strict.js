@@ -70,6 +70,10 @@ function check(params, S) {
   })(params, '');
   for (const p of MUST) if (at(params, p) == null) errors.push(`${p}: say what it is${S.inputs[p] && S.inputs[p].label ? ` (${S.inputs[p].label.toLowerCase()})` : ''}. Every building needs it, so it is never left to a default.`);
 
+  // garage rows are only read with extent 'site': without it they would be dropped without a word
+  const garage = at(params, 'belowGrade.rows');
+  if (Array.isArray(garage) && garage.length && at(params, 'belowGrade.extent') !== 'site') errors.push('belowGrade.rows: add "extent": "site" beside them, or the garage is priced under the building\'s own outline instead.');
+
   // likely mistakes in otherwise valid figures
   const big = (p, max, unit, why) => { const v = at(params, p); if (typeof v === 'number' && v > max) warnings.push(`${p} is ${v} ${unit}. ${why}`); };
   for (const p of ['heights.residential', 'heights.basement']) big(p, 5, 'm', 'That is very tall for one floor: is it in feet?');
