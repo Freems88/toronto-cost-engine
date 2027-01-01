@@ -3649,6 +3649,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "G20eb.item": {
+   "rate": 45,
+   "low": 25,
+   "high": 90,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "G20rw.item": {
    "rate": 500,
    "low": 350,

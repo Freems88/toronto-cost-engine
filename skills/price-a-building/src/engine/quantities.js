@@ -71,7 +71,7 @@ const BFQuantities = (() => {
       evReadyStalls: mob.ev, eBikeOutlets: mob.eBike,
       pitStackerSpaces: +p.parking.pitStackers || 0, puzzleStackerSpaces: +p.parking.puzzleStackers || 0, carElevators: +p.parking.carElevators || 0,
       greenRoofArea: X('greenRoof'), roofScreenArea: X('roofScreens'), solarPanelArea: X('solarPanels'), platformLifts: X('platformLifts'), escalators: X('escalators'), underpinningArea: X('underpinning'), otherElevatorStops: X('elevatorStops'),
-      openFloorBeamArea: X('openFloorBeams'), openTerraceArea: X('openTerraces'), retainingWallArea: X('retainingWalls'), windowWells: X('windowWells'), slidingEntrances: X('slidingEntrances'), revolvingDoors: X('revolvingDoors'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), playgroundArea: X('playgrounds'), sportCourtArea: X('sportCourts'), outbuildingArea: X('outbuildings'),
+      openFloorBeamArea: X('openFloorBeams'), openTerraceArea: X('openTerraces'), retainingWallArea: X('retainingWalls'), earthBermVolume: X('earthBerms'), windowWells: X('windowWells'), slidingEntrances: X('slidingEntrances'), revolvingDoors: X('revolvingDoors'), skylights: X('skylights'), dormers: X('dormers'), rampArea: X('ramps'), playgroundArea: X('playgrounds'), sportCourtArea: X('sportCourts'), outbuildingArea: X('outbuildings'),
       commercialKitchens: X('commercialKitchens'), pools: X('pools'), massDamperWeight: X('massDamper'), sloshTankVolume: X('sloshTank'), sloshTankConcrete: X('sloshTank') * SLOSH.concrete,
       storageLockers: X('storageLockers'), balconyDividers: X('balconyDividers'),
       balconyDividerLength: X('balconyDividers') * balconyDepth(surfaces), blindHomes: X('blinds'),

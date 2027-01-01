@@ -736,6 +736,8 @@ const ASSEMBLIES = {
     components: [{ id: 'item', name: 'Roof, floors strengthened, rooms and services renewed, ready for a tenant', unit: 'm2', factor: 1, trade: 'heritage-restoration' }] },
   A2010u: { name: 'Underpinning an old wall, per m² of its length × depth',
     components: [{ id: 'item', name: 'Digging by hand in short pieces, forms, concrete, dry pack and shores', unit: 'm2', factor: 1, trade: 'heritage-support' }] },
+  G20eb: { name: 'Earth berm, per m³ of soil in it',
+    components: [{ id: 'item', name: 'Clean soil from the dig placed, shaped and packed, topsoil and grass over it', unit: 'm3', factor: 1, trade: 'landscape' }] },
   G20rw: { name: 'Retaining walls outside, per m² of wall',
     components: [{ id: 'item', name: 'Concrete wall with its footing, digging, drainage and backfill', unit: 'm2', factor: 1, trade: 'landscape' }] },
   B3020: { name: 'Skylight, about 1.3 × 1.8 m',

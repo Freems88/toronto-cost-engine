@@ -116,6 +116,7 @@ const RATE_INCLUDES = (() => {
     "E1095.counters": ["Counter, cut-outs, template and installation", "Backsplash, sink and faucet (D20.sink)", "a kitchen", "draft"],
     "E1095v.cabinet": ["Vanity cabinet and hardware, installed", "Top (E1095v.top), sink and faucet (D20.lav), mirror (C30a.mirror)", "a vanity", "draft"],
     "G10d.item": ["Taking down a house or small building, its basement, and disposal", "Hazardous materials, underpinning, tree protection, service disconnections", "m² of floor above grade in the old building", "stated"],
+    "G20eb.item": ["Soil from the dig placed, shaped and packed in layers, topsoil and grass", "Walls that hold a steep side, fences, trees, soil brought in", "m³ of soil in the berm", "draft"],
     "G20rw.item": ["200 mm concrete wall formed both faces, footing, digging, drainage and backfill", "Guards, finishes, shoring", "m² of wall face", "stated"],
     "G30.base": ["Water service with a fire line, sanitary and storm connections, City connection fees, work on the property", "The stormwater tank (G30.tankpoured, G30.tankburied, G30.tankgear), bigger services for many homes (G30.large), development charges, sewer work in the street", "a building or site", "stated"],
     "G30.large": ["The added cost of larger water, sewer and storm services", "The basic connections (G30.base), the stormwater tank", "a building or site, past a set number of homes", "stated"],

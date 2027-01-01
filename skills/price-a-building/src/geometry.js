@@ -64,7 +64,7 @@ const BuiltForm = (() => {
     parking: { areaPerStall: 32, pitStackers: 0, puzzleStackers: 0, carElevators: 0 },
     siteWorks: { fenceLength: null, hardscapeShare: 0.35, driveShare: 0, boulevardDepth: 3.0, boulevardMeasured: true, streetTreeSpacing: 8 },
     demolition: { area: 0 },
-    extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, escalators: 0, elevatorStops: 0, openFloorBeams: 0, openTerraces: 0, retainingWalls: 0, underpinning: 0, slidingEntrances: 0, revolvingDoors: 0, skylights: 0, dormers: 0, storageLockers: 0, balconyDividers: 0, blinds: 0, windowWells: 0,
+    extras: { greenRoof: 0, roofScreens: 0, solarPanels: 0, platformLifts: 0, escalators: 0, elevatorStops: 0, openFloorBeams: 0, openTerraces: 0, retainingWalls: 0, earthBerms: 0, underpinning: 0, slidingEntrances: 0, revolvingDoors: 0, skylights: 0, dormers: 0, storageLockers: 0, balconyDividers: 0, blinds: 0, windowWells: 0,
       ramps: 0, playgrounds: 0, sportCourts: 0, canopies: 0, outbuildings: 0, commercialKitchens: 0, pools: 0, sloshTank: 0, massDamper: 0, movedHouse: 0, keptHouse: 0 },
     crashWall: { length: 0, height: 0, thickness: 0.76, side: 'rear', top: null, turn: null, apart: false },
     crown: { screens: [], steel: 40, wallThickness: 0.3, lean: null },

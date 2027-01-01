@@ -499,6 +499,7 @@ Items most buildings don’t have. Each is counted as entered and priced on its 
 | `extras.openFloorBeams` | Floor held on beams over open ground | m² | `0` |
 | `extras.openTerraces` | Terraces on their own slab over open ground | m² | `0` |
 | `extras.retainingWalls` | Retaining walls outside (face) | m² | `0` |
+| `extras.earthBerms` | Earth berms, railway or noise (soil) | m³ | `0` |
 | `extras.underpinning` | Underpinning of old walls that stay | m² | `0` |
 | `extras.slidingEntrances` | Automatic sliding entrances, besides the doors counted | count | `0` |
 | `extras.revolvingDoors` | Revolving doors, besides the doors counted | count | `0` |
