@@ -3,16 +3,19 @@ const Costing = (() => {
   const ym = (d) => (d ? String(d).slice(0, 7) : null);
   const inputs = () => (typeof module !== 'undefined' && typeof require === 'function' ? require('./inputs.js') : BFInputs);
   const months = (from, to) => { const [ya, ma] = from.split('-').map(Number), [yb, mb] = to.split('-').map(Number); return (yb - ya) * 12 + ((mb || 1) - (ma || 1)); };
+  const monthOf = (k) => (k.length === 4 ? k + '-01' : k.slice(0, 7));
+  const lastOf = (index) => { let last; for (const k in index) { const m = monthOf(k); if (last === undefined || m > last) last = m; } return last; };
   function indexAt(index, date) {
-    const keys = Object.keys(index).map((k) => (k.length === 4 ? k + '-01' : k.slice(0, 7))).sort();
-    const raw = Object.fromEntries(Object.entries(index).map(([k, v]) => [k.length === 4 ? k + '-01' : k.slice(0, 7), v]));
-    let hit = keys[0];
-    for (const k of keys) if (k <= date) hit = k;
-    return raw[hit];
+    let first, firstValue, hit, hitValue;
+    for (const k in index) {
+      const m = monthOf(k);
+      if (first === undefined || m <= first) { first = m; firstValue = index[k]; }
+      if (m <= date && (hit === undefined || m >= hit)) { hit = m; hitValue = index[k]; }
+    }
+    return hit === undefined ? firstValue : hitValue;
   }
   function indexValue(esc, date) {
-    const norm = (k) => (k.length === 4 ? k + '-01' : k.slice(0, 7));
-    const last = Object.keys(esc.index).map(norm).sort().pop();
+    const last = lastOf(esc.index);
     if (date > last) return indexAt(esc.index, last) * Math.pow(1 + (esc.annual || 0), months(last, date) / 12);
     return indexAt(esc.index, date);
   }
@@ -311,7 +314,7 @@ const Costing = (() => {
 
   const GC_TRADE = 'general-conditions';
   const GC_CODE = 'Z10';
-  const GC_PACKAGE = { id: 'gc', name: 'General conditions', mf: '01', trades: [GC_TRADE] };
+  const GC_PACKAGE = { id: 'gc', name: 'General requirements', mf: '01', trades: [GC_TRADE, 'height-labour', 'height-access'] };
 
   function addSpreads(m, list, f = 1) {
     for (const [k, d, u, ph] of list) { const s = m.get(k) || { d: 0, u: 0, ph: false }; s.d += d * f; s.u += u * f; if (ph) s.ph = true; m.set(k, s); }
@@ -419,7 +422,7 @@ const Costing = (() => {
     const sched = siteSchedule || schedule(result, rateSet && rateSet.schedule, rates, preconstruction);
     if (!template.packages.some((x) => x.trades.includes(GC_TRADE))) {
       const id = template.packages.some((x) => x.id === GC_PACKAGE.id) ? 'div01' : GC_PACKAGE.id;
-      template = { ...template, packages: [{ ...GC_PACKAGE, id, trades: [...GC_PACKAGE.trades] }, ...template.packages] };
+      template = { ...template, packages: [{ ...GC_PACKAGE, id, trades: GC_PACKAGE.trades.filter((t) => !template.packages.some((x) => x.trades.includes(t))) }, ...template.packages] };
     }
     const esc = rateSet && rateSet.escalation ? { ...rateSet.escalation } : null;
     if (esc && rates['escalation.annual'] != null) { esc.annual = rates['escalation.annual']; esc.index = null; esc.divisions = null; esc.status = 'yours'; esc.source = 'Entered in the tool'; }

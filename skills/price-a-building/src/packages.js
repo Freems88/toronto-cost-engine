@@ -53,8 +53,52 @@ const PackageEditor = (() => {
   const DIVISIONS = { 1: 'General requirements', 2: 'Existing conditions', 3: 'Concrete', 4: 'Masonry', 5: 'Metals', 6: 'Wood, plastics and composites', 7: 'Thermal and moisture protection',
     8: 'Openings', 9: 'Finishes', 10: 'Specialties', 11: 'Equipment', 12: 'Furnishings', 13: 'Special construction', 14: 'Conveying equipment', 21: 'Fire suppression', 22: 'Plumbing', 23: 'HVAC',
     25: 'Integrated automation', 26: 'Electrical', 27: 'Communications', 28: 'Electronic safety and security', 31: 'Earthwork', 32: 'Exterior improvements', 33: 'Utilities' };
-  function byDivision(packages) {
+  const SECTIONS = {
+    demolition: ['02 41 00'], heritage: ['02 03 00'],
+    forming: ['03 10 00', '03 30 00'], icf: ['03 11 19'], rebar: ['03 20 00'], readymix: ['03 31 00'], plank: ['03 41 00'], precast: ['03 45 00'],
+    steel: ['05 12 00', '05 31 00'], lgs: ['05 40 00'], metals: ['05 50 00', '05 51 00'], railings: ['05 52 00'],
+    carpentry: ['06 10 00'], masstimber: ['06 17 00', '06 18 00'], millwork: ['06 40 00'],
+    envelope: ['07 27 00', '07 21 00'], cladding: ['07 42 00'], roofing: ['07 50 00', '07 10 00'], fireproofing: ['07 81 00'], firestop: ['07 84 00', '07 92 00'],
+    doors: ['08 10 00', '08 70 00'], storefront: ['08 40 00'], windows: ['08 50 00'],
+    drywall: ['09 20 00'], tile: ['09 30 00'], resilient: ['09 65 00', '09 64 00'], carpet: ['09 68 00'], painting: ['09 90 00'],
+    cabinets: ['12 35 00'], countertops: ['12 36 00'], elevators: ['14 20 00'],
+  };
+  function sectionsOf(p) {
+    const mf = p.mf || '', own = SECTIONS[p.id] || [];
+    return mf.length > 2 ? [mf] : own.length && own[0].slice(0, 2) === mf ? own : [];
+  }
+  const GROUPS = {
+    gc: [
+      ['01 31 00', 'Project management and supervision', ['siteLead', 'officePM', 'pm', 'apm', 'coordinator', 'super', 'asstSuper', 'fieldCoord', 'meCoord']],
+      ['', 'Site labour', ['foreman', 'labourer']],
+      ['01 35 00', 'Safety, security and traffic', ['siteSafety', 'safety', 'security', 'flagman']],
+      ['01 51 00', 'Temporary power, water and heat', ['power', 'water', 'heat', 'connections', 'buildingServices']],
+      ['01 52 00', 'Site offices and facilities', ['office', 'officeSetup', 'toilets', 'it', 'towerServices']],
+      ['01 54 00', 'Hoisting and material handling', ['hoist', 'hoistOp', 'hoistErect', 'hoistClimb', 'elevOp', 'handling', 'Z20h.item', 'Z20c.item']],
+      ['01 56 00', 'Hoarding, climbing screens and signage', ['hoarding', 'signage', 'Z20s.item']],
+      ['01 70 00', 'Survey, cleaning and closeout', ['survey', 'waste', 'cleaning', 'handyman']],
+    ].map(([mf, name, ids]) => [mf, name, ids.map((i) => (i.includes('.') ? i : `Z10.${i}`))]),
+    plumbing: [
+      ['22 10 00', 'Piping and pumps', ['D20.dist', 'D20.stack', 'D20.stackbase', 'D20.entry', 'D20b.item', 'D20wt.item', 'D20z.station', 'D20z.riser', 'D20z.pump']],
+      ['22 30 00', 'Hot water', ['D20.heater', 'D20.dhwplant', 'D20.recirc']],
+      ['22 40 00', 'Fixtures', ['D20.wc', 'D20.lav', 'D20.tub', 'D20.sink', 'D20.dw', 'D20.washer', 'D20lf.lowflow']],
+      ['23', 'Heating and cooling loop, heat pumps and boreholes', ['D20.heatpump', 'D20.looppipe', 'D20.loopplant', 'D20.borefield', 'D20.boresetup', 'D20.radtube', 'D20.radzone', 'D20.radplant', 'D20x.item']],
+      ['', 'Allowances', ['D20.part9', 'D20n.item']],
+    ],
+  };
+  function groupsIn(pkgId, items) {
+    const sets = GROUPS[pkgId]; if (!sets) return null;
+    const put = new Map();
+    for (const I of items) { const i = sets.findIndex(([, , ids]) => ids.includes(I.item)), k = i < 0 ? sets.length : i; put.set(k, [...(put.get(k) || []), I]); }
+    if (put.size < 2) return null;
+    const sum = (list, k) => list.reduce((a, x) => a + (x[k] || 0), 0);
+    return [...put.keys()].sort((a, b) => a - b).map((k) => { const [mf, name] = sets[k] || ['', 'Other items'], list = put.get(k);
+      return { id: `${pkgId}/${name}`, mf, name, items: list, cost: sum(list, 'cost'), inScope: sum(list, 'inScope'), pricedCount: sum(list, 'pricedCount') }; });
+  }
+  function byDivision(all) {
     const divOf = (p) => (/^\d+/.test(p.mf || '') ? parseInt(String(p.mf).slice(0, 2), 10) : null), out = [], sum = (list, k) => list.reduce((a, p) => a + (p[k] || 0), 0);
+    const key = (p) => (sectionsOf(p)[0] || '99').padEnd(8);
+    const packages = all.map((p, i) => [p, i]).sort(([a, i], [b, j]) => (divOf(a) != null && divOf(a) === divOf(b) ? key(a).localeCompare(key(b)) : 0) || i - j).map(([p]) => p);
     for (const p of packages) {
       const n = divOf(p), mates = n == null ? [p] : packages.filter((x) => divOf(x) === n);
       if (mates.length === 1) { out.push({ package: p }); continue; }
@@ -148,7 +192,7 @@ const PackageEditor = (() => {
     return norm(o.template);
   }
 
-  return { DIVISIONS, byDivision, STATUSES, STATUS_LABEL, copy, rename, tradePackage, packageOf, moveTrade, moveItem, addPackage, renamePackage,
+  return { DIVISIONS, byDivision, SECTIONS, GROUPS, sectionsOf, groupsIn, STATUSES, STATUS_LABEL, copy, rename, tradePackage, packageOf, moveTrade, moveItem, addPackage, renamePackage,
     removePackage, setScope, validate, checklist, scopeCsv, serialize, parse };
 })();
 

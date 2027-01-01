@@ -81,6 +81,8 @@ const BFInputs = (() => {
     'extras.underpinning': ['Underpinning of old walls', 'm2'], 'extras.slidingEntrances': ['Automatic sliding entrances', '', count()], 'extras.revolvingDoors': ['Revolving doors', '', count()], 'extras.skylights': ['Skylights', '', count()], 'extras.dormers': ['Dormers', '', count()], 'extras.storageLockers': ['Storage lockers', '', count()], 'extras.balconyDividers': ['Balcony dividers', '', count()], 'extras.blinds': ['Homes with window blinds', '', count()], 'extras.windowWells': ['Window wells', '', count()], 'extras.ramps': ['Ramps outside', 'm2'], 'extras.canopies': ['Canopies over the doors', 'm2'], 'extras.outbuildings': ['Small separate sheds', 'm2'],
     'extras.commercialKitchens': ['Commercial kitchens', '', count(100)], 'extras.pools': ['Pools', '', count(100)], 'extras.sloshTank': ['Water tank that steadies a tower', 'm3'], 'extras.massDamper': ['Steel weight that steadies a tower (t)', ''],
     'extras.movedHouse': ['Old house moved aside and back', 'm2'], 'extras.keptHouse': ['Old buildings kept and renewed', 'm2'],
+    'bridge.slab': ['Bridge slabs, thickness', 'm', { max: 3 }], 'bridge.floorBeam.width': ['Bridge floor beams, width', 'm', { max: 5 }], 'bridge.floorBeam.depth': ['Bridge floor beams, depth', 'm', { max: 5 }], 'bridge.roofBeam.width': ['Bridge roof beams, width', 'm', { max: 5 }], 'bridge.roofBeam.depth': ['Bridge roof beams, depth', 'm', { max: 5 }],
+    'bridge.column': ['Bridge columns, side', 'm', { max: 5 }], 'bridge.wall': ['Bridge walls, thickness', 'm', { max: 3 }],
     'crown.steel': ['Steel behind a crown screen', 'kg/m2'], 'crown.wallThickness': ['Concrete wall behind a crown screen, thickness', 'm', { max: 3 }],
     'structure.beamConcrete': ['Concrete in a beam, by its formed area', 'm3/m2', { max: 5 }],
     'crashWall.length': ['Railway crash wall, length', 'm'], 'crashWall.height': ['Railway crash wall, height', 'm', { max: 100 }], 'crashWall.thickness': ['Railway crash wall, thickness', 'm', { max: 5 }],
@@ -146,7 +148,7 @@ const BFInputs = (() => {
     'foundation.padSize': ['Interior pad size', 'm', pos], 'foundation.perimeterPadSize': ['Perimeter pad size', 'm', pos],
     'foundation.padDepth': ['Pad depth', 'm', pos], 'foundation.frostDepth': ['Frost depth', 'm'],
     'foundation.frostWallThickness': ['Frost wall thickness', 'm', pos], 'foundation.stubSize': ['Stub column size', 'm', pos],
-    'foundation.subbase': ['Granular sub-base', 'm'], 'foundation.backfillReuse': ['Dug material reused as backfill', '%', share],
+    'foundation.subbase': ['Granular sub-base', 'm'], 'foundation.spanFromGarage': ['Ground floor slab spans from the garage wall', 'm'], 'foundation.stepSlope': ['Footings beside the garage: rise from its foot (v : h)', ''], 'foundation.backfillReuse': ['Dug material reused as backfill', '%', share],
     'foundation.foundingDepth': ['Founding depth', 'm'], 'foundation.bearingPressure': ['Allowable bearing (kPa)', '', pos],
     'foundation.floorLoad': ['Concrete floor load (kPa)', ''], 'foundation.timberFloorLoad': ['Wood floor load (kPa)', ''],
     'foundation.deckFloorLoad': ['Steel deck floor load (kPa)', ''],
@@ -356,12 +358,15 @@ const BFInputs = (() => {
       && (some(r.area) || some(r.backupArea) || (r.panels || []).length > 0 || (some(r.height) && (some(r.length) || (r.path || []).length > 1))), 'needs an area, or a length and a height');
     rowsOf(['wall', 'fins'], 'Metal fins', (r) => okNum(r, ['length', 'count', 'height', 'spacing', 'depth']) && (!r.face || ['street', 'rear', 'left', 'right'].includes(r.face)) && (!r.run || ['up', 'across'].includes(r.run))
       && (some(r.length) || (some(r.count) && some(r.height)) || some(r.spacing) || r.run === 'across'), 'needs a length, a count and a height, or a spacing');
+    const BRCLAD = ['brick', 'stone', 'porcelain', 'precast', 'metalPanel', 'metalSiding', 'fibreCement'];
+    rowsOf(['bridge', 'rows'], 'Bridges', (r) => okNum(r, ['height', 'glass', 'spandrel', 'band', 'parapet', 'columns', 'columnClear', 'columnFace', 'doors', 'joints', 'share']) && [r.at, r.to].every((q) => q == null || points([q], 2)) && (r.columnsAt == null || (Array.isArray(r.columnsAt) && r.columnsAt.every((v) => Number.isFinite(toNumber(v))))) && some(r.length) && some(r.width) && BRCLAD.includes(r.cladding) && (!r.bandCladding || BRCLAD.includes(r.bandCladding)),
+      `needs a length, a width and a cladding (${BRCLAD.join(', ')})`);
     rowsOf(['structure', 'beams'], 'Concrete beams', (r) => okNum(r, ['form', 'concrete', 'count', 'length', 'width', 'depth']) && (some(r.form) || (some(r.length) && some(r.width) && some(r.depth))), 'needs its formed area, or a length, a width and a depth');
     const WF = p.wall && p.wall.faces;
     if (WF != null) {
       if (!Array.isArray(WF)) { E.report(['wall', 'faces'], WF, 'Wall rows', '', { value: undefined, kind: 'notGroup', problem: `${quote(WF)} is not a list of wall rows` }); E.set(['wall', 'faces'], []); }
       else {
-        const FACES = ['street', 'rear', 'left', 'right'], CLADS = ['mixed', 'fibreCement', 'metalPanel', 'metalSiding', 'brick', 'stone', 'porcelain', 'precast', 'stucco', 'none', 'kept'], BACKS = ['steelStud', 'block', 'woodStud', 'clt', 'none'];
+        const FACES = ['street', 'rear', 'left', 'right'], CLADS = ['mixed', 'fibreCement', 'metalPanel', 'metalSiding', 'brick', 'stone', 'porcelain', 'precast', 'stucco', 'perforated', 'none', 'kept'], BACKS = ['steelStud', 'block', 'woodStud', 'clt', 'none'];
         const keep = WF.filter((row, i) => {
           const blank = (v) => v == null || v === '';
           const why = !isObj(row) ? 'is not a row' : !CLADS.includes(row.cladding) ? `has no cladding (${CLADS.join(', ')})`
@@ -408,6 +413,9 @@ const BFInputs = (() => {
       if (!Array.isArray(WX) || !WX.every((r) => isObj(r) && /\d/.test(String(r.floors == null ? '' : r.floors)))) { E.report(['wall', 'extra'], WX, 'Wall beyond the outline', '', { value: undefined, kind: 'notGroup', problem: 'is not a list of storeys and lengths' }); E.set(['wall', 'extra'], []); }
       else WX.forEach((r, i) => E.field(['wall', 'extra', i, 'length'], r.length, `Wall beyond the outline, row ${i + 1}`, { unit: 'm', def: 0 }));
     }
+    const num = (v) => v == null || v === '' || Number.isFinite(+v);
+    rowsOf(['belowGrade', 'rows'], 'Garage levels as drawn', (r) => okNum(r, ['left', 'right', 'front', 'rear']) && num(r.level) && (!r.outline || (Array.isArray(r.outline) && r.outline.length >= 3 && r.outline.every((q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite)))),
+      'needs distances from the lot lines, or an outline of at least three points');
     const WM = p.wall && p.wall.meets;
     if (WM != null) {
       const okRow = (r) => isObj(r) && /\d/.test(String(r.floors == null ? '' : r.floors)) && ['street', 'rear', 'left', 'right'].includes(r.face) && ['open', 'theirs', 'own'].includes(r.as);

@@ -98,6 +98,22 @@ eq(csv.length - 2, c4.componentCount, 'one scope sheet line per item (header and
   const T = require('../data/packages/toronto-draft.js').packages, all = PE.byDivision(T);
   eq(all.flatMap((x) => (x.package ? [x.package] : x.packages)).map((x) => x.id).sort().join(), T.map((x) => x.id).sort().join(), 'each package once');
   ok(T.every((x) => PE.DIVISIONS[+x.mf]), 'every division has a title');
+  const inDiv = (mf) => all.find((x) => x.mf === mf).packages.map((x) => x.id).join();
+  eq(inDiv('05'), 'steel,lgs,metals,railings', 'division 05 by section number');
+  eq(inDiv('09'), 'drywall,tile,resilient,carpet,painting,finishes', 'division 09, finishes without a number last');
+  ok(T.every((x) => PE.sectionsOf(x).every((n) => /^\d\d \d\d \d\d$/.test(n) && n.slice(0, 2) === x.mf)), 'a section is in its package\'s division');
+  eq(PE.sectionsOf({ id: 'steel', mf: '13' }).length, 0, 'moved to another division, it loses ours'); eq(PE.sectionsOf({ id: 'steel', mf: '05 30' })[0], '05 30', 'a number of your own stands');
+}
+{
+  const it = (item, cost, inScope = cost) => ({ item, cost, inScope, pricedCount: 1 });
+  const g = PE.groupsIn('gc', [it('Z10.hoist', 50, 40), it('Z10.super', 300), it('D40.heads', 7), it('Z10.coordinator', 100)]);
+  eq(g.map((x) => [x.mf, x.cost, x.inScope].join(' ')).join('|'), '01 31 00 400 400|01 54 00 50 40| 7 7', 'groups add up, the moved item last');
+  eq(PE.groupsIn('gc', [it('Z10.item', 9)]), null, 'one line, nothing to group'); eq(PE.groupsIn('tile', [it('a', 1), it('b', 2)]), null, 'no groups for a short package');
+  const set = require('../data/rates/toronto-2026-draft.js'), T = require('../data/packages/toronto-draft.js').packages, { ELEMENTS } = require('../src/elements.js'), ASM = require('../data/assemblies.js');
+  const ids = (k) => PE.GROUPS[k].flatMap((x) => x[2]).sort().join();
+  eq(ids('gc'), [...Object.keys(set.divisionOne.items).map((k) => `Z10.${k}`), 'Z20h.item', 'Z20c.item', 'Z20s.item'].sort().join(), 'every Division 01 item, and what working at height adds');
+  const A = ASM.ASSEMBLIES || ASM, plumbing = T.find((p) => p.id === 'plumbing').trades;
+  eq(ids('plumbing'), ELEMENTS.flatMap((e) => (A[e.code] ? A[e.code].components : [{ id: 'item', trade: e.trade }]).filter((c) => plumbing.includes(c.trade)).map((c) => `${e.code}.${c.id}`)).sort().join(), 'every plumbing item');
 }
 const t6 = PE.addPackage(mine, 'Building envelope (single source)', '07');
 const added = t6.packages[t6.packages.length - 1];

@@ -41,8 +41,8 @@ const BFAreas = (() => {
       return {
         parts, circulationNote: circ.note, corridorLength: circ.length || 0,
         uses: fl.uses.map((u) => ({ ...u, net: area ? net * u.area / area : 0, saleable: area ? saleable * u.area / area : 0 })),
-        label: fl.label, type: fl.type, storey: fl.storey, height: fl.h, z0: fl.z0, rect: fl.rect, rects: fl.rects, ...(fl.ring ? { ring: fl.ring } : {}), ...(fl.edges.some((e) => e.meets === 'open') ? { joined: true } : {}), ...(fl.cut ? { cut: fl.cut } : {}),
-        corners: fl.cut ? { outside: 4 + fl.cut.corners.length, inside: 0 } : fl.taper ? { outside: 4, inside: 0 } : fl.ring ? fl.edges.reduce((a, e, i) => { const nx = fl.edges[(i + 1) % fl.edges.length]; a[e.n[0] * nx.n[1] - e.n[1] * nx.n[0] >= 0 ? 'outside' : 'inside']++; return a; }, { outside: 0, inside: 0 })
+        label: fl.label, type: fl.type, storey: fl.storey, height: fl.h, z0: fl.z0, rect: fl.rect, rects: fl.rects, ...(fl.ring ? { ring: fl.ring } : {}), ...(fl.past ? { past: fl.past } : {}), ...(fl.edges.some((e) => e.meets === 'open') ? { joined: true } : {}), ...(fl.cut ? { cut: fl.cut } : {}),
+        corners: fl.cut ? { outside: 4 + fl.cut.corners.length, inside: 0 } : fl.taper ? { outside: 4, inside: 0 } : fl.ring ? fl.edges.reduce((a, e, i) => { const nx = fl.edges.find((q) => q.a[0] === e.b[0] && q.a[1] === e.b[1]) || fl.edges[(i + 1) % fl.edges.length]; a[e.n[0] * nx.n[1] - e.n[1] * nx.n[0] >= 0 ? 'outside' : 'inside']++; return a; }, { outside: 0, inside: 0 })
           : fl.rects.length > 1 ? plateCorners(fl.rects, fl.edges).reduce((a, c) => { a[c.kind]++; return a; }, { outside: 0, inside: 0 }) : { outside: 4, inside: 0 },
         area, bayArea: fl.bays.length * bay.area,
         perimeter: plateFaces.reduce((a, b) => a + b, 0),

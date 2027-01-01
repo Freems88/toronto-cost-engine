@@ -1254,6 +1254,15 @@ const RATE_SET = {
     "B2012.form": {
      "fixed": 148
     },
+    "B1010bp.form": {
+     "fixed": 142
+    },
+    "B1010br.form": {
+     "fixed": 148
+    },
+    "B1020br.form": {
+     "fixed": 148
+    },
     "A20.form": {
      "fixed": 154
     },
@@ -2081,6 +2090,14 @@ const RATE_SET = {
   "B2010.cladstone": {
    "rate": 750,
    "low": 600,
+   "high": 950,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010.cladperf": {
+   "rate": 600,
+   "low": 350,
    "high": 950,
    "unit": "m2",
    "status": "placeholder",
@@ -3545,6 +3562,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "B2010bj.item": {
+   "rate": 7500,
+   "low": 3000,
+   "high": 15000,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B1010ob.item": {
    "rate": 500,
    "low": 250,
@@ -4927,6 +4952,306 @@ const RATE_SET = {
    "rate": 70,
    "low": 40,
    "high": 130,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010br.studs": {
+   "rate": 171,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010br.sheathing": {
+   "rate": 34,
+   "low": 31,
+   "high": 36,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010br.avb": {
+   "rate": 24,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010br.extins": {
+   "rate": 45,
+   "low": 32,
+   "high": 62,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010br.batt": {
+   "rate": 15,
+   "low": 10,
+   "high": 22,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010br.gwb": {
+   "rate": 23,
+   "low": 21,
+   "high": 25,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bb.avb": {
+   "rate": 24,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bb.extins": {
+   "rate": 45,
+   "low": 32,
+   "high": 62,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010bk.cladbrick": {
+   "rate": 550,
+   "low": 450,
+   "high": 650,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bk.cladstone": {
+   "rate": 750,
+   "low": 600,
+   "high": 950,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010bk.angles": {
+   "rate": 180,
+   "low": 130,
+   "high": 250,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010bk.cladprecast": {
+   "rate": 885,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bk.cladporc": {
+   "rate": 800,
+   "low": 550,
+   "high": 1100,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010bk.cladmetal": {
+   "rate": 1045,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bk.cladsiding": {
+   "rate": 430,
+   "low": 215,
+   "high": 600,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bk.cladfc": {
+   "rate": 180,
+   "low": 130,
+   "high": 250,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010bs.panelww": {
+   "rate": 800,
+   "low": 750,
+   "high": 850,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bs.panelcw": {
+   "rate": 1075,
+   "low": 950,
+   "high": 1200,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2010bs.studs": {
+   "rate": 60,
+   "low": 45,
+   "high": 80,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010bs.insul": {
+   "rate": 30,
+   "low": 20,
+   "high": 45,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010bs.gwb": {
+   "rate": 35,
+   "low": 28,
+   "high": 45,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2012br.framing": {
+   "rate": 120,
+   "low": 90,
+   "high": 160,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2012br.upstand": {
+   "rate": 90,
+   "low": 60,
+   "high": 130,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2016br.framing": {
+   "rate": 80,
+   "low": 60,
+   "high": 110,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2016br.ins": {
+   "rate": 50,
+   "low": 35,
+   "high": 70,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2016br.finish": {
+   "rate": 1305,
+   "low": 1292,
+   "high": 1319,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2020br.windowwall": {
+   "rate": 800,
+   "low": 750,
+   "high": 850,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B2020br.curtainwall": {
+   "rate": 1075,
+   "low": 950,
+   "high": 1200,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B3010br.vb": {
+   "rate": 27,
+   "low": 27,
+   "high": 31,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B3010br.ins": {
+   "rate": 164,
+   "low": 164,
+   "high": 186,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "B3010br.membrane": {
+   "rate": 219,
+   "low": 219,
+   "high": 249,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "C1020br.item": {
+   "rate": 1800,
+   "low": 1300,
+   "high": 2600,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1020br.holdopen": {
+   "rate": 900,
+   "low": 500,
+   "high": 1600,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C1020br.paint": {
+   "rate": 120,
+   "low": 80,
+   "high": 180,
+   "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "C3020br.item": {
+   "rate": 78,
+   "unit": "m2",
+   "status": "sme",
+   "source": "Our working rate, indicative"
+  },
+  "C3030br.item": {
+   "rate": 55,
+   "low": 40,
+   "high": 75,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D30br.item": {
+   "rate": 200,
+   "low": 120,
+   "high": 300,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D40br.item": {
+   "rate": 30,
+   "low": 23,
+   "high": 41,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D50br.item": {
+   "rate": 130,
+   "low": 85,
+   "high": 180,
    "unit": "m2",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
@@ -6821,6 +7146,47 @@ const RATE_SET = {
     "name": "After the frame: months per m² of GEA (0.3 a 100 m²)"
    }
   }
+ },
+ "sameRate": {
+  "B2010br.studs": "B2010.studs",
+  "B2010br.sheathing": "B2010.sheathing",
+  "B2010br.avb": "B2010.avb",
+  "B2010br.extins": "B2010.extins",
+  "B2010br.batt": "B2010.batt",
+  "B2010br.gwb": "B2010.gwb",
+  "B2010bb.avb": "B2010.avb",
+  "B2010bb.extins": "B2010.extins",
+  "B2010bk.cladbrick": "B2010.cladbrick",
+  "B2010bk.cladstone": "B2010.cladstone",
+  "B2010bk.angles": "B2010.angles",
+  "B2010bk.cladprecast": "B2010.cladprecast",
+  "B2010bk.cladporc": "B2010.cladporc",
+  "B2010bk.cladmetal": "B2010.cladmetal",
+  "B2010bk.cladsiding": "B2010.cladsiding",
+  "B2010bk.cladfc": "B2010.cladfc",
+  "B2010bs.panelww": "B2010s.panelww",
+  "B2010bs.panelcw": "B2010s.panelcw",
+  "B2010bs.studs": "B2010s.studs",
+  "B2010bs.insul": "B2010s.insul",
+  "B2010bs.gwb": "B2010s.gwb",
+  "B2012br.framing": "B2012.framing",
+  "B2012br.upstand": "B2012.upstand",
+  "B2016br.framing": "B2016.framing",
+  "B2016br.ins": "B2016.ins",
+  "B2016br.finish": "B2016.finish",
+  "B2020br.windowwall": "B2020.windowwall",
+  "B2020br.curtainwall": "B2020.curtainwall",
+  "B3010br.vb": "B3010.vb",
+  "B3010br.ins": "B3010.ins",
+  "B3010br.membrane": "B3010.membrane",
+  "C1020br.item": "C1020c.item",
+  "C1020br.holdopen": "C1020l.holdopen",
+  "C1020br.paint": "C1020p.item",
+  "C3020br.item": "C3020cc.item",
+  "C3030br.item": "B1010s.ceiling",
+  "D30br.item": "D30.mua",
+  "D40br.item": "D40.heads",
+  "D50br.item": "D50.common"
  }
 };
 if (typeof module !== 'undefined') module.exports = RATE_SET;

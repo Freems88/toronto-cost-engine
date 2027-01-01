@@ -26,8 +26,17 @@ const glulamFacePerM2 = (p) => {
 };
 
 const heritageNewWall = (p) => (p.wall.cladding === 'kept' ? 0 : 1);
+const behindCladding = (p) => (p.wall.cladding === 'perforated' ? 0 : 1);
 const heritagePer = (key) => (p, q) => (q.heritageWallArea > 0 ? q[key] / q.heritageWallArea : 0);
 const heritageWork = (condition, masonry) => ({ 'heritage.method': ['held', 'whole'], 'heritage.condition': condition, 'heritage.masonry': masonry });
+
+const bridgeOver = (key, of) => (p, q) => (q[of] > 0 ? (q[key] || 0) / q[of] : 0);
+const bridgeClad = (material) => (p, q) => (q.bridgeCladArea > 0 ? ((q.bridgeCladding || {})[material] || 0) / q.bridgeCladArea : 0);
+const bridgeConcrete = (what, of, form, volume) => [
+  { id: 'form', name: `${what} formwork`, unit: 'm2', factor: bridgeOver(form, of), trade: 'formwork' },
+  ...rebarPair(`${what} reinforcing steel`, (p, q) => rebarFactor(p, q, bridgeOver(volume, of)(p, q))),
+  { id: 'supply', name: 'Ready-mix concrete, delivered', unit: 'm3', factor: bridgeOver(volume, of), trade: 'concrete-supply' },
+  { id: 'place', name: 'Place concrete', unit: 'm3', factor: bridgeOver(volume, of), trade: 'concrete-place' }];
 
 const ASSEMBLIES = {
   F10hs: {
@@ -66,8 +75,8 @@ const ASSEMBLIES = {
       { id: 'lgsbearing', name: 'Load-bearing steel studs: premium over the wind-bearing studs', unit: 'm2', factor: 1, when: { 'wall.backup': 'steelStud', 'structure.aboveGrade': 'lightGauge' }, trade: 'framing-lgs' },
       { id: 'sheathing', name: 'Exterior sheathing board (gypsum)',  unit: 'm2', factor: 1, when: { 'wall.backup': ['steelStud', 'woodStud'], 'structure.aboveGrade': NOT_WOOD }, trade: 'framing-exterior' },
       { id: 'sheathingwood', name: 'Exterior sheathing (plywood / OSB), wood frame', unit: 'm2', factor: 1, when: { 'wall.backup': ['steelStud', 'woodStud'], 'structure.aboveGrade': 'woodFrame' }, trade: 'framing-wood' },
-      { id: 'avb',       name: 'Air / vapour barrier membrane',      unit: 'm2', factor: 1, trade: 'air-barrier' },
-      { id: 'extins',    name: 'Exterior insulation, 75 mm mineral wool', unit: 'm2', factor: 1, when: { 'wall.backup': ['steelStud', 'block', 'none'] }, trade: 'insulation-exterior' },
+      { id: 'avb',       name: 'Air / vapour barrier membrane',      unit: 'm2', factor: behindCladding, trade: 'air-barrier' },
+      { id: 'extins',    name: 'Exterior insulation, 75 mm mineral wool', unit: 'm2', factor: behindCladding, when: { 'wall.backup': ['steelStud', 'block', 'none'] }, trade: 'insulation-exterior' },
       { id: 'extinswood', name: 'Exterior insulation, 50 mm mineral wool (wood stud, with cavity batts)', unit: 'm2', factor: 1, when: { 'wall.backup': 'woodStud' }, trade: 'insulation-exterior' },
       { id: 'extinsclt', name: 'Exterior insulation, 150 mm mineral wool (CLT wall, nothing in a cavity)', unit: 'm2', factor: 1, when: { 'wall.backup': 'clt' }, trade: 'insulation-exterior' },
       { id: 'cladding',  name: 'Cladding and sub-framing (mixed / not chosen)', unit: 'm2', factor: 1, when: { 'wall.cladding': 'mixed', 'structure.aboveGrade': 'concrete' }, trade: 'cladding' },
@@ -77,6 +86,7 @@ const ASSEMBLIES = {
       { id: 'cladsiding', name: 'Metal siding and sub-framing',       unit: 'm2', factor: 1, when: { 'wall.cladding': 'metalSiding' }, trade: 'cladding' },
       { id: 'cladbrick', name: 'Brick veneer and ties',               unit: 'm2', factor: 1, when: { 'wall.cladding': 'brick' }, trade: 'masonry' },
       { id: 'cladstone', name: 'Stone veneer and ties',               unit: 'm2', factor: 1, when: { 'wall.cladding': 'stone' }, trade: 'masonry' },
+      { id: 'cladperf', name: 'Perforated metal screen and its frame', unit: 'm2', factor: 1, when: { 'wall.cladding': 'perforated' }, trade: 'cladding' },
       { id: 'cladporc', name: 'Porcelain panel and sub-framing',               unit: 'm2', factor: 1, when: { 'wall.cladding': 'porcelain' }, trade: 'cladding' },
       { id: 'angles',    name: 'Relieving angles for brick or stone (one per floor)', unit: 'm', factor: (p) => 1 / p.heights.residential, when: { 'wall.cladding': ['brick', 'stone'] }, trade: 'misc-metals' },
       { id: 'cladprecast', name: 'Architectural precast panels',      unit: 'm2', factor: 1, when: { 'wall.cladding': 'precast' }, trade: 'precast' },
@@ -84,8 +94,8 @@ const ASSEMBLIES = {
       { id: 'brickface', name: 'Inlaid brick on precast panels',     unit: 'm2', factor: 1, when: { 'wall.cladding': 'precast', 'wall.precastFace': BRICK_FACES }, trade: 'precast' },
       { id: 'cladstucco', name: 'Stucco / EIFS',                      unit: 'm2', factor: 1, when: { 'wall.cladding': 'stucco' }, trade: 'cladding' },
       { id: 'batt',      name: 'Stud cavity insulation',             unit: 'm2', factor: 1, when: { 'wall.backup': ['steelStud', 'woodStud'] }, trade: 'insulation-interior' },
-      { id: 'gwb',       name: 'Interior drywall to exterior walls', unit: 'm2', factor: 1, trade: 'drywall' },
-      { id: 'paint',     name: 'Paint (interior face)',              unit: 'm2', factor: 1, trade: 'painting' },
+      { id: 'gwb',       name: 'Interior drywall to exterior walls', unit: 'm2', factor: behindCladding, trade: 'drywall' },
+      { id: 'paint',     name: 'Paint (interior face)',              unit: 'm2', factor: behindCladding, trade: 'painting' },
     ],
   },
   B2010s: {
@@ -685,6 +695,40 @@ const ASSEMBLIES = {
       { id: 'place',   name: 'Place concrete',                unit: 'm3', factor: (p, q) => (q.crownWallArea ? q.crownWallConcrete / q.crownWallArea : 0), trade: 'concrete-place' },
     ],
   },
+  B1010bp: { name: 'Bridge, columns', components: bridgeConcrete('Column', 'bridgeColumnForm', 'bridgeColumnForm', 'bridgeColumnConcrete') },
+  B1010br: { name: 'Bridge, floor', components: [...bridgeConcrete('Floor and beam', 'bridgeArea', 'bridgeFloorForm', 'bridgeFloorConcrete'), { id: 'finish', name: 'Finish slab', unit: 'm2', factor: 1, trade: 'concrete-finish' }] },
+  B1020br: { name: 'Bridge, roof slab', components: [...bridgeConcrete('Roof and beam', 'bridgeArea', 'bridgeRoofForm', 'bridgeRoofConcrete'), { id: 'finish', name: 'Finish slab', unit: 'm2', factor: 1, trade: 'concrete-finish' }] },
+  B2010br: { name: 'Bridge, solid walls', components: [
+    { id: 'studs', name: 'Exterior steel stud framing', unit: 'm2', factor: 1, trade: 'framing-exterior' }, { id: 'sheathing', name: 'Exterior sheathing board (gypsum)', unit: 'm2', factor: 1, trade: 'framing-exterior' },
+    { id: 'avb', name: 'Air / vapour barrier membrane', unit: 'm2', factor: 1, trade: 'air-barrier' }, { id: 'extins', name: 'Exterior insulation, 75 mm mineral wool', unit: 'm2', factor: 1, trade: 'insulation-exterior' },
+    { id: 'batt', name: 'Stud cavity insulation', unit: 'm2', factor: 1, trade: 'insulation-interior' }, { id: 'gwb', name: 'Interior drywall', unit: 'm2', factor: 1, trade: 'drywall' }, { id: 'paint', name: 'Paint (interior face)', unit: 'm2', factor: 1, trade: 'painting' }] },
+  B2010bb: { name: 'Bridge, floor edge', components: [
+    { id: 'avb', name: 'Air / vapour barrier membrane', unit: 'm2', factor: 1, trade: 'air-barrier' }, { id: 'extins', name: 'Exterior insulation, 75 mm mineral wool', unit: 'm2', factor: 1, trade: 'insulation-exterior' }] },
+  B2010bk: { name: 'Bridge, cladding', components: [
+    { id: 'cladbrick', name: 'Brick veneer and ties', unit: 'm2', factor: bridgeClad('brick'), trade: 'masonry' }, { id: 'cladstone', name: 'Stone veneer and ties', unit: 'm2', factor: bridgeClad('stone'), trade: 'masonry' },
+    { id: 'angles', name: 'Relieving angles for brick or stone', unit: 'm', factor: bridgeOver('bridgeAngles', 'bridgeCladArea'), trade: 'misc-metals' }, { id: 'cladprecast', name: 'Architectural precast panels', unit: 'm2', factor: bridgeClad('precast'), trade: 'precast' },
+    { id: 'cladporc', name: 'Porcelain panel and sub-framing', unit: 'm2', factor: bridgeClad('porcelain'), trade: 'cladding' }, { id: 'cladmetal', name: 'Metal panel and sub-framing', unit: 'm2', factor: bridgeClad('metalPanel'), trade: 'cladding' },
+    { id: 'cladsiding', name: 'Metal siding and sub-framing', unit: 'm2', factor: bridgeClad('metalSiding'), trade: 'cladding' }, { id: 'cladfc', name: 'Fibre cement panel and sub-framing', unit: 'm2', factor: bridgeClad('fibreCement'), trade: 'cladding' }] },
+  B2010bs: { name: 'Bridge, spandrel', components: [
+    { id: 'panelww', name: 'Spandrel panel (window wall)', unit: 'm2', factor: 1, when: { 'glazing.system': ['windowWall', 'punched'] }, trade: 'windows' }, { id: 'panelcw', name: 'Spandrel panel (curtain wall)', unit: 'm2', factor: 1, when: { 'glazing.system': 'curtainWall' }, trade: 'curtain-wall' },
+    { id: 'studs', name: 'Spandrel backup: steel studs', unit: 'm2', factor: 1, trade: 'framing-exterior' }, { id: 'insul', name: 'Spandrel insulation', unit: 'm2', factor: 1, trade: 'insulation-spandrel' },
+    { id: 'gwb', name: 'Interior drywall', unit: 'm2', factor: 1, trade: 'drywall' }, { id: 'paint', name: 'Paint (interior face)', unit: 'm2', factor: 1, trade: 'painting' }] },
+  B2010bj: { name: 'Bridge, movement joints', components: [{ id: 'item', name: 'Movement joint all round one end: floor plate, wall and roof covers, seals', unit: 'no.', factor: 1, trade: 'firestopping' }] },
+  B2012br: { name: 'Bridge, parapets', components: [
+    { id: 'framing', name: 'Parapet framing and sheathing', unit: 'm2', factor: bridgeOver('bridgeParapetArea', 'bridgeParapetLength'), trade: 'framing-exterior' }, { id: 'upstand', name: 'Membrane upstand and cap flashing', unit: 'm', factor: 1, trade: 'roofing' }] },
+  B2016br: { name: 'Bridge, soffit', components: [
+    { id: 'framing', name: 'Soffit framing and sheathing', unit: 'm2', factor: 1, trade: 'framing-exterior' }, { id: 'ins', name: 'Soffit insulation', unit: 'm2', factor: 1, trade: 'insulation-exterior' }, { id: 'finish', name: 'Soffit finish panel', unit: 'm2', factor: 1, trade: 'cladding' }] },
+  B2020br: { name: 'Bridge, glass', components: [
+    { id: 'windowwall', name: 'Window wall (aluminium, floor to floor)', unit: 'm2', factor: 1, when: { 'glazing.system': ['windowWall', 'punched'] }, trade: 'windows' }, { id: 'curtainwall', name: 'Curtain wall', unit: 'm2', factor: 1, when: { 'glazing.system': 'curtainWall' }, trade: 'curtain-wall' }] },
+  B3010br: { name: 'Bridge, roofing', components: [
+    { id: 'vb', name: 'Vapour retarder', unit: 'm2', factor: 1, trade: 'roofing' }, { id: 'ins', name: 'Roof insulation (incl. tapered)', unit: 'm2', factor: 1, trade: 'roofing' }, { id: 'membrane', name: 'Roof membrane', unit: 'm2', factor: 1, trade: 'roofing' }] },
+  C1020br: { name: 'Bridge, doors', components: [
+    { id: 'item', name: 'Rated door, frame and hardware', unit: 'no.', factor: 1, trade: 'doors' }, { id: 'holdopen', name: 'Magnetic hold-open on the fire alarm, and smoke seals', unit: 'no.', factor: 0.5, trade: 'doors' }, { id: 'paint', name: 'Paint to doors & frames', unit: 'no.', factor: 1, trade: 'painting' }] },
+  C3020br: { name: 'Bridge, carpet', components: [{ id: 'item', name: 'Carpet', unit: 'm2', factor: 1, trade: 'flooring-carpet' }] },
+  C3030br: { name: 'Bridge, ceiling', components: [{ id: 'item', name: 'Drywall ceiling, hung', unit: 'm2', factor: 1, trade: 'drywall' }, { id: 'paint', name: 'Paint to the ceiling', unit: 'm2', factor: 1, trade: 'painting' }] },
+  D30br: { name: 'Bridge, heating and air', components: [{ id: 'item', name: 'Heating and supply air, as a corridor', unit: 'm2', factor: 1, trade: 'hvac' }] },
+  D40br: { name: 'Bridge, sprinklers', components: [{ id: 'item', name: 'Sprinkler heads and branch piping', unit: 'm2', factor: 1, trade: 'fire-protection' }] },
+  D50br: { name: 'Bridge, power and lighting', components: [{ id: 'item', name: 'Power, lighting, emergency lighting and exit signs', unit: 'm2', factor: 1, trade: 'electrical' }] },
   B1010bm: {
     name: 'Concrete beams',
     components: [

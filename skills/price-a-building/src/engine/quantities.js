@@ -17,7 +17,7 @@ const BFQuantities = (() => {
   function measure(ctx) {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
       egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
-      wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, crown, fins } = ctx;
+      wallT, extDepth, intDepth, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, bridge, crown, fins } = ctx;
     const SH = { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0, ...(p.shared || {}) };
     const amenityRooms = allocs.filter((u) => u.use === 'amenity' && u.area > EPS).length;
     const { siteArea, openA, hardA, driveA, softA, fenceL, boulevardA, streetTrees, demolitionA, siteShared } = ctx.works;
@@ -79,7 +79,7 @@ const BFQuantities = (() => {
       balconyDividerLength: X('balconyDividers') * balconyDepth(surfaces), blindHomes: X('blinds'),
       movedHouseArea: X('movedHouse'), keptHouseArea: X('keptHouse'),
       ...crash,
-      ...crown.quantities, ...fins.quantities,
+      ...crown.quantities, ...fins.quantities, ...bridge.quantities,
       geaExParking: gea - (areasByUse.parking ? areasByUse.parking.gross : 0),
       ...fnd.q, ...(siteRing || !floors.length ? { siteOpenArea: openA } : {}), ...(siteShared ? { siteOpenArea: 0, siteConnections: SL.ownService ? 1 : 0 } : {}),
       siteHydroServices: siteShared ? 0 : fnd.q.siteConnections, sitePrivateRun: 0,
@@ -231,11 +231,12 @@ const BFQuantities = (() => {
 
     {
       const part3 = quantities.obcPart !== 9, bottom = floors.reduce((m, f) => Math.min(m, f.storey), Infinity);
+      const offGround = (f) => { const on = sumS((s) => s.floor === f.label && s.tag === 'slabOnGrade'); return on > EPS ? 1 - on / f.area : 1; };
       quantities.miscMetalsArea = part3 ? gea : 0;
       quantities.mailboxes = part3 ? suites.count : 0;
       quantities.signedHomes = part3 ? suites.count : 0;
       quantities.markedStalls = part3 ? mob.stalls : 0;
-      quantities.suspendedParkingArea = part3 ? floors.filter((f) => f.storey > bottom).reduce((a, f) => a + f.uses.reduce((b, u) => b + (u.use === 'parking' ? u.area : 0), 0), 0) : 0;
+      quantities.suspendedParkingArea = part3 ? floors.filter((f) => f.storey > bottom).reduce((a, f) => a + f.uses.reduce((b, u) => b + (u.use === 'parking' ? u.area : 0), 0) * offGround(f), 0) : 0;
     }
     const services = (() => {
       const V = p.rules || {}, n = suites.count, part3 = quantities.obcPart !== 9;
@@ -317,7 +318,7 @@ const BFQuantities = (() => {
       const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + (Q.balconyArea + Q.openTerraceArea) * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)
         + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete + Q.outriggerConcrete
-        + Q.beamConcrete - Q.beamConcreteBelow + Q.crownWallConcrete;
+        + Q.beamConcrete - Q.beamConcreteBelow + Q.crownWallConcrete + Q.bridgeColumnConcrete + Q.bridgeFloorConcrete + Q.bridgeRoofConcrete;
       const pumped = Tall.pumping({ p, above, below, aboveVolume });
       Object.assign(quantities, { concretePlacedBelow: below, concretePlacedAbove: aboveVolume, pumpedConcrete: pumped.volume, pumpedShareAbove: pumped.share });
       height.working.push(...pumped.working);

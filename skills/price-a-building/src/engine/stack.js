@@ -1,7 +1,7 @@
 
 const BFStack = (() => {
   const inNode = typeof module !== 'undefined' && typeof require === 'function';
-  const { ringArea, ringBbox, ringClean, ringEdges, ringInset, rectRing, taperPlate, cornersAt, cutPlate, bbox, diffList, plateEdges, edgeRect, rArea, rInter, rDiff } = inNode ? require('../plan.js') : BFPlan;
+  const { ringArea, ringBbox, ringClean, ringEdges, ringInset, rectRing, taperPlate, cornersAt, cutPlate, inRing, distToRing, joinRings, ringPieces, ringRects, segPastRings, ringAreaIn, ringPerimeter, faceLine, bbox, diffList, plateEdges, edgeRect, rArea, rInter, rDiff } = inNode ? require('../plan.js') : BFPlan;
   const { mixFor, stairPopup } = inNode ? require('../uses.js') : BFUses;
   const { EPS, n2, walledAbove, onPartyLine, splitMeets, storeysOf } = inNode ? require('./common.js') : BFCommon;
 
@@ -147,6 +147,15 @@ const BFStack = (() => {
     }
     return c > EPS ? { c, at } : null;
   }
+  function pastGarage(fl, garage, span) {
+    const grown = ringPieces(garage).map((r) => (span > EPS ? ringInset(r, () => -span) : r)), whole = fl.rects.reduce((a, x) => a + rArea(x), 0);
+    const area = whole - grown.reduce((a, r) => a + ringAreaIn(r, fl.rects), 0);
+    if (area < 0.01) return null;
+    const edges = fl.edges.flatMap((e) => { const l = faceLine(e.r, e.face); return segPastRings([l.x0, l.y0], [l.x1, l.y1], grown).map(([a, b]) => ({ a, b, len: Math.hypot(b[0] - a[0], b[1] - a[1]), face: e.face })); });
+    const sq = grown.map(ringRects);
+    return { area, span, grown, edges, rects: sq.every(Boolean) ? diffList(fl.rects, sq.flat()) : null };
+  }
+
   function floorStack(p, warnings) {
     const BG = { extent: 'building', shoringOffset: 0.6, ...(p.belowGrade || {}) };
     const SL = { shared: false, onGarage: false, column: false, above: [], serviceClass: null, ...(p.siteLayer || {}) };
@@ -168,15 +177,38 @@ const BFStack = (() => {
         if (!garageRing) throw new Error(`The site is too narrow for the ${n2(shoringOffset)} m shoring offset: no garage is left`);
       }
     }
+    const rings = {}, rows = garageRing ? BG.rows || [] : [];
+    if (rows.length) for (let n = 1, last = garageRing, was = null; n <= p.floors.basement; n++) {
+      const at = rows.filter((x) => +x.level === n && x.level !== ''), mine = at.length ? at : rows.filter((x) => x.level == null || x.level === '');
+      const bb = ringBbox(siteRing), d = (v) => (v == null || v === '' ? shoringOffset : +v);
+      if (mine.length && mine[0] !== was) {
+        was = mine[0];
+        const pieces = mine.map((r) => {
+          const box = { x0: bb.x0 + d(r.left), x1: bb.x1 - d(r.right), y0: bb.y0 + d(r.front), y1: bb.y1 - d(r.rear) };
+          if (!r.outline && (box.x1 - box.x0 <= EPS || box.y1 - box.y0 <= EPS)) throw new Error(`B${n}: the garage's distances from the lot lines leave no floor`);
+          const g = ringClean(r.outline || rectRing(box));
+          if (g.length < 3 || ringArea(g) <= EPS) throw new Error(`B${n}: the garage outline encloses no area`);
+          return g;
+        });
+        if (pieces.some((a, i) => pieces.some((b, j) => j !== i && (a.some(([x, y]) => inRing(b, x, y) || distToRing(b, x, y) < 0.01))))) warnings.push(`B${n} of the garage is drawn in pieces that touch or overlap: enter them as one outline`);
+        const g = joinRings(pieces), out = (a, b) => a.some(([x, y]) => !inRing(b, x, y) && distToRing(b, x, y) > 0.01);
+        if (out(g, siteRing)) warnings.push(`B${n} of the garage is drawn past the site's outline: check its distances from the lot lines`);
+        if (n > 1 && out(g, last)) warnings.push(`B${n} of the garage reaches past the level above it: a wider level below is not modelled, so its roof there is not priced`);
+        last = g;
+      }
+      rings[`B${n}`] = last;
+      if (n === 1) garageRing = last;
+    }
     const notch = notchOf(p), T = garageRing ? null : taperOf(p);
     if (garageRing && taperOf(p)) warnings.push('A tapered plate over a garage on the site: not modelled together yet; the floors are rectangles.');
+    const ownWall = garageRing && BG.wallLength != null && BG.wallLength !== '' ? +BG.wallLength / ringPerimeter(garageRing) : 1;
     const cutCapped = [];
     const P1 = p1Height(p, SL), MT = mechTransfers(p);
     const built = buildStack(p, SL), popup = stairPopup(p, built);
     const stack = built.map((fl) => {
       if (garageRing && fl.type === 'basement') {
-        const bb = ringBbox(garageRing);
-        return { ...fl, ring: garageRing, rect: bb, rects: [bb], edges: ringEdges(garageRing), z1: fl.z0 + fl.h };
+        const ring = rings[fl.label] || garageRing, bb = ringBbox(ring);
+        return { ...fl, ring, ...(rows.length ? { drawn: true } : {}), rect: bb, rects: [bb], edges: ringEdges(ring), ownWall, z1: fl.z0 + fl.h };
       }
       const sb = stepbackAt(p, fl.storey);
       const stepped = sb.front || sb.rear || sb.left || sb.right;
@@ -216,7 +248,9 @@ const BFStack = (() => {
       const b = outlineAt(p, notchStorey(p));
       if (rArea(rInter(notch, b) || null) < rArea(notch) - EPS) warnings.push(`The ${p.shape.type}-shape notch is bigger than the plate at storey ${notchStorey(p)}; only the part inside counts`);
     }
-    return { BG, SL, aboveSite, siteRing, siteFrom, garageRing, shoringOffset, notch, taper: T, P1, MT, stack };
+    const low = garageRing && !SL.column ? stack.find((f) => f.type !== 'basement') : null;
+    if (low && !low.ring) low.past = pastGarage(low, garageRing, Math.max(0, +p.foundation.spanFromGarage || 0));
+    return { BG, SL, aboveSite, siteRing, siteFrom, garageRing, shoringOffset, ownWall, notch, taper: T, P1, MT, stack };
   }
 
   return { floorStack, stepbackAt, capInset, taperOf };

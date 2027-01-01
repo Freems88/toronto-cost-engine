@@ -59,16 +59,16 @@ const BFWalls = (() => {
       add({ ...base, face: 'rear', tag: 'wall', exposure: 'exposed', sub: 'beyond the outline', area: r.length * fl.h, formula: `${n2(r.length)} m of wall beyond the outline, as measured × ${n2(fl.h)}`, geom: null });
     }
 
-    const around = fl.ring && !fl.taper && !fl.cut ? fl.edges.reduce((a, e) => a + e.len, 0) : 0;
-    const own = around && p.belowGrade.wallLength != null ? Math.min(1, p.belowGrade.wallLength / around) : 1;
+    const own = fl.ownWall ?? 1, around = own !== 1 ? p.belowGrade.wallLength / own : 0;
+    const ownNote = own < 1 ? 'of garage wall is this building\'s' : 'round the garage\'s outline: the wall as drawn';
     for (const [ei, e] of fl.edges.entries()) {
       if (fl.ring && !fl.taper && !fl.cut) {
         const zg = Math.min(fl.z1, Math.max(fl.z0, 0)), hb = zg - fl.z0, ha = fl.z1 - zg;
         const geom = { kind: 'wall', x0: e.a[0], y0: e.a[1], x1: e.b[0], y1: e.b[1], z0: fl.z0, z1: fl.z1, holes: [], n: e.n };
         if (hb > EPS) add({ ...base, face: e.face, tag: 'belowGradeWall', exposure: 'below-grade', area: e.len * hb * own,
-          formula: `${n2(e.len)} × ${n2(hb)}` + (own < 1 ? ` × ${r3(own)} (${n2(p.belowGrade.wallLength)} of ${n2(around)} m of garage wall is this building's)` : '') + (ha > EPS ? ' (below grade)' : ''), geom: { ...geom, z1: zg } });
+          formula: `${n2(e.len)} × ${n2(hb)}` + (own !== 1 ? ` × ${r3(own)} (${n2(p.belowGrade.wallLength)} ${own < 1 ? 'of' : 'm, against'} ${n2(around)} m ${ownNote})` : '') + (ha > EPS ? ' (below grade)' : ''), geom: { ...geom, z1: zg } });
         if (ha > EPS) add({ ...base, face: e.face, tag: 'wall', exposure: 'exposed', sub: 'basement above grade', area: e.len * ha * own,
-          formula: `${n2(e.len)} × ${n2(ha)}${own < 1 ? ` × ${r3(own)}` : ''} (basement wall above grade; no windows modelled)`, geom: { ...geom, z0: zg } });
+          formula: `${n2(e.len)} × ${n2(ha)}${own !== 1 ? ` × ${r3(own)}` : ''} (basement wall above grade; no windows modelled)`, geom: { ...geom, z0: zg } });
         continue;
       }
       const face = e.face, er = e.r;
@@ -231,7 +231,7 @@ const BFWalls = (() => {
   function claddingMix(p, floors, surfaces) {
     const W = p.wall, rows = (Array.isArray(W.faces) ? W.faces : []).map((r) => ({ face: r.face || null,
       storeys: r.floors == null || r.floors === '' ? null : storeysOf(r.floors),
-      share: r.share == null ? 1 : Math.min(1, Math.max(0, +r.share)), cladding: r.cladding, backup: r.backup || W.backup,
+      share: r.share == null ? 1 : Math.min(1, Math.max(0, +r.share)), cladding: r.cladding, backup: r.backup || (r.cladding === 'perforated' ? 'none' : W.backup),
       between: r.between == null || r.between === '' ? null : Math.min(1, Math.max(0, +r.between)) }));
     const raised = surfaces.filter((s) => s.tag === 'wall' && s.sub === 'basement above grade');
     if (!rows.length && !(raised.length && W.backup !== 'icf')) return null;
@@ -240,6 +240,7 @@ const BFWalls = (() => {
       const out = []; let left = 1;
       for (const r of rows) {
         if ((r.face && r.face !== s.face) || (r.storeys && (s.floorType === 'basement' || !r.storeys.has(storey[s.floor])))) continue;
+        if (r.cladding === 'perforated' && s.tag === 'parapet') continue;
         const share = Math.min(left, r.share);
         if (share > EPS) out.push({ cladding: r.cladding, backup: r.backup, share, between: r.between });
         left -= share;

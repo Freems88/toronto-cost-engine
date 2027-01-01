@@ -80,7 +80,7 @@
   },
   "belowGrade.wallLength": {
    "default": null,
-   "label": "Garage wall that is this building's own, where a garage is shared",
+   "label": "Garage wall as drawn, or the part that is this building's own where a garage is shared",
    "unit": "m"
   },
   "siteLayer": {
@@ -1107,6 +1107,41 @@
    "label": "Drawing only: a top storey whose end wall slopes in, m at its top: { \"L85\": { \"left\": 6.6 } }",
    "unit": ""
   },
+  "bridge.slab": {
+   "default": 0.2,
+   "label": "Enclosed bridge: thickness of its floor and roof slabs",
+   "unit": "m"
+  },
+  "bridge.floorBeam.width": {
+   "default": 0.4,
+   "label": "Enclosed bridge: edge beams at the floor, width",
+   "unit": "m"
+  },
+  "bridge.floorBeam.depth": {
+   "default": 0.8,
+   "label": "The same beams: depth under the slab",
+   "unit": "m"
+  },
+  "bridge.roofBeam.width": {
+   "default": 0.3,
+   "label": "Enclosed bridge: edge beams at the roof, width",
+   "unit": "m"
+  },
+  "bridge.roofBeam.depth": {
+   "default": 0.5,
+   "label": "The same beams: depth under the slab",
+   "unit": "m"
+  },
+  "bridge.column": {
+   "default": 0.5,
+   "label": "Enclosed bridge: side of a square column, its concrete",
+   "unit": "m"
+  },
+  "bridge.wall": {
+   "default": 0.2,
+   "label": "Enclosed bridge: thickness of its walls",
+   "unit": "m"
+  },
   "heritage.length": {
    "default": 0,
    "label": "Length along the ground (0 = none)",
@@ -1792,6 +1827,16 @@
    "default": 0,
    "label": "Dug material reused as backfill",
    "unit": "pct"
+  },
+  "foundation.spanFromGarage": {
+   "default": 1.5,
+   "label": "Ground floor past the garage: slab spans this far from its wall, then sits on the ground",
+   "unit": "m"
+  },
+  "foundation.stepSlope": {
+   "default": 0.7,
+   "label": "Footings beside a garage step down: steepest rise from its foot (v : h)",
+   "unit": "x"
   },
   "foundation.foundingDepth": {
    "default": null,
@@ -2722,7 +2767,7 @@
      "pct"
     ],
     "cladding": [
-     "Cladding",
+     "Cladding; perforated: a metal screen on a garage open to the air, with nothing behind it",
      [
       "mixed",
       "brick",
@@ -2733,6 +2778,7 @@
       "precast",
       "stucco",
       "fibreCement",
+      "perforated",
       "none",
       "kept"
      ]
@@ -2825,6 +2871,12 @@
     "length": [
      "Length",
      "m"
+    ],
+    "on": [
+     "court: the walls inside a notch (blank = the outer walls)",
+     [
+      "court"
+     ]
     ]
    }
   },
@@ -3068,6 +3120,35 @@
     ]
    }
   },
+  "belowGrade.rows": {
+   "about": "Where the garage is drawn, one row a level, with belowGrade.extent 'site'. Without rows it sits in the middle of the lot, the shoring offset in from every line. A level with no row follows the one above it, and must fit inside it. Two rows of one level are two pieces that stand apart. Ground floor past the garage is priced on the ground, with its own footings.",
+   "fields": {
+    "level": [
+     "Level below grade: 1 is the top one (blank = every level)",
+     "n"
+    ],
+    "left": [
+     "Left lot line to the outside of its wall (blank = the shoring offset)",
+     "m"
+    ],
+    "right": [
+     "Right lot line to its wall",
+     "m"
+    ],
+    "front": [
+     "Front lot line to its wall",
+     "m"
+    ],
+    "rear": [
+     "Rear lot line to its wall",
+     "m"
+    ],
+    "outline": [
+     "Or its outline, [[x, y], ...] in m from the left and front lot lines",
+     ""
+    ]
+   }
+  },
   "crown.screens": {
    "about": "Walls and screens past the roof, or past floors that step back, that finish the top or hide the plant, one row each. They are over the building's own walls and roofs.",
    "fields": {
@@ -3126,6 +3207,103 @@
     "thickness": [
      "Its thickness (blank = crown.wallThickness)",
      "m"
+    ]
+   }
+  },
+  "bridge.rows": {
+   "about": "Enclosed bridges outside, from this building to another, one row each, read off the drawings. Each part is priced under its own element and trade, at the building's own rates. Not in the floor area. Drawn where `at` and `to` say it stands. The engine adds none by itself.",
+   "fields": {
+    "name": [
+     "What it is",
+     ""
+    ],
+    "length": [
+     "Length, wall to wall",
+     "m"
+    ],
+    "width": [
+     "Width over its walls",
+     "m"
+    ],
+    "height": [
+     "Its floor to its roof (blank = 3)",
+     "m"
+    ],
+    "glass": [
+     "Glass, share of its two long sides",
+     "pct"
+    ],
+    "spandrel": [
+     "Spandrel panels, share of its two long sides; the rest is solid wall",
+     "pct"
+    ],
+    "band": [
+     "Clad band at the floor's edge, its height",
+     "m"
+    ],
+    "parapet": [
+     "Wall over the roof, its height",
+     "m"
+    ],
+    "columns": [
+     "Columns under it",
+     "n"
+    ],
+    "columnClear": [
+     "Ground to its underside",
+     "m"
+    ],
+    "columnFace": [
+     "Round one column's cladding",
+     "m"
+    ],
+    "cladding": [
+     "Solid walls, parapet and columns",
+     [
+      "brick",
+      "stone",
+      "porcelain",
+      "metalPanel",
+      "metalSiding",
+      "precast",
+      "fibreCement"
+     ]
+    ],
+    "bandCladding": [
+     "The band at the floor's edge (blank = the same)",
+     [
+      "brick",
+      "stone",
+      "porcelain",
+      "metalPanel",
+      "metalSiding",
+      "precast",
+      "fibreCement"
+     ]
+    ],
+    "doors": [
+     "Fire-rated door leaves at its ends",
+     "n"
+    ],
+    "joints": [
+     "Movement joints where it meets the buildings",
+     "n"
+    ],
+    "share": [
+     "The part of it that is this building's (blank = all)",
+     "pct"
+    ],
+    "at": [
+     "For drawing: where its centre line meets this building, [x, y] in m from the left and front lot lines",
+     ""
+    ],
+    "to": [
+     "For drawing: where it meets the other building, [x, y]",
+     ""
+    ],
+    "columnsAt": [
+     "For drawing: m from `at` to each pair of its columns, such as [9.4, 21.9]",
+     ""
     ]
    }
   },
@@ -3396,7 +3574,7 @@
   },
   "foundation": {
    "name": "Foundations & excavation",
-   "hint": "A column grid over the lowest plate sets interior and perimeter pads; a strip footing runs under the perimeter walls; without a basement, a frost wall and stub columns. Shored = vertical cut at the shoring line; unshored = workspace plus a battered slope (bigger dig, more backfill). On auto each side is shored only if it is a party wall or its yard is too narrow to slope. With a depth to shale, digging in it costs more, its sound face is held by bolts and shotcrete, and footings or caissons can stand on it. With the groundwater above the dig, the raft is checked against water uplift and anchored where the building over it is too light (indicative depths: contours.nestforge.ca). Placeholder sizes."
+   "hint": "A column grid over the lowest plate sets interior and perimeter pads; a strip footing runs under the perimeter walls; without a basement, a frost wall and stub columns. Shored = vertical cut at the shoring line; unshored = workspace plus a battered slope (bigger dig, more backfill). On auto each side is shored only if it is a party wall or its yard is too narrow to slope. With a depth to shale, digging in it costs more, its sound face is held by bolts and shotcrete, and footings or caissons can stand on it. Where the ground floor reaches past a garage, that part is a slab on the ground with its own footings and frost walls, stepped down beside the garage. With the groundwater above the dig, the raft is checked against water uplift and anchored where the building over it is too light (indicative depths: contours.nestforge.ca). Placeholder sizes."
   },
   "rules": {
    "name": "Planning & daylight limits",
@@ -3420,6 +3598,10 @@
   },
   "crown": {
    "name": "crown",
+   "hint": ""
+  },
+  "bridge": {
+   "name": "bridge",
    "hint": ""
   },
   "tgs": {

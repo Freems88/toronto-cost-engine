@@ -1,7 +1,7 @@
 
 const BFRoofs = (() => {
   const inNode = typeof module !== 'undefined' && typeof require === 'function';
-  const { ringArea, ringBbox, ringClipRect, ringAreaIn, slantPart, bbox, diffList, edgeRect, intervalsMinus, bandSplit, rArea, rInter, faceLine, ringInset, ringOf, plateAreaOf, clipConvex, diffConvex, ringsArea, edgeLine, edgeNormal, lineIn, segLine } = inNode ? require('../plan.js') : BFPlan;
+  const { ringArea, ringBbox, ringClipRect, ringRects, ringAreaIn, slantPart, bbox, diffList, edgeRect, intervalsMinus, bandSplit, rArea, rInter, faceLine, ringInset, ringOf, plateAreaOf, clipConvex, diffConvex, ringsArea, edgeLine, edgeNormal, lineIn, segLine } = inNode ? require('../plan.js') : BFPlan;
   const { mixFor, hasSuites } = inNode ? require('../uses.js') : BFUses;
   const { EPS, n2, overPlate, onPartyLine } = inNode ? require('./common.js') : BFCommon;
 
@@ -16,7 +16,7 @@ const BFRoofs = (() => {
     const T = fl.taper ? fl.edges : null;
     const plateF = T ? `(${n2(T[0].len)} + ${n2(T[1].len)}) ÷ 2 × ${n2(T[1].coord - T[0].coord)} (tapered: the street and rear walls, the depth)`
       : fl.cut ? `${n2(fl.rect.x1 - fl.rect.x0)} × ${n2(fl.rect.y1 - fl.rect.y0)} − ${fl.cut.corners.length} cut corners × ${n2(fl.cut.c)}² ÷ 2`
-      : fl.ring ? `garage outline ${n2(plateArea)} (the site less the ${n2(shoringOffset)} m shoring offset)`
+      : fl.ring ? `garage outline ${n2(plateArea)} (${fl.drawn ? 'as drawn' : `the site less the ${n2(shoringOffset)} m shoring offset`})`
       : fl.rects.map((x) => `${n2(x.x1 - x.x0)} × ${n2(x.y1 - x.y0)}`).join(' + ');
 
     const recessed = fl.balconies.filter((b) => b.type === 'recessed');
@@ -26,9 +26,19 @@ const BFRoofs = (() => {
     const asked = idx === 0 ? 0 : Math.max(0, +(ctx.p.structure.openToBelow || {})[fl.label] || 0), open = asked < whole - EPS ? asked : 0;
     if (asked > open) ctx.warnings.push(`${fl.label}: ${n2(asked)} m² open to below is the whole floor (${n2(whole)} m²) or more; left as built`);
     const plate = whole - open;
-    add({ ...base, tag: idx === 0 ? 'slabOnGrade' : 'floorSlab', area: plate, ...(idx === 0 && SL.onGarage ? { byGarage: true } : {}),
+    const under = fl.drawn && idx > 0 ? ctx.stack[idx - 1] : null, past = under && under.ring !== fl.ring ? plateArea - ringArea(under.ring) : 0;
+    if (past > EPS) {
+      const a = ringArea(under.ring), line = (ring) => ring.map((q, i) => { const b = ring[(i + 1) % ring.length]; return { x0: q[0], y0: q[1], x1: b[0], y1: b[1] }; });
+      add({ ...base, tag: 'floorSlab', area: a - open, formula: `${n2(a)} over ${under.label}${open ? ` − ${n2(open)} open to below` : ''}`, geom: { kind: 'h', z: fl.z0, rects: [], ring: under.ring, outline: line(under.ring) } });
+      add({ ...base, tag: 'slabOnGrade', area: past, formula: `${n2(plateArea)} garage outline as drawn − ${n2(a)} over ${under.label}`, geom: { kind: 'h', z: fl.z0, rects: [], ring: fl.ring, holes: [under.ring], outline: line(fl.ring) } });
+      return { plateArea, plateF, plate };
+    }
+    const off = fl.past ? Math.min(fl.past.area, plate) : 0;
+    if (off > EPS) add({ ...base, tag: 'slabOnGrade', area: off, formula: `${n2(off)} past the garage (more than ${n2(fl.past.span)} m from its wall)`,
+      geom: fl.past.rects ? { kind: 'h', z: fl.z0, rects: fl.past.rects, outline: fl.past.rects.flatMap((x) => ['street', 'rear', 'left', 'right'].map((f) => faceLine(x, f))) } : null });
+    add({ ...base, tag: idx === 0 ? 'slabOnGrade' : 'floorSlab', area: plate - off, ...(idx === 0 && SL.onGarage ? { byGarage: true } : {}),
       formula: plateF + (fl.bays.length ? ` + ${fl.bays.length} bays × ${n2(bay.area)}` : '') +
-        [...recSizes].map(([a, n]) => ` − ${n} recessed balconies × ${n2(a)}`).join('') + (open ? ` − ${n2(open)} open to below` : '') +
+        [...recSizes].map(([a, n]) => ` − ${n} recessed balconies × ${n2(a)}`).join('') + (open ? ` − ${n2(open)} open to below` : '') + (off > EPS ? ` − ${n2(off)} past the garage, on the ground` : '') +
         (idx === 0 && SL.onGarage ? ' (on the shared garage: the slab is the garage\'s slab at grade, priced in the Site column)' : ''),
       geom: fl.ring ? { kind: 'h', z: fl.z0, rects: [], ring: fl.ring, outline: fl.ring.map((a, i) => { const b = fl.ring[(i + 1) % fl.ring.length]; return { x0: a[0], y0: a[1], x1: b[0], y1: b[1] }; }) }
         : { kind: 'h', z: fl.z0, rects: fl.rects, ...(fl.rects.length > 1 ? { outline: fl.edges.map((e) => faceLine(e.r, e.face)) } : {}) } });
@@ -49,7 +59,7 @@ const BFRoofs = (() => {
       const holes = (cutUp ? [cutUp] : aRects.map((x) => ringClipRect(fl.ring, x))).filter((h) => h.length >= 3 && Math.abs(ringArea(h)) > EPS);
       if (dA > EPS) add({ ...base, tag: 'deck', sub: 'over basement', area: dA,
         formula: `${n2(plateArea)} garage outline − ${n2(under)} under ${aLabel}` + (onDeck > EPS ? ` − ${n2(onDeck)} under ${aLabel} bays` : ''),
-        geom: { kind: 'poly', z: fl.z1, ring: fl.ring, holes } });
+        geom: fl.drawn && !cutUp && ringRects(fl.ring) ? { kind: 'h', z: fl.z1, rects: diffList(ringRects(fl.ring), aRects) } : { kind: 'poly', z: fl.z1, ring: fl.ring, holes } });
       if (onTop && under > EPS) add({ ...base, tag: 'gradeSlab', structure: 'concrete', area: under, thickness: p.structure.gradeSlabThickness,
         volume: under * p.structure.gradeSlabThickness, formula: `${n2(under)} under ${aSlabNames(aboveSite)} × ${n2(p.structure.gradeSlabThickness)} m thick`, geom: null });
       return;

@@ -204,7 +204,7 @@ const BFPlan = (() => {
     return a / 2;
   }
   const ringCcw = (ring) => (ringArea(ring) < 0 ? ring.slice().reverse() : ring.slice());
-  const ringPerimeter = (ring) => ring.reduce((a, q, i) => { const r = ring[(i + 1) % ring.length]; return a + Math.hypot(r[0] - q[0], r[1] - q[1]); }, 0);
+  const ringPerimeter = (ring) => ringEdges(ring).reduce((a, e) => a + e.len, 0);
   const ringBbox = (ring) => ({ x0: Math.min(...ring.map((q) => q[0])), x1: Math.max(...ring.map((q) => q[0])),
     y0: Math.min(...ring.map((q) => q[1])), y1: Math.max(...ring.map((q) => q[1])) });
   const faceOfNormal = ([nx, ny]) => (Math.abs(ny) >= Math.abs(nx) ? (ny < 0 ? 'street' : 'rear') : (nx < 0 ? 'left' : 'right'));
@@ -226,12 +226,55 @@ const BFPlan = (() => {
     }
     return r;
   }
+  const seamAt = (ring, i) => { const a = ring[i], b = ring[(i + 1) % ring.length];
+    return ring.findIndex((c, j) => { const d = ring[(j + 1) % ring.length]; return j !== i && c[0] === b[0] && c[1] === b[1] && d[0] === a[0] && d[1] === a[1]; }); };
   function ringEdges(ring) {
     return ring.map((a, i) => {
       const b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
       const n = len > EPS ? [dy / len, -dx / len] : [0, 0];
       return { a, b, len, n, face: faceOfNormal(n) };
+    }).filter((e, i) => seamAt(ring, i) < 0);
+  }
+  function joinRings(rings) {
+    return rings.slice(1).reduce((A, B) => {
+      let best = null;
+      A.forEach((a, i) => B.forEach((b, j) => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (!best || d < best.d) best = { d, i, j }; }));
+      return [...A.slice(0, best.i + 1), ...B.slice(best.j), ...B.slice(0, best.j + 1), ...A.slice(best.i)];
+    }, rings[0]);
+  }
+  function ringPieces(ring) {
+    for (let i = 0; i < ring.length; i++) {
+      const j = seamAt(ring, i);
+      if (j > i) return [...ringPieces(ring.slice(i + 1, j)), ...ringPieces([...ring.slice(0, i), ...ring.slice(j + 1)])];
+    }
+    return [ring];
+  }
+  function ringRects(ring) {
+    if (ringEdges(ring).some((e) => Math.abs(e.n[0]) > 1e-6 && Math.abs(e.n[1]) > 1e-6)) return null;
+    const cuts = (k) => [...new Set(ring.map((q) => +q[k].toFixed(6)))].sort((a, b) => a - b), xs = cuts(0), ys = cuts(1), out = [];
+    for (let j = 1; j < ys.length; j++) for (let i = 1, last = null; i < xs.length; i++) {
+      if (!inRing(ring, (xs[i - 1] + xs[i]) / 2, (ys[j - 1] + ys[j]) / 2)) { last = null; continue; }
+      if (last) last.x1 = xs[i]; else out.push(last = { x0: xs[i - 1], x1: xs[i], y0: ys[j - 1], y1: ys[j] });
+    }
+    return out;
+  }
+  function segPastRings(a, b, rings) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], ts = [0, 1], at = (t) => [a[0] + dx * t, a[1] + dy * t];
+    for (const r of rings) r.forEach((c, i) => {
+      const d = r[(i + 1) % r.length], ex = d[0] - c[0], ey = d[1] - c[1], den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-12) return;
+      const t = ((c[0] - a[0]) * ey - (c[1] - a[1]) * ex) / den, u = ((c[0] - a[0]) * dy - (c[1] - a[1]) * dx) / den;
+      if (t > 0 && t < 1 && u > -1e-9 && u < 1 + 1e-9) ts.push(t);
     });
+    ts.sort((u, v) => u - v);
+    const out = [];
+    for (let i = 1; i < ts.length; i++) {
+      const [x, y] = at((ts[i - 1] + ts[i]) / 2);
+      if (ts[i] - ts[i - 1] < 1e-9 || rings.some((r) => inRing(r, x, y) || distToRing(r, x, y) < 1e-6)) continue;
+      const last = out[out.length - 1];
+      if (last && Math.abs(last[1] - ts[i - 1]) < 1e-9) last[1] = ts[i]; else out.push([ts[i - 1], ts[i]]);
+    }
+    return out.map(([u, v]) => [at(u), at(v)]);
   }
   function ringInset(ring, d) {
     const r = ringCcw(ring);
@@ -384,7 +427,7 @@ const BFPlan = (() => {
   }
   const rectRing = (r) => [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]];
 
-  return { ringArea, ringCcw, ringPerimeter, ringBbox, faceOfNormal, ringClean, ringEdges, ringInset, ringClipRect, disjoint, ringAreaIn, taperPlate, cornersAt, cutPlate, ringOf, plateAreaOf, clipConvex, diffConvex, ringsArea, edgeLine, edgeNormal, lineIn, slantPart, inRing, distToRing, segOutside, rectRing,
+  return { ringArea, ringCcw, ringPerimeter, ringBbox, faceOfNormal, ringClean, ringEdges, joinRings, ringPieces, ringRects, segPastRings, ringInset, ringClipRect, disjoint, ringAreaIn, taperPlate, cornersAt, cutPlate, ringOf, plateAreaOf, clipConvex, diffConvex, ringsArea, edgeLine, edgeNormal, lineIn, slantPart, inRing, distToRing, segOutside, rectRing,
     bbox, diffList, edgeRect, intervalsMinus, plateEdges, inPlate, plateCorners, bandSplit, rArea, rInter, rDiff, rGrow, splitBand, faceLine, segLine, faceLen, faceCoord, bayGeom, bayBox, recessBox, FACE_N, FACE_T, facePt, offs, seg, bayPoly, outward, planSegments, windowLayout, windowQuantities, FACES };
 })();
 

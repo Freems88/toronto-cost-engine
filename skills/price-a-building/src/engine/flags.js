@@ -14,8 +14,8 @@ const BFFlags = (() => {
     if (outA > 0.01 && siteFrom === 'parcel') flags.push(`The ground floor overhangs the parcel outline by ${n2(outA)} m² (the lot is a rectangle fitted to the parcel): check the setbacks on that side.`);
     else if (outA > 0.01) warnings.push(`The ground floor stands ${n2(outA)} m² outside the site outline: move it in (setbacks) or check the outline.`);
     const onG = !garageRing ? fp : cut ? ringsArea([clipConvex(garageRing, cut)]) : ringAreaIn(garageRing, groundRects);
-    if (garageRing && fp - onG > 0.01) flags.push(`Garage on the site: ${n2(fp - onG)} m² of the ground floor is outside the garage outline (the building stands within the ${n2(shoringOffset)} m shoring offset of the property line). ` +
-      'The garage wall is inside the building there, so the walls above it need a transfer, not priced. Check the offset or the setbacks.');
+    if (garageRing && fp - onG > 0.01) flags.push(`Garage on the site: ${n2(fp - onG)} m² of the ground floor is outside the garage outline (${(p.belowGrade.rows || []).length ? 'the garage is smaller than it, as drawn' : `the building stands within the ${n2(shoringOffset)} m shoring offset of the property line`}). ` +
+      (ground && ground.past ? `${n2(ground.past.area)} m² of it is priced on the ground, with footings and frost walls of its own ⚑. The garage wall is inside the building there; any transfer of the walls above is not priced.` : 'The slab spans that strip to the garage wall ⚑, and any transfer of the walls above is not priced. Check the offset or the setbacks.'));
     if (garageRing && p.foundation.excavation === 'unshored') flags.push('Garage on the site: the dig is at the property line less the shoring offset, so it is priced shored all round (the excavation input "unshored" does not apply).');
   }
 

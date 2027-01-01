@@ -253,7 +253,18 @@ A below-grade garage usually takes as much of the site as it can. "The site" run
 | --- | --- | --- | --- |
 | `belowGrade.extent` | Basement follows | `building` The building (basement under its own outline); `site` The site (garage to the property line, less the offset) | `building` |
 | `belowGrade.shoringOffset` | Shoring offset (property line to the outside face of the basement wall) | m | `0.6` |
-| `belowGrade.wallLength` | Garage wall that is this building's own, where a garage is shared | m | blank |
+| `belowGrade.wallLength` | Garage wall as drawn, or the part that is this building's own where a garage is shared | m | blank |
+
+**`belowGrade.rows`**: Where the garage is drawn, one row a level, with belowGrade.extent 'site'. Without rows it sits in the middle of the lot, the shoring offset in from every line. A level with no row follows the one above it, and must fit inside it. Two rows of one level are two pieces that stand apart. Ground floor past the garage is priced on the ground, with its own footings.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `level` | Level below grade: 1 is the top one (blank = every level) | count |
+| `left` | Left lot line to the outside of its wall (blank = the shoring offset) | m |
+| `right` | Right lot line to its wall | m |
+| `front` | Front lot line to its wall | m |
+| `rear` | Rear lot line to its wall | m |
+| `outline` | Or its outline, [[x, y], ...] in m from the left and front lot lines | text |
 
 ## Uses on each floor (`useMix`)
 
@@ -354,7 +365,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `face` | Face (blank = every face) | `street`; `rear`; `left`; `right` |
 | `floors` | Storeys, such as "2-8" (blank = every storey) | text |
 | `share` | Share of that wall (blank = all) | share, 0 to 1 |
-| `cladding` | Cladding | `mixed`; `brick`; `stone`; `porcelain`; `metalPanel`; `metalSiding`; `precast`; `stucco`; `fibreCement`; `none`; `kept` |
+| `cladding` | Cladding; perforated: a metal screen on a garage open to the air, with nothing behind it | `mixed`; `brick`; `stone`; `porcelain`; `metalPanel`; `metalSiding`; `precast`; `stucco`; `fibreCement`; `perforated`; `none`; `kept` |
 | `backup` | Backup wall | `steelStud`; `block`; `woodStud`; `clt`; `none`; `icf` |
 | `between` | Beside window wall: share of the solid part that is this cladding, the rest the system's panels (blank = the building's claddedShare) | share, 0 to 1 |
 
@@ -374,6 +385,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `as` | open: the floor runs on. theirs: the wall is the other building's. own: a blank wall of its own | `open`; `theirs`; `own` |
 | `at` | Start along the wall | m |
 | `length` | Length | m |
+| `on` | court: the walls inside a notch (blank = the outer walls) | `court` |
 
 **`wall.fins`**: Metal fins on the outside walls, one row a kind. They are over the walls, whose own areas and cost don't move. The engine adds none by itself.
 
@@ -745,7 +757,7 @@ Rarely changed, by name and default: `tall.tallFrom` (200), `tall.tallBand` (30)
 
 ## Foundations & excavation (`foundation`)
 
-A column grid over the lowest plate sets interior and perimeter pads; a strip footing runs under the perimeter walls; without a basement, a frost wall and stub columns. Shored = vertical cut at the shoring line; unshored = workspace plus a battered slope (bigger dig, more backfill). On auto each side is shored only if it is a party wall or its yard is too narrow to slope. With a depth to shale, digging in it costs more, its sound face is held by bolts and shotcrete, and footings or caissons can stand on it. With the groundwater above the dig, the raft is checked against water uplift and anchored where the building over it is too light (indicative depths: contours.nestforge.ca). Placeholder sizes.
+A column grid over the lowest plate sets interior and perimeter pads; a strip footing runs under the perimeter walls; without a basement, a frost wall and stub columns. Shored = vertical cut at the shoring line; unshored = workspace plus a battered slope (bigger dig, more backfill). On auto each side is shored only if it is a party wall or its yard is too narrow to slope. With a depth to shale, digging in it costs more, its sound face is held by bolts and shotcrete, and footings or caissons can stand on it. Where the ground floor reaches past a garage, that part is a slab on the ground with its own footings and frost walls, stepped down beside the garage. With the groundwater above the dig, the raft is checked against water uplift and anchored where the building over it is too light (indicative depths: contours.nestforge.ca). Placeholder sizes.
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
@@ -763,6 +775,8 @@ A column grid over the lowest plate sets interior and perimeter pads; a strip fo
 | `foundation.stubSize` | Stub column size | m | `0.4` |
 | `foundation.subbase` | Granular sub-base | m | `0.3` |
 | `foundation.backfillReuse` | Dug material reused as backfill | share, 0 to 1 | `0` |
+| `foundation.spanFromGarage` | Ground floor past the garage: slab spans this far from its wall, then sits on the ground | m | `1.5` |
+| `foundation.stepSlope` | Footings beside a garage step down: steepest rise from its foot (v : h) | number | `0.7` |
 | `foundation.foundingDepth` | Founding depth, no basement (blank = frost depth) | m | blank |
 | `foundation.bearingPressure` | Allowable bearing (kPa) | number | `300` |
 | `foundation.floorLoad` | Load per m² of concrete floor (kPa) | number | `12` |
@@ -863,6 +877,42 @@ Rarely changed, by name and default: `building.side` (left).
 | `steel` | Steel behind it, kg per m² (blank = crown.steel) | number |
 | `backupArea` | Concrete wall behind it, where not the same area | m² |
 | `thickness` | Its thickness (blank = crown.wallThickness) | m |
+
+## bridge (`bridge`)
+
+| Input | What it is | Unit or choices | Default |
+| --- | --- | --- | --- |
+| `bridge.slab` | Enclosed bridge: thickness of its floor and roof slabs | m | `0.2` |
+| `bridge.floorBeam.width` | Enclosed bridge: edge beams at the floor, width | m | `0.4` |
+| `bridge.floorBeam.depth` | The same beams: depth under the slab | m | `0.8` |
+| `bridge.roofBeam.width` | Enclosed bridge: edge beams at the roof, width | m | `0.3` |
+| `bridge.roofBeam.depth` | The same beams: depth under the slab | m | `0.5` |
+| `bridge.column` | Enclosed bridge: side of a square column, its concrete | m | `0.5` |
+| `bridge.wall` | Enclosed bridge: thickness of its walls | m | `0.2` |
+
+**`bridge.rows`**: Enclosed bridges outside, from this building to another, one row each, read off the drawings. Each part is priced under its own element and trade, at the building's own rates. Not in the floor area. Drawn where `at` and `to` say it stands. The engine adds none by itself.
+
+| Field | What it is | Unit or choices |
+| --- | --- | --- |
+| `name` | What it is | text |
+| `length` | Length, wall to wall | m |
+| `width` | Width over its walls | m |
+| `height` | Its floor to its roof (blank = 3) | m |
+| `glass` | Glass, share of its two long sides | share, 0 to 1 |
+| `spandrel` | Spandrel panels, share of its two long sides; the rest is solid wall | share, 0 to 1 |
+| `band` | Clad band at the floor's edge, its height | m |
+| `parapet` | Wall over the roof, its height | m |
+| `columns` | Columns under it | count |
+| `columnClear` | Ground to its underside | m |
+| `columnFace` | Round one column's cladding | m |
+| `cladding` | Solid walls, parapet and columns | `brick`; `stone`; `porcelain`; `metalPanel`; `metalSiding`; `precast`; `fibreCement` |
+| `bandCladding` | The band at the floor's edge (blank = the same) | `brick`; `stone`; `porcelain`; `metalPanel`; `metalSiding`; `precast`; `fibreCement` |
+| `doors` | Fire-rated door leaves at its ends | count |
+| `joints` | Movement joints where it meets the buildings | count |
+| `share` | The part of it that is this building's (blank = all) | share, 0 to 1 |
+| `at` | For drawing: where its centre line meets this building, [x, y] in m from the left and front lot lines | text |
+| `to` | For drawing: where it meets the other building, [x, y] | text |
+| `columnsAt` | For drawing: m from `at` to each pair of its columns, such as [9.4, 21.9] | text |
 
 ## tgs (`tgs`)
 

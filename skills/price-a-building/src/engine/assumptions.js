@@ -3,7 +3,7 @@ const BFAssumptions = (() => {
   const inNode = typeof module !== 'undefined' && typeof require === 'function';
   const { EPS, n2, fmt0, onPartyLine, systemOf } = inNode ? require('./common.js') : BFCommon;
 
-  function list({ p, crown, fins, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor,
+  function list({ p, bridge, crown, fins, DEFAULTS, stack, surfaces, above, suites, quantities, services, mob, chute, egress, T, wetFloor,
     porchCanopyAssumed, posts = [], balconyDropped, measuredBlvd, bylawNote, parcelOut, SL, MT, P1, roof }) {
     const PC = p.site.parcel, OB = (p.spatialSeparation || {}).openings;
     const S0 = p.structure;
@@ -37,6 +37,7 @@ const BFAssumptions = (() => {
       ...(+p.partitions.coreWallLength > 0 ? [] : [['partitions.stairWidth', `Core wall lengths from a ${p.partitions.stairWidth} m wide stair and square elevator shafts`, DEFAULTS.partitions.stairWidth]]),
     ].filter(([k, , def]) => { const [g, f] = k.split('.'); return p[g][f] === def; }).map(([, text]) => text);
     if (posts.length) assumptions.push(`Columns under floors that reach 3.5 m or more past the floor below ⚑: ${posts.length} in concrete, at most ${n2(p.foundation.columnGrid)} m apart, sized as the columns on that storey, priced with the columns above grade`);
+    if (quantities.pastGarageArea > EPS) assumptions.push(`Ground floor past the garage ⚑: ${n2(quantities.pastGarageArea)} m² of slab on grade with ${n2(quantities.pastGarageFootings)} m of frost wall and footing and ${quantities.pastGaragePads} pads, at frost depth or stepped down beside the garage (${n2(quantities.pastGarageStepped)} m of the wall) to stay below a line rising ${p.foundation.stepSlope} m a metre from the foot of its wall; within ${n2(p.foundation.spanFromGarage)} m of the garage wall the slab spans to it`);
     const drawnCols = (p.structure.openColumns || []).reduce((a, r) => a + +r.count, 0);
     if (drawnCols) assumptions.push(`Columns standing outside, as entered ⚑: ${drawnCols} in concrete, priced with the columns above grade`);
     if (quantities.soffitEdgeLength > EPS) assumptions.push(`Soffit edge faces under overhangs: ${n2(quantities.soffitEdgeLength)} m, ${p.heights.soffitEdge} m deep ⚑, framed, insulated and clad, on a light steel frame for wind loading (placeholder rates ⚑). The structure that carries a cantilever (beams, a thicker slab) is not priced`);
@@ -79,6 +80,7 @@ const BFAssumptions = (() => {
     }
     if (quantities.crashWallConcrete > EPS) assumptions.push(`Railway crash wall ⚑: ${n2(quantities.crashWallArea)} m² of wall ${n2(p.crashWall.thickness)} m thick, ${n2(quantities.crashWallConcrete)} m³ of concrete over the basement wall it replaces; reinforced like the building's other walls (a draft: the real steel is an engineer's)`);
     for (const r of (fins && fins.rows) || []) if (r.area > EPS) assumptions.push(`${r.name} ⚑: ${n2(r.length)} m of metal fins, ${n2(r.depth)} m deep, at a draft rate a metre that rises with the depth`);
+    for (const r of (bridge && bridge.rows) || []) assumptions.push(`${r.name} ⚑: an enclosed bridge outside, ${n2(r.length)} × ${n2(r.width)} m on ${n2(r.columns)} columns${r.share < 1 ? `, ${n2(r.share * 100)}% of it this building's` : ''}. Not in the floor area. Its concrete frame, a slab on two edge beams at the floor and the roof, is a draft (the real one is an engineer's), and nothing is added under its columns`);
     for (const r of (crown && crown.screens) || []) if (r.area > EPS || r.concrete > EPS) assumptions.push(`${r.name} ⚑: ${n2(r.area)} m² ${r.skin === 'louvre' ? 'of louvres' : r.skin === 'none' ? 'of wall' : 'of curtain wall'} past the top of ${r.above}${
       r.backup === 'concrete' ? `, on ${n2(r.wallArea)} m² of concrete wall ${n2(r.thickness)} m thick` : r.backup === 'steel' ? `, on ${n2(r.steel / 1000)} tonnes of steel at ${n2(r.steel / (r.area || 1))} kg a m² (a draft: the real frame is an engineer's)` : ''}`);
     if (quantities.beamForms > EPS) assumptions.push(`Concrete beams as entered ⚑: ${n2(quantities.beamForms)} m² of forms and ${n2(quantities.beamConcrete)} m³ of concrete, reinforced like the building's other concrete`);

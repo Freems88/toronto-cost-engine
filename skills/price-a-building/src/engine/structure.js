@@ -5,7 +5,7 @@ const BFStructure = (() => {
   const { foundations, none: noFoundations } = inNode ? require('../foundations.js') : BFFoundations;
   const { EPS, n2, onPartyLine, systemOf, walledAbove } = inNode ? require('./common.js') : BFCommon;
 
-  function substructure({ p, floors, SL, aboveSite, siteRing, siteFrom, garageRing, shoringOffset }) {
+  function substructure({ p, floors, SL, aboveSite, siteRing, siteFrom, garageRing, shoringOffset, ownWall }) {
     const sysFloor = systemOf(p.structure).floor;
     const inSystem = (f) => p.structure.aboveGrade !== 'concrete' && f.storey >= p.structure.timberFromStorey;
     const kpaOf = (f) => (!inSystem(f) ? p.foundation.floorLoad : sysFloor === 'timber' ? p.foundation.timberFloorLoad
@@ -14,17 +14,17 @@ const BFStructure = (() => {
     const aboveLoad = aboveSite.reduce((a, b) => a + (b.load || 0), 0);
     const fnd = SL.onGarage ? noFoundations('On the shared garage: no foundations or dig of its own (the Site column\'s)', 0)
       : !floors.length ? noFoundations('No garage: no foundations in the Site column', 1)
-        : foundations(p, floors[0], floors.find((f) => f.type !== 'basement'), fndLoad + aboveLoad, {
+        : foundations(p, { ...floors[0], ownWall }, floors.find((f) => f.type !== 'basement'), fndLoad + aboveLoad, {
           floorLoads: [...floors.map((f) => ({ rects: f.rects || [f.rect], ...(f.ring ? { ring: f.ring } : {}), kpa: kpaOf(f) })),
             ...aboveSite.map((b) => { const A = b.rects.reduce((a, x) => a + rArea(x), 0); return { rects: b.rects, kpa: A > EPS ? (b.load || 0) / A : 0 }; })],
           tall: floors.filter((f) => f.type !== 'basement').length > (p.rules.tallFromStoreys || Infinity) || aboveSite.some((b) => b.tall),
-          levels: floors.filter((f) => f.type === 'basement').map((f) => ({ z0: f.z0, h: f.height })),
+          levels: floors.filter((f) => f.type === 'basement').map((f) => ({ z0: f.z0, h: f.height, ring: f.ring })),
         });
     if (aboveLoad > 0) fnd.working.push(`Load from the buildings on the garage: ${aboveSite.map((b) => `${b.id} ${n2(b.load || 0)} kN`).join(' + ')} = ${n2(aboveLoad)} kN, each over its own footprint`);
     if (garageRing) fnd.working.unshift(`Garage outline: the site (${siteFrom === 'parcel' ? 'the picked parcel' : siteFrom === 'outline' ? 'outline as entered' : 'the lot'}, ${n2(ringArea(siteRing))} m², ${n2(ringPerimeter(siteRing))} m round) ` +
-      `less the ${n2(shoringOffset)} m shoring offset, property line to the outside face of the basement wall (typically 0.6 to 0.9 m)` +
-      `${['left', 'right'].some((sd) => p.sides[sd] === 'party') ? `, none on the party side${p.sides.left === 'party' && p.sides.right === 'party' ? 's' : ''} (the garage to the property line)` : ''}` +
-      ` = ${n2(ringArea(garageRing))} m², ${n2(ringPerimeter(garageRing))} m round; ${p.belowGrade.wallLength != null ? `${n2(p.belowGrade.wallLength)} m of its wall and shoring is this building's, the rest opening into its neighbours' garages or theirs` : 'shored all round'}`);
+      (Array.isArray(p.belowGrade.rows) && p.belowGrade.rows.length ? 'with the garage where it is drawn on it' : `less the ${n2(shoringOffset)} m shoring offset, property line to the outside face of the basement wall (typically 0.6 to 0.9 m)` +
+      `${['left', 'right'].some((sd) => p.sides[sd] === 'party') ? `, none on the party side${p.sides.left === 'party' && p.sides.right === 'party' ? 's' : ''} (the garage to the property line)` : ''}`) +
+      ` = ${n2(ringArea(garageRing))} m², ${n2(ringPerimeter(garageRing))} m round; ${p.belowGrade.wallLength != null ? `${n2(p.belowGrade.wallLength)} m of its wall and shoring is ${p.belowGrade.wallLength > ringPerimeter(garageRing) ? 'drawn, more than the outline entered' : 'this building\'s, the rest opening into its neighbours\' garages or theirs'}` : 'shored all round'}`);
     return { fndLoad, fnd };
   }
 
