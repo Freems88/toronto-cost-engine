@@ -36,11 +36,37 @@ const BFEgress = (() => {
       return { area: len * E.corridorWidth, length: len,
         note: `corridor ${longs.length > 1 ? `(${longs.map(n2).join(' + ')})` : n2(long)} × ${E.corridorLengthFactor} × ${n2(E.corridorWidth)} wide` };
     }
-    const depthOf = (f) => {
+    const stripDepth = (rects) => rects.reduce((a, r) => a + rArea(r) * wingDepth(r), 0) / rects.reduce((a, r) => a + rArea(r), 0);
+    function wingsDepth(rects) {
+      const cuts = (k) => rects.flatMap((r) => [r[k + '0'], r[k + '1']]).sort((a, b) => a - b).filter((v, i, all) => !i || v - all[i - 1] > EPS);
+      const X = cuts('x'), Y = cuts('y'), nx = X.length - 1, ny = Y.length - 1;
+      const inside = Array.from({ length: ny }, (_, j) => Array.from({ length: nx }, (_, i) => {
+        const x = (X[i] + X[i + 1]) / 2, y = (Y[j] + Y[j + 1]) / 2;
+        return rects.some((r) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1);
+      }));
+      const deepest = inside.map((row) => row.map(() => 0));
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        for (let k = j, end = nx; k < ny; k++) {
+          let e = i;
+          while (e < end && inside[k][e]) e++;
+          end = e;
+          if (end === i) break;
+          for (let q = i; q < end; q++) {
+            const d = wingDepth({ x0: X[i], x1: X[q + 1], y0: Y[j], y1: Y[k + 1] });
+            for (let row = j; row <= k; row++) for (let col = i; col <= q; col++) deepest[row][col] = Math.max(deepest[row][col], d);
+          }
+        }
+      }
+      let area = 0, sum = 0;
+      inside.forEach((row, j) => row.forEach((on, i) => { if (on) { const a = (X[i + 1] - X[i]) * (Y[j + 1] - Y[j]); area += a; sum += a * deepest[j][i]; } }));
+      return sum / area;
+    }
+    const plainDepth = (f) => {
       if (f.cut) return wingDepth(f.rect) * plateAreaOf(f) / rArea(f.rect);
-      const ws = f.rects.map((r) => ({ a: rArea(r), d: wingDepth(r) }));
-      return ws.length === 1 ? ws[0].d : ws.reduce((a, w) => a + w.a * w.d, 0) / ws.reduce((a, w) => a + w.a, 0);
+      if (f.rects.length === 1) return wingDepth(f.rects[0]);
+      return f.rects.some((r) => r.taper) ? stripDepth(f.rects) : Math.max(stripDepth(f.rects), wingsDepth(f.rects));
     };
+    const depthOf = (f) => Math.min(plainDepth(f), p.rules.maxSuiteDepth || Infinity);
     return { E, TH, suiteFloor, egress, partyAt, wingDepth, depthOf, circulationFor };
   }
 
