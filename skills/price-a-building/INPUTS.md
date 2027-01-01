@@ -358,7 +358,7 @@ GEA and the areas by use are to the outside face, so wall thickness stays inside
 | `wall.frameDepth` | Window frame depth | m | `0.1` |
 | `wall.cladding` | Cladding material | `mixed` Mixed / not chosen (generic allowance); `fibreCement` Fibre cement panel; `metalPanel` Metal panel; `metalSiding` Metal siding; `brick` Brick veneer; `stone` Stone veneer; `porcelain` Porcelain panel; `precast` Architectural precast; `stucco` Stucco / EIFS; `none` None (exposed block) | `mixed` |
 | `wall.backup` | Backup wall | `steelStud` Steel stud; `block` Concrete block; `woodStud` Wood stud; `clt` CLT panel (mass timber); `none` None (insulated precast carries it); `icf` ICF (set by an ICF structure) | `steelStud` |
-| `wall.precastFace` | Face of the precast panels, for the whole building: plain; thin real brick cast in, red (brick), dark or light; or brickPattern, concrete cast to a brick pattern and stained | `plain`; `brick`; `brickDark`; `brickLight`; `brickPattern` | `plain` |
+| `wall.precastFace` | Face of the precast panels, for the whole building: plain; thin real brick cast in, red (brick), dark or light; brickPattern, concrete cast to a brick pattern and stained; or relief, panels shaped in deep relief with coloured tile set in | `plain`; `brick`; `brickDark`; `brickLight`; `brickPattern`; `relief` | `plain` |
 
 **`wall.faces`**: Walls that differ from the building's main cladding. Applied in order, each a share of the whole wall there.
 

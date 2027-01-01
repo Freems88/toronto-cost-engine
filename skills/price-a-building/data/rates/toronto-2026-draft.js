@@ -1932,6 +1932,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "B2012.relief": {
+   "rate": 200,
+   "low": 80,
+   "high": 400,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "B2012.brickpattern": {
    "rate": 80,
    "low": 40,
@@ -2132,6 +2140,14 @@ const RATE_SET = {
    "rate": 150,
    "low": 100,
    "high": 250,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "B2010.relief": {
+   "rate": 200,
+   "low": 80,
+   "high": 400,
    "unit": "m2",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
