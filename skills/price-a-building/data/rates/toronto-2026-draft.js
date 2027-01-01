@@ -1266,6 +1266,9 @@ const RATE_SET = {
     "A20.form": {
      "fixed": 154
     },
+    "A20g.form": {
+     "fixed": 154
+    },
     "B1010cw.form": {
      "fixed": 154
     },
@@ -2485,6 +2488,14 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "C1010m.item": {
+   "rate": 220,
+   "low": 160,
+   "high": 300,
+   "unit": "m2",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "paint": {
    "name": "Paint",
    "rate": 5.7,
@@ -2947,8 +2958,8 @@ const RATE_SET = {
    "source": "Our working rate, indicative"
   },
   "A2010s.item": {
-   "rate": 850,
-   "low": 650,
+   "rate": 800,
+   "low": 610,
    "high": 850,
    "unit": "m2",
    "status": "sme",
@@ -2962,11 +2973,43 @@ const RATE_SET = {
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
+  "A2010sp.item": {
+   "rate": 700,
+   "low": 400,
+   "high": 1200,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
   "A2010bd.item": {
-   "rate": 2.5,
+   "rate": 2,
    "low": 1,
-   "high": 5,
+   "high": 4,
    "unit": "m3·m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "A2010h.item": {
+   "rate": 15,
+   "low": 8,
+   "high": 30,
+   "unit": "m3",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "A2010ts.item": {
+   "rate": 2000,
+   "low": 1000,
+   "high": 4000,
+   "unit": "m",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "A2010l.item": {
+   "rate": 6,
+   "low": 3,
+   "high": 12,
+   "unit": "m2·%",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },

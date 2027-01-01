@@ -16,15 +16,21 @@ for (const k of ['deepShoring', 'deepDig', 'deepWallConcrete', 'drawdownVolume']
 const r4 = run(4), q = r4.quantities, c = cost(r4);
 near(q.deepShoring, 1404.5, '100 m × 14.045'); near(q.deepDig, 8427, '600 m² × 14.045');
 near(q.deepWallConcrete, 12.5, 'the wall ends at 12 m: 100 × 0.01 × 5² ÷ 2'); near(q.drawdownVolume, 4380, '600 × (12.3 − 5)');
-near(el(c, 'A2010sd').cost, 112360, '× $80'); near(el(c, 'A2010bd').cost, 21067.5, '× $2.50'); near(el(c, 'A2010w').cost, 78840, '× $18');
+near(el(c, 'A2010sd').cost, 112360, '× $80'); near(el(c, 'A2010bd').cost, 16854, '× $2'); near(el(c, 'A2010w').cost, 78840, '× $18');
 near(el(c, 'A20').components.find((x) => x.id === 'place').qty, 372.5, 'wall concrete: 1,200 m² × 0.3 + 12.5');
 ok(r4.assumptions.some((a) => /^Below 7 m, each metre/.test(a)) && r4.assumptions.some((a) => /^Water taken at 5 m/.test(a)), 'both listed as assumptions');
+
+near(q.liftedDig, 2880, 'below the ramp'); near(q.pitStairs, 18.6, 'stairs'); near(q.pitLabour, 7200, '600 × (2 + 4 + 6)');
+near(el(c, 'A2010h').cost, 43200, '× $15'); near(el(c, 'A2010ts').cost, 37200, '× $2,000'); near(el(c, 'A2010l').cost, 43200, '× $6');
+ok(one.liftedDig === 0 && one.pitLabour === 0, 'one level: a ramp does'); near(one.pitStairs, 0.6, 'and hardly any stair');
+ok(run(4, {}, { site: { frontage: 50, depth: 60 } }).quantities.liftedDig === 0, 'a large hole: the ramp reaches 16.5 m');
 
 near(run(4, { groundwaterDepth: 9 }).quantities.drawdownVolume, 1980, '600 × (12.3 − 9)');
 near(run(4, { type: 'raft' }).quantities.drawdownVolume, 4920, '600 × (12.3 + 0.9 − 5)');
 ok(run(4, { type: null, bearingPressure: 3000, tallBearingPressure: 3000 }).quantities.foundationType === 'pads', 'water taken at 5 m: still pads');
 
 const s = run(4, { shaleDepth: 8 }).quantities; near(s.deepShoring, 200, 'to sound shale only'); near(s.deepDig, 8427, 'the whole dig');
+near(s.shalePileLength, 66.667, 'piles 2 m on into it, 3 m apart: 100 ÷ 3 × 2'); ok(q.shalePileLength === 0, 'none in soil');
 
 const slope = run(4, { excavation: 'unshored' }, { site: { frontage: 60, depth: 70 }, setbacks: { front: 20, rear: 20, left: 20, right: 20 } }).quantities;
 near(slope.deepDig, 12153.33, 'sloped'); ok(slope.deepShoring === 0, 'no shoring, none added');

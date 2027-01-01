@@ -53,6 +53,7 @@ const RATE_INCLUDES = (() => {
     "C1010.studs": ["Steel studs and track, with backing and door framing", "Drywall, insulation (C1010.batt), paint", "m² of wall, one side, doors not taken out", "draft"],
     "C1010c.block": ["Concrete block, mortar, grout, reinforcing, lintels, scaffold", "Paint, drywall, elevator rail supports", "m² of wall, one side", "draft"],
     "C1010d.item": ["Double studs, insulation, drywall both sides, taped, fire and sound rated", "Paint, firestopping at the outside wall (B2010vf)", "m² of wall, one side", "draft"],
+    "C1010m.item": ["Concrete block, mortar, some reinforcing, lintels, ties and fire seal at the slab above, scaffold", "Paint, doors, grouting every core", "m² of wall, one side", "draft"],
     "C1010o.item": ["Studs and drywall both sides, taped", "Paint, doors, tile", "m² of wall, one side", "draft"],
     "C1010r.item": ["Steel studs, insulation and drywall both sides, taped, fire rated where needed", "Paint, doors, concrete block", "m² of wall, one side", "draft"],
     "C1010w.lam": ["Drywall glued or strapped to the concrete, taped and sanded", "Paint, insulation, the concrete wall", "m² of drywall, each side counted", "stated"],

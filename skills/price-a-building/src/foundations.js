@@ -10,7 +10,7 @@ const BFFoundations = (() => {
       foundationType: 'none', raftArea: 0, raftConcrete: 0, foundationLoad: 0,
       shaleBulkExcavation: 0, shalePitExcavation: 0, shaleExcavation: 0, shaleHardExcavation: 0, shaleFaceArea: 0, shaleShotcreteArea: 0, shaleProtectionArea: 0, upliftPressure: 0, upliftForce: 0, anchorCount: 0, anchorLength: 0, caissonCount: 0, caissonLength: 0, caissonConcrete: 0, bearingPressure: 0, footingCoverage: 0, raftReason: null,
       padWidth: 0, perimeterPadWidth: 0, padWidthMin: 0, padCount: 0, perimeterPadCount: 0,
-      deepShoring: 0, deepDig: 0, deepWallConcrete: 0, drawdownVolume: 0,
+      deepShoring: 0, liftedDig: 0, pitStairs: 0, pitLabour: 0, shalePileLength: 0, deepDig: 0, deepWallConcrete: 0, drawdownVolume: 0,
       pastGarageArea: 0, pastGarageFootings: 0, pastGaragePads: 0, pastGarageStepped: 0, basementColumnCount: 0, basementColumnConcrete: 0, basementColumnFormwork: 0, siteOpenArea: 0, siteConnections } };
   }
 
@@ -295,7 +295,12 @@ const BFFoundations = (() => {
     const faceArea = tub ? 0 : steps ? steps.reduce((a, s) => a + s.round * Math.max(0, s.dig - Math.max(s.next, sound)), 0) : shoredLen * Math.max(0, depthBulk - sound);
     const from = F.deepFrom, sq = (a, b) => (Math.max(0, b - from) ** 2 - Math.max(0, a - from) ** 2) / 2, wallTo = (d) => d - F.subbase;
     const deepShoring = tub ? 0 : steps ? steps.reduce((a, s) => a + s.round * Math.max(0, sq(s.next, Math.min(s.dig, sound))), 0) : shoredLen * sq(0, Math.min(depthBulk, sound));
+    const atShale = tub || !given || depthBulk <= sound ? 0 : steps ? steps.filter((s) => s.next < sound && s.dig > sound).reduce((a, s) => a + s.round, 0) : shoredLen;
+    const shalePiles = F.shalePileSpacing > 0 ? atShale / F.shalePileSpacing * Math.min(F.shalePileSocket, Math.max(0, depthBulk - sound)) : 0;
     const deepDig = tub || !nb || depthBulk <= from ? 0 : steps ? steps.reduce((a, s) => a + s.area * sq(s.next, s.dig), 0) : ((depthBulk - from) / 6) * (below(from) + 4 * below((from + depthBulk) / 2));
+    const reach = Math.max(6, F.rampSlope * (W + D));
+    const liftedDig = tub || !nb ? 0 : below(reach), pitStairs = !nb ? 0 : 2 * Math.max(0, depthBulk - 3);
+    const pitLabour = Array.from({ length: nb }, (_, k) => (steps ? steps[k].area : plate) * 100 * F.pitLabourLoss * (nb - k - 1)).reduce((a, b) => a + b, 0);
     const deepWallConcrete = !nb ? 0 : F.deepWallGrowth * (steps ? steps.reduce((a, s) => a + s.round * sq(Math.max(0, wallTo(s.next)), wallTo(s.dig)), 0) : round * own * sq(0, -z0));
     const water = gw != null && gw !== '' ? +gw : F.waterTaken, wetTo = (d) => Math.max(0, d + (raft && !tub ? rt : 0) - water);
     const drawdown = !nb || tub ? 0 : steps ? steps.reduce((a, s) => a + s.only * wetTo(s.dig), 0) : plate * wetTo(depthBulk);
@@ -339,6 +344,10 @@ const BFFoundations = (() => {
         ...(caissons ? [`Caissons: ${drilled.length}, one a grid point, ${n2(Math.min(...drilled.map((x) => x.dia)))}–${n2(Math.max(...drilled.map((x) => x.dia)))} m across (load ÷ ${n2(bp)} kPa, at least ${n2(F.caissonMin)} m), ` +
           `from under a ${n2(F.caissonCapDepth)} m cap to ${n2(F.caissonSocket)} m into sound shale: ${n2(caissonLen)} m drilled, ${n2(caissonVol)} m³`] : []),
         ...(deepShoring + deepDig > EPS ? [`Deeper than ${n2(from)} m, each metre adds to the cost: shoring ${steps ? '' : `${n2(shoredLen)} m × (${n2(Math.min(depthBulk, sound))} − ${n2(from)})² ÷ 2 `}= ${n2(deepShoring)} m²·m, dig ${n2(deepDig)} m³·m, walls up to ${n2(F.deepWallGrowth * Math.max(0, -z0 - from))} m thicker at the bottom = ${n2(deepWallConcrete)} m³ of concrete`] : []),
+        ...(liftedDig > EPS ? [`A truck ramp at ${Math.round(F.rampSlope * 100)}% (or a digger at the top) reaches ${n2(reach)} m down in a hole ${n2(W)} × ${n2(D)} m: ${n2(liftedDig)} m³ below that is lifted out from the top`] : []),
+        ...(pitStairs > EPS ? [`Temporary stairs into the pit: 2 × (${n2(depthBulk)} − 3) = ${n2(pitStairs)} m`] : []),
+        ...(pitLabour > EPS ? [`Crews' time lost getting down and up: ${Math.round(F.pitLabourLoss * 1000) / 10}% for each level below the first, on that level's floor = ${n2(pitLabour)} m²·%`] : []),
+        ...(shalePiles > EPS ? [`Soldier piles into sound shale below the shored face: ${n2(atShale)} m ÷ ${n2(F.shalePileSpacing)} m × ${n2(Math.min(F.shalePileSocket, depthBulk - sound))} m = ${n2(shalePiles)} m`] : []),
         ...(drawdown > EPS ? [`Pumped dry while building: water at ${n2(water)} m${gw != null && gw !== '' ? '' : ' (taken)'}, ${steps ? '' : `${n2(plate)} m² × ${n2(wetTo(depthBulk))} m `}= ${n2(drawdown)} m³ of ground drained`] : []),
         nb ? steps ? `Basement columns: ${colsAt.map((c, k) => `${c.length} × ${n2(chs[k])}`).join(' + ')} m, lowest level first = ${cols.n} columns ${cs} × ${cs} m = ${n2(cols.vol)} m³` : `Basement columns: ${interior.length} interior grid points × ${nb} level${nb > 1 ? 's' : ''} = ${cols.n} columns ${cs} × ${cs} m × ${chs.every((c) => Math.abs(c - chs[0]) < 1e-9) ? `${n2(ch)} m high` : `(${chs.map(n2).join(' + ')} m, lowest level first) ÷ ${nb} = ${n2(ch)} m high on average`} =${n2(cols.vol)} m³, formwork ${n2(cols.form)} m²` : 'No basement: no columns below grade',
         tub ? `Dig, fill and shoring entered with the tub: ${n2(tub.dig)} m³ dug, ${n2(tub.fill)} m³ filled, ${n2(tub.shoring)} m² shored` : `Bulk dig ${!nb ? 'sub-base strip under the footprint' : nShored === 4 ? 'shored all round, vertical at the shoring line'
@@ -360,7 +369,7 @@ const BFFoundations = (() => {
         foundationArea: plate, foundationConcrete: concrete, foundationFormwork: formwork,
         foundationType: raft ? 'raft' : caissons ? 'caissons' : 'pads', raftArea: raftQ.area, raftConcrete: raftQ.vol, foundationLoad: load,
         bearingPressure: bp, footingCoverage: coverage, raftReason: tub ? 'tub' : raft ? (F.type === 'raft' ? 'chosen' : wet ? 'groundwater' : 'coverage') : null,
-        deepShoring, deepDig, deepWallConcrete, drawdownVolume: drawdown,
+        deepShoring, liftedDig, pitStairs, pitLabour, shalePileLength: shalePiles, deepDig, deepWallConcrete, drawdownVolume: drawdown,
         shaleBulkExcavation: shaleBulk, shalePitExcavation: shalePits, shaleExcavation: shaleBulk + shalePits, shaleHardExcavation: shaleHard, shaleFaceArea: faceArea,
         shaleShotcreteArea: faceArea * F.shaleShotcrete, shaleProtectionArea: faceArea * F.shaleProtection,
         upliftPressure: press, upliftForce: pull, anchorCount: anchors, anchorLength: anchorLen,

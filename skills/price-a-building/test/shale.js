@@ -23,7 +23,8 @@ near(q.shoringArea, 330, 'the shored face: 100 × 3.3'); near(q.shaleFaceArea, 3
 ok(q.bearingPressure === 3500 && q.foundationType === 'pads', 'footings on sound shale'); near(q.padWidth, 2, 'the least pad');
 near(q.shalePitExcavation, 166.224, 'every pit is in shale'); near(q.trenchExcavation, 166.224, 'and they are all the pits');
 near(row(c, 'A2010rb'), 31200, 'bulk'); near(row(c, 'A2010rt'), 13297.92, 'pits'); near(row(c, 'A2010rd'), 14193.36, 'haul');
-near(row(c, 'A2010rs'), 5250, 'the face'); near(row(c, 'A2010rc'), 3000, 'shotcrete'); near(row(c, 'A2010rp'), 2400, 'protection for the waterproofing'); near(row(c, 'A2010s'), 255000, 'the shoring above it');
+near(row(c, 'A2010rs'), 5250, 'the face'); near(row(c, 'A2010rc'), 3000, 'shotcrete'); near(row(c, 'A2010rp'), 2400, 'protection for the waterproofing'); near(row(c, 'A2010s'), 240000, 'the shoring above it');
+near(q.shalePileLength, 10, 'piles into shale'); near(row(c, 'A2010sp'), 7000, 'and their cost');
 near(c.elements.reduce((a, e) => a + e.cost, 0), c.packages.reduce((a, p) => a + p.cost, 0), 'elements and packages agree');
 const tight = run({ shaleDepth: 2, shaleShotcrete: 0, shaleProtection: 0 }).quantities;
 near(tight.shaleFaceArea, 30, 'a sound face is still held'); ok(tight.shaleShotcreteArea === 0 && tight.shaleProtectionArea === 0, 'and either layer can be left out');

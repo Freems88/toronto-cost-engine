@@ -111,7 +111,7 @@ eq(csv.length - 2, c4.componentCount, 'one scope sheet line per item (header and
   eq(PE.groupsIn('gc', [it('Z10.item', 9)]), null, 'one line, nothing to group'); eq(PE.groupsIn('tile', [it('a', 1), it('b', 2)]), null, 'no groups for a short package');
   const set = require('../data/rates/toronto-2026-draft.js'), T = require('../data/packages/toronto-draft.js').packages, { ELEMENTS } = require('../src/elements.js'), ASM = require('../data/assemblies.js');
   const ids = (k) => PE.GROUPS[k].flatMap((x) => x[2]).sort().join();
-  eq(ids('gc'), [...Object.keys(set.divisionOne.items).map((k) => `Z10.${k}`), 'Z20h.item', 'Z20c.item', 'Z20s.item'].sort().join(), 'every Division 01 item, and what working at height adds');
+  eq(ids('gc'), [...Object.keys(set.divisionOne.items).map((k) => `Z10.${k}`), 'Z20h.item', 'Z20c.item', 'Z20s.item', 'A2010l.item', 'A2010ts.item'].sort().join(), 'every Division 01 item, and what working at height and in a pit adds');
   const A = ASM.ASSEMBLIES || ASM, plumbing = T.find((p) => p.id === 'plumbing').trades;
   eq(ids('plumbing'), ELEMENTS.flatMap((e) => (A[e.code] ? A[e.code].components : [{ id: 'item', trade: e.trade }]).filter((c) => plumbing.includes(c.trade)).map((c) => `${e.code}.${c.id}`)).sort().join(), 'every plumbing item');
 }

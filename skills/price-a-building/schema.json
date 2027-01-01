@@ -796,8 +796,13 @@
    "unit": "x"
   },
   "partitions.parkingRatio": {
-   "default": 0.5,
-   "label": "Parking ratio",
+   "default": 0.25,
+   "label": "Parking ratio (whole garage levels below grade)",
+   "unit": "x"
+  },
+  "partitions.garageConcreteWalls": {
+   "default": 0.03,
+   "label": "Concrete ramp walls and walls between stalls, over that ratio (m² a m² of garage)",
    "unit": "x"
   },
   "partitions.commercialRatio": {
@@ -826,6 +831,23 @@
   "partitions.homesAcrossFrom": {
    "default": 2,
    "label": "Side by side from storey",
+   "unit": "n"
+  },
+  "partitions.serviceWalls": {
+   "default": null,
+   "label": "Service and storage room walls, low in the building",
+   "options": [
+    "block",
+    "drywall"
+   ],
+   "optionLabels": {
+    "block": "Concrete block",
+    "drywall": "Drywall on studs"
+   }
+  },
+  "partitions.blockStoreys": {
+   "default": 2,
+   "label": "Block up to storey (0 = below grade only)",
    "unit": "n"
   },
   "parking.areaPerStall": {
@@ -1942,6 +1964,26 @@
    "default": 5,
    "label": "Water level the dig is pumped dry from, where groundwater isn’t given",
    "unit": "m"
+  },
+  "foundation.shalePileSocket": {
+   "default": 2,
+   "label": "Shoring piles carried into sound shale",
+   "unit": "m"
+  },
+  "foundation.shalePileSpacing": {
+   "default": 3,
+   "label": "Shoring piles apart",
+   "unit": "m"
+  },
+  "foundation.rampSlope": {
+   "default": 0.15,
+   "label": "Slope of a truck ramp into the hole",
+   "unit": "pct"
+  },
+  "foundation.pitLabourLoss": {
+   "default": 0.02,
+   "label": "Crews’ time lost for each level below the first",
+   "unit": "pct"
   },
   "foundation.shaleShotcrete": {
    "default": 0.5,
@@ -3615,7 +3657,7 @@
   },
   "partitions": {
    "name": "Partitions",
-   "hint": "Wall area on one face per m² of GEA. The overall ratio applies to every floor area except parking and retail / office, which take their own ratio (leave one blank and it uses the overall ratio). The measured walls (in-unit, stair and elevator enclosures, corridor walls) are backed out of the total and the rest is carried as other partitions. With the overall ratio blank there is no total; the Quantities tab shows what is measured. Units side by side (a stacked townhouse): from the storey given, a wall between each pair runs the full depth of the plate, in place of the usual estimate of walls between units."
+   "hint": "Wall area on one face per m² of GEA. The overall ratio applies to every floor area except parking and retail / office, which take their own ratio (leave one blank and it uses the overall ratio). The measured walls (in-unit, stair and elevator enclosures, corridor walls) are backed out of the total and the rest is carried as other partitions. With the overall ratio blank there is no total; the Quantities tab shows what is measured. Units side by side (a stacked townhouse): from the storey given, a wall between each pair runs the full depth of the plate, in place of the usual estimate of walls between units. Service and storage rooms below grade and on the lowest storeys have block walls in a concrete building; above the storey given they are drywall."
   },
   "allowances": {
    "name": "Net area allowances (share of GEA)",

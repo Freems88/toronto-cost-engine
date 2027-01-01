@@ -202,6 +202,9 @@ const BFQuantities = (() => {
       demisingBearingWallArea: pw.demising * (p.structure.bearingDemisingShareAs || 0),
       roomWallArea: pw.rooms,
       otherPartitionArea: pw.other,
+      blockPartitionArea: pw.block,
+      garageConcreteWallArea: pw.garageConcrete,
+      roomDrywallArea: pw.rooms - pw.block,
       partitionsMeasured: pw.measured,
       wetRooms: suites.wetRooms,
       kitchens: suites.rooms.kitchen || 0,
@@ -314,7 +317,8 @@ const BFQuantities = (() => {
       const Q = quantities, conc = (on, a) => (on === 'concrete' ? a : 0), roofs = Q.concreteRoofArea * S.slabThickness, core = S.coreWallThicknessAs || S.coreWallThickness;
       const slabsBelow = sumS((s) => (s.tag === 'floorSlab' || s.tag === 'gradeSlab') && s.structure === 'concrete' && (s.tag === 'gradeSlab' || fromBelow.has(s.floor)), 'volume');
       const below = Q.foundationConcrete + Q.basementColumnConcrete + Q.basementWallArea * S.basementWallThickness + (Q.basementWallArea > 0 ? Q.deepWallConcrete : 0) + Q.groundSlabArea * S.slabOnGradeThickness + slabsBelow
-        + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow + Q.beamConcreteBelow;
+        + Q.transferSlabArea * (S.transferThickness - S.gradeSlabThickness) + Q.basementDeckArea * S.gradeSlabThickness + conc(S.coreWallsAs, Q.coreWallBelowArea * core) + Q.crashWallBelow + Q.beamConcreteBelow
+        + Q.garageConcreteWallArea * (S.shearWallThicknessAs || S.shearWallThickness);
       const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + (Q.balconyArea + Q.openTerraceArea) * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)
         + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete + Q.outriggerConcrete

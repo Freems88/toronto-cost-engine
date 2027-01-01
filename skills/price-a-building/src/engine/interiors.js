@@ -70,18 +70,23 @@ const BFInteriors = (() => {
     }) : [];
     pw.demising = pw.demisingFloors.reduce((a, x) => a + x.area, 0);
     const beside = pw.demisingFloors.filter((x) => x.sideBySide), rows = pw.demisingFloors.filter((x) => !x.sideBySide && !x.measured), taped = pw.demisingFloors.filter((x) => x.measured);
-    const roomCats = ['common', 'service'];
-    pw.rooms = floors.reduce((a, f) => a
-      + (f.uses.length > 1 ? f.uses.filter((u) => u.net > EPS && roomCats.includes(useInfo(u.use).category))
-        .reduce((s, u) => s + 4 * Math.sqrt(u.net) * f.height, 0) : 0)
-      + (f.parts.services > EPS ? 4 * Math.sqrt(f.parts.services) * f.height : 0), 0);
+    const roomWalls = (f, cats) => (f.uses.length > 1 ? f.uses.filter((u) => u.net > EPS && cats.includes(useInfo(u.use).category))
+      .reduce((s, u) => s + 4 * Math.sqrt(u.net) * f.height, 0) : 0);
+    const closets = (f) => (f.parts.services > EPS ? 4 * Math.sqrt(f.parts.services) * f.height : 0);
+    pw.rooms = floors.reduce((a, f) => a + roomWalls(f, ['common', 'service']) + closets(f), 0);
+    const block = Pt.serviceWallsAs === 'block', blockTo = Math.max(0, +Pt.blockStoreys || 0);
+    pw.block = block ? floors.filter((f) => f.type === 'basement' || f.storey <= blockTo).reduce((a, f) => a + roomWalls(f, ['service']) + closets(f), 0) : 0;
     pw.core = pw.stair + pw.shaft;
     pw.coreBelow = (stairPerim + egress.elevators * shaftPerim) * total(floors.filter((f) => f.type === 'basement'), 'height') + total(low, 'wallBelow');
     pw.measured = pw.suite + pw.core + pw.corridor + pw.demising + pw.rooms;
     pw.measuredRatio = geaAll ? pw.measured / geaAll : 0;
     const ratioFor = (c) => (c === 'parking' ? Pt.parkingRatio : c === 'commercial' ? Pt.commercialRatio : null) ?? pw.overallRatio;
-    pw.byCategory = pw.overallRatio == null ? [] : Object.entries(areasByCategory).filter(([, a]) => a.gross > EPS)
-      .map(([c, a]) => ({ category: c, area: a.gross, ratio: ratioFor(c), walls: a.gross * ratioFor(c) }));
+    const catArea = (f, c) => f.uses.reduce((a, u) => a + (useInfo(u.use).category === c ? u.area : 0), 0);
+    const garage = floors.filter((f) => f.type === 'basement' && catArea(f, 'parking') > EPS), garageService = garage.reduce((a, f) => a + catArea(f, 'service'), 0);
+    pw.garageConcrete = Math.max(0, +Pt.garageConcreteWalls || 0) * total(garage, 'area');
+    pw.byCategory = pw.overallRatio == null ? [] : Object.entries(areasByCategory)
+      .flatMap(([c, a]) => (c === 'service' ? [[c, a.gross - garageService, ratioFor(c)], ['service rooms on garage levels', garageService, ratioFor('parking')]] : [[c, a.gross, ratioFor(c)]]))
+      .filter(([, area]) => area > EPS).map(([category, area, ratio]) => ({ category, area, ratio, walls: area * ratio }));
     pw.target = pw.overallRatio == null ? null : pw.byCategory.reduce((s, x) => s + x.walls, 0);
     pw.other = pw.target == null ? 0 : Math.max(0, pw.target - pw.measured);
     pw.working = [
@@ -101,6 +106,8 @@ const BFInteriors = (() => {
       pw.target == null
         ? 'Overall ratio not set: enter yours (m² of wall, single face, per m² of GEA) to compare it with what is measured'
         : `Building total = ${pw.byCategory.map((x) => `${x.category} ${n2(x.area)} × ${n2(x.ratio)}`).join(' + ')} = ${n2(pw.target)} m² (${n2(geaAll ? pw.target / geaAll : 0)} per m² of GEA); other partitions = total − measured = ${n2(pw.other)} m²`,
+      ...(pw.garageConcrete > EPS ? [`Over and above the ratio, poured concrete: ramp walls and walls between stalls = ${n2(Pt.garageConcreteWalls)} m² a m² × ${n2(total(garage, 'area'))} m² of garage levels = ${n2(pw.garageConcrete)} m²`] : []),
+      ...(pw.block > EPS ? [`Of the room walls, in concrete block: round service and storage rooms below grade${blockTo > 0 ? ` and up to storey ${blockTo}` : ''} ${n2(pw.block)} m²; the rest are drywall`] : []),
     ];
     return { Pt, pw, geaAll };
   }

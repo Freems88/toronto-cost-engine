@@ -15,6 +15,7 @@ const BFSetup = (() => {
       aboveColumnShare: p.structure.aboveColumnShare === '' || p.structure.aboveColumnShare == null ? null : p.structure.aboveColumnShare,
       parapets: p.structure.parapets || null,
       parapetsAs: p.structure.parapets || (concreteFrame ? 'concrete' : 'framed') };
+    p.partitions = { ...p.partitions, serviceWalls: p.partitions.serviceWalls || null, serviceWallsAs: p.partitions.serviceWalls || (concreteFrame ? 'block' : 'drywall') };
     p.structure.aboveColumnShareAs = p.structure.aboveColumnShare != null ? +p.structure.aboveColumnShare
       : concreteFrame ? Math.max(0, 1 - p.structure.columnsPerWall * p.structure.shearDemisingShareAs) : 1;
     const sys = systemOf(p.structure), depth = p.structure.floorDepth || {};

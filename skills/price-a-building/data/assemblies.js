@@ -781,6 +781,8 @@ const ASSEMBLIES = {
     components: [{ id: 'item', name: 'Roof, floors strengthened, rooms and services renewed, ready for a tenant', unit: 'm2', factor: 1, trade: 'heritage-restoration' }] },
   A2010u: { name: 'Underpinning an old wall, per m² of its length × depth',
     components: [{ id: 'item', name: 'Digging by hand in short pieces, forms, concrete, dry pack and shores', unit: 'm2', factor: 1, trade: 'heritage-support' }] },
+  C1010m: { name: 'Service and storage room walls in concrete block, per m² of wall',
+    components: [{ id: 'item', name: 'Concrete block, 190 mm, with lintels and ties to the slab over it', unit: 'm2', factor: 1, trade: 'masonry' }] },
   C1010fw: { name: 'Firewall inside the building, per m² of wall',
     components: [{ id: 'item', name: 'Concrete block, 190 mm, reinforced and grouted, 2 h rated, carried up through the roof', unit: 'm2', factor: 1, trade: 'masonry' }] },
   B2020bw: { name: 'Basement windows and patio doors, per m²',
@@ -962,6 +964,15 @@ const ASSEMBLIES = {
       ...rebarPair('Reinforcing steel', (p, q) => rebarFactor(p, q, basementWall(p, q))),
       { id: 'supply',  name: 'Ready-mix concrete, delivered',     unit: 'm3', factor: basementWall, trade: 'concrete-supply' },
       { id: 'place',   name: 'Place concrete',                    unit: 'm3', factor: basementWall, trade: 'concrete-place' },
+    ],
+  },
+  A20g: {
+    name: 'Cast-in-place garage ramp walls and walls between stalls',
+    components: [
+      { id: 'form',    name: 'Ramp wall formwork (both faces)',   unit: 'm2', factor: 2, trade: 'formwork' },
+      ...rebarPair('Ramp wall reinforcing steel', (p, q) => rebarFactor(p, q, (p.structure.shearWallThicknessAs || p.structure.shearWallThickness))),
+      { id: 'supply',  name: 'Ready-mix concrete, delivered',     unit: 'm3', factor: (p) => (p.structure.shearWallThicknessAs || p.structure.shearWallThickness), trade: 'concrete-supply' },
+      { id: 'place',   name: 'Place concrete',                    unit: 'm3', factor: (p) => (p.structure.shearWallThicknessAs || p.structure.shearWallThickness), trade: 'concrete-place' },
     ],
   },
   A20c: {

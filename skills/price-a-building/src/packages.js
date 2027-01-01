@@ -74,7 +74,7 @@ const PackageEditor = (() => {
       ['01 35 00', 'Safety, security and traffic', ['siteSafety', 'safety', 'security', 'flagman']],
       ['01 51 00', 'Temporary power, water and heat', ['power', 'water', 'heat', 'connections', 'buildingServices']],
       ['01 52 00', 'Site offices and facilities', ['office', 'officeSetup', 'toilets', 'it', 'towerServices']],
-      ['01 54 00', 'Hoisting and material handling', ['hoist', 'hoistOp', 'hoistErect', 'hoistClimb', 'elevOp', 'handling', 'Z20h.item', 'Z20c.item']],
+      ['01 54 00', 'Hoisting and material handling', ['hoist', 'hoistOp', 'hoistErect', 'hoistClimb', 'elevOp', 'handling', 'Z20h.item', 'Z20c.item', 'A2010l.item', 'A2010ts.item']],
       ['01 56 00', 'Hoarding, climbing screens and signage', ['hoarding', 'signage', 'Z20s.item']],
       ['01 70 00', 'Survey, cleaning and closeout', ['survey', 'waste', 'cleaning', 'handyman']],
     ].map(([mf, name, ids]) => [mf, name, ids.map((i) => (i.includes('.') ? i : `Z10.${i}`))]),

@@ -642,17 +642,20 @@ The chute drops from the top unit floor to the garbage room, with a chute room (
 
 ## Partitions (`partitions`)
 
-Wall area on one face per m² of GEA. The overall ratio applies to every floor area except parking and retail / office, which take their own ratio (leave one blank and it uses the overall ratio). The measured walls (in-unit, stair and elevator enclosures, corridor walls) are backed out of the total and the rest is carried as other partitions. With the overall ratio blank there is no total; the Quantities tab shows what is measured. Units side by side (a stacked townhouse): from the storey given, a wall between each pair runs the full depth of the plate, in place of the usual estimate of walls between units.
+Wall area on one face per m² of GEA. The overall ratio applies to every floor area except parking and retail / office, which take their own ratio (leave one blank and it uses the overall ratio). The measured walls (in-unit, stair and elevator enclosures, corridor walls) are backed out of the total and the rest is carried as other partitions. With the overall ratio blank there is no total; the Quantities tab shows what is measured. Units side by side (a stacked townhouse): from the storey given, a wall between each pair runs the full depth of the plate, in place of the usual estimate of walls between units. Service and storage rooms below grade and on the lowest storeys have block walls in a concrete building; above the storey given they are drywall.
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
 | `partitions.overallRatio` | Overall ratio (m² wall, one face, per m² GEA) | number | `1.5` |
-| `partitions.parkingRatio` | Parking ratio | number | `0.5` |
+| `partitions.parkingRatio` | Parking ratio (whole garage levels below grade) | number | `0.25` |
+| `partitions.garageConcreteWalls` | Concrete ramp walls and walls between stalls, over that ratio (m² a m² of garage) | number | `0.03` |
 | `partitions.commercialRatio` | Retail / office ratio | number | `1` |
 | `partitions.stairWidth` | Stair width (for core wall length) | m | `2.6` |
 | `partitions.coreWallLength` | Core walls per floor, as measured (0 = usual rule) | m | `0` |
 | `partitions.homesAcross` | Units side by side: how many (0 = usual rule) | count | `0` |
 | `partitions.homesAcrossFrom` | Side by side from storey | count | `2` |
+| `partitions.serviceWalls` | Service and storage room walls, low in the building | `block` Concrete block; `drywall` Drywall on studs | blank |
+| `partitions.blockStoreys` | Block up to storey (0 = below grade only) | count | `2` |
 
 **`partitions.demisingLengths`** (m, one entry a floor): Metres of wall between homes on a floor, measured off its plan, in place of the usual rule: { "L5": 40 }
 
@@ -808,6 +811,10 @@ A column grid over the lowest plate sets interior and perimeter pads; a strip fo
 | `foundation.deepFrom` | Shoring, digging and walls cost more each metre below | m | `7` |
 | `foundation.deepWallGrowth` | Basement wall thicker for each metre below that | m | `0.01` |
 | `foundation.waterTaken` | Water level the dig is pumped dry from, where groundwater isn’t given | m | `5` |
+| `foundation.shalePileSocket` | Shoring piles carried into sound shale | m | `2` |
+| `foundation.shalePileSpacing` | Shoring piles apart | m | `3` |
+| `foundation.rampSlope` | Slope of a truck ramp into the hole | share, 0 to 1 | `0.15` |
+| `foundation.pitLabourLoss` | Crews’ time lost for each level below the first | share, 0 to 1 | `0.02` |
 | `foundation.shaleShotcrete` | Shale face with shotcrete (share) | number | `0.5` |
 | `foundation.shaleProtection` | Shale face with a protection layer (share) | number | `1` |
 | `foundation.caissonBearing` | Caisson bearing on sound shale (kPa) | number | `8000` |
