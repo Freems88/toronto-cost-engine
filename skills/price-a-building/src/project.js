@@ -12,7 +12,7 @@ const Project = (() => {
     return t.format ? packages().parse(t) : t;
   };
 
-  function make({ name, estimateDate, location, region, preset, params, rates, useRateSet, template, notes, proforma, site, stage }) {
+  function make({ name, estimateDate, location, region, preset, params, rates, useRateSet, template, notes, proforma, site, stage, study }) {
     const several = site && Array.isArray(site.buildings) && site.buildings.length > 1;
     if (several && !site.buildings.every((b) => b && b.params && typeof b.params === 'object')) throw new Error('Every building on the site needs its inputs.');
     if (several) params = site.buildings[0].params;
@@ -31,6 +31,7 @@ const Project = (() => {
       proforma: proforma && typeof proforma === 'object' ? clone(proforma) : {},
       ...(several ? { site: clone(site) } : {}),
       ...(STAGES.includes(stage) ? { stage } : {}),
+      ...(study && /^[a-z0-9-]{1,60}$/.test(study.slug) && study.name ? { study: { slug: study.slug, name: String(study.name).slice(0, 120), about: String(study.about || '').slice(0, 900), ...(study.changed ? { changed: true } : {}) } } : {}),
       notes: String(notes || ''),
       savedAt: new Date().toISOString(),
     };
