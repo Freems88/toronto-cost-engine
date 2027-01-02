@@ -526,7 +526,10 @@ const ASSEMBLIES = {
   },
   D20x: {
     name: 'Water loop pressure break: heat exchanger and pumps part way up',
-    components: [{ id: 'item', name: 'Pressure break: plate heat exchangers, pumps, controls', unit: 'no.', factor: 1, trade: 'plumbing' }],
+    components: [
+      { id: 'item', name: 'Pressure break: its connections, controls and room', unit: 'no.', factor: 1, trade: 'plumbing' },
+      { id: 'area', name: 'Plate heat exchangers and pumps, by the floor served above the break', unit: 'm2', factor: (p, q) => (q.loopBreaks ? q.loopBreakArea / q.loopBreaks : 0), trade: 'plumbing' },
+    ],
   },
   D40x: {
     name: 'Pressure-reducing hose valves on the lower floors (tall building)',
@@ -534,7 +537,10 @@ const ASSEMBLIES = {
   },
   D40y: {
     name: 'High fire zone: its own pump and express riser',
-    components: [{ id: 'item', name: 'Second-stage fire pump, controller and express riser', unit: 'no.', factor: 1, trade: 'fire-protection' }],
+    components: [
+      { id: 'item',  name: 'Second-stage fire pump, controller and tank', unit: 'no.', factor: 1, trade: 'fire-protection' },
+      { id: 'riser', name: 'Express riser in each stair, past the floors below', unit: 'm', factor: (p, q) => (q.highFireZones ? q.fireExpressLength / q.highFireZones : 0), trade: 'fire-protection' },
+    ],
   },
   B2010w: {
     name: 'Exterior wall and windows high up, for the wind (premium)',

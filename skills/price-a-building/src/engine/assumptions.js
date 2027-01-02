@@ -69,13 +69,13 @@ const BFAssumptions = (() => {
       const Q = quantities, bits = [
         Q.highStrengthConcrete > EPS && `${n2(Q.highStrengthConcrete)} m³ of concrete stronger than 35 MPa in the columns and walls`,
         Q.elevatorExtraSpeed > EPS && `elevators at ${n2(Q.elevatorSpeed)} m/s`, Q.extraWaterZones > 0 && `${n2(Q.extraWaterZones)} extra water pressure zones`,
-        Q.loopBreaks > 0 && 'a pressure break in the water loop', Q.highFireZones > 0 && 'a high fire zone', Q.reducingValves > 0 && `${Q.reducingValves} pressure-reducing hose valves`,
+        Q.loopBreaks > 0 && `${n2(Q.loopBreaks)} pressure break${Q.loopBreaks > 1 ? 's' : ''} in the water loop`, Q.highFireZones > 0 && `${n2(Q.highFireZones)} high fire zone${Q.highFireZones > 1 ? 's' : ''}`, Q.reducingValves > 0 && `${Q.reducingValves} pressure-reducing hose valves`,
         Q.highFacadeArea > EPS && `${n2(Q.highFacadeArea)} m² of wall and window over ${p.tall.windFrom} m`, Q.heightLabourPoints > EPS && `${n2(Q.heightLabourPoints)}% of the labour lost to hoisting and travel`,
         Q.outriggerSets > 0 && `${n2(Q.outriggerSets)} sets of outrigger walls`, Q.steadyTankAuto > EPS && `a ${n2(Q.steadyTankAuto)} m³ water tank against sway, sized by floor area`, Q.secondWaterMains > 0 && 'a second water main connection',
-        Q.backupFirePumps > 0 && `${n2(Q.backupFirePumps)} backup fire pumps`, Q.upperElectricalRooms > 0 && 'an electrical room and stair fans part way up', Q.lobbyDoors > 0 && `${n2(Q.lobbyDoors)} doors closing off the elevator lobbies`,
+        Q.backupFirePumps > 0 && `${n2(Q.backupFirePumps)} backup fire pump${Q.backupFirePumps > 1 ? 's' : ''}`, Q.upperElectricalRooms > 0 && 'an electrical room and stair fans part way up', Q.lobbyDoors > 0 && `${n2(Q.lobbyDoors)} doors closing off the elevator lobbies`,
         Q.facadeMachines > 0 && `${n2(Q.facadeMachines)} BMU (building maintenance unit; davits aren’t allowed for drops over ${p.tall.access.davitsTo} m, CSA Z91)`, Q.facadeTests > 0 && 'a wall test', Q.aircraftLights > 0 && `${n2(Q.aircraftLights)} aircraft lights`, Q.craneExtraHeight > EPS && `a crane ${n2(Q.craneExtraHeight)} m taller`,
         Q.climbingScreenArea > EPS && 'climbing screens round the open floors'].filter(Boolean);
-      if (bits.length) assumptions.push(`Height ⚑: ${bits.join('; ')} (draft rules and rates; not in: a thicker raft, columns that shift between floors, the wind study)${[Q.outriggerSets, Q.loopBreaks, Q.highFireZones].some((v) => v % 1 > EPS) ? '. A part of an item means it is coming in evenly with height, so no storey adds a whole one at once' : ''}`);
+      if (bits.length) assumptions.push(`Height ⚑: ${bits.join('; ')} (draft rules and rates; not in: a thicker raft, columns that shift between floors, the wind study)`);
       if (Q.roofAnchors > EPS || Q.davitBases > EPS) assumptions.push(`Access to the outside walls ⚑: ${n2(Q.roofAnchors)} roof anchors, ${n2(Q.davitBases)} davit bases and ${n2(Q.davitArms)} davit arms, by the length of the roof edges and the wall under them (draft spacing and rates)`);
     }
     {

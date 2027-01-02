@@ -2240,12 +2240,6 @@
   "tall.tallFrom": {
    "default": 200
   },
-  "tall.tallBand": {
-   "default": 30
-  },
-  "tall.easeShare": {
-   "default": 0.2
-  },
   "tall.slenderTank": {
    "default": 9
   },
@@ -2280,6 +2274,31 @@
   "tall.bmu": {
    "default": null,
    "label": "BMUs (blank = one past a 150 m drop; enter 1 for a difficult shape)",
+   "unit": "n"
+  },
+  "tall.waterZones": {
+   "default": null,
+   "label": "Water pressure zones in all (blank = by the height)",
+   "unit": "n"
+  },
+  "tall.loopBreaks": {
+   "default": null,
+   "label": "Breaks in the water loop (blank = by the height)",
+   "unit": "n"
+  },
+  "tall.highFireZones": {
+   "default": null,
+   "label": "High fire zones (blank = by the height)",
+   "unit": "n"
+  },
+  "tall.backupPumps": {
+   "default": null,
+   "label": "Backup fire pumps (blank = by the height)",
+   "unit": "n"
+  },
+  "tall.upperRooms": {
+   "default": null,
+   "label": "Electrical rooms and stair fans part way up (blank = by the height)",
    "unit": "n"
   },
   "tall.bmuTrack": {

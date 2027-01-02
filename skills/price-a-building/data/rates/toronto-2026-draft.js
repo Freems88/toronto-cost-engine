@@ -4681,10 +4681,18 @@ const RATE_SET = {
    "source": "Our rough estimate, to be confirmed"
   },
   "D20x.item": {
-   "rate": 300000,
-   "low": 180000,
-   "high": 450000,
+   "rate": 150000,
+   "low": 90000,
+   "high": 225000,
    "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D20x.area": {
+   "rate": 8,
+   "low": 5,
+   "high": 12,
+   "unit": "m2",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },
@@ -4697,10 +4705,18 @@ const RATE_SET = {
    "source": "Our rough estimate, to be confirmed"
   },
   "D40y.item": {
-   "rate": 350000,
-   "low": 200000,
-   "high": 550000,
+   "rate": 270000,
+   "low": 155000,
+   "high": 420000,
    "unit": "no.",
+   "status": "placeholder",
+   "source": "Our rough estimate, to be confirmed"
+  },
+  "D40y.riser": {
+   "rate": 500,
+   "low": 280,
+   "high": 800,
+   "unit": "m",
    "status": "placeholder",
    "source": "Our rough estimate, to be confirmed"
   },

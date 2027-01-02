@@ -82,7 +82,7 @@ const PackageEditor = (() => {
       ['22 10 00', 'Piping and pumps', ['D20.dist', 'D20.stack', 'D20.stackbase', 'D20.entry', 'D20b.item', 'D20wt.item', 'D20z.station', 'D20z.riser', 'D20z.pump']],
       ['22 30 00', 'Hot water', ['D20.heater', 'D20.dhwplant', 'D20.recirc']],
       ['22 40 00', 'Fixtures', ['D20.wc', 'D20.lav', 'D20.tub', 'D20.sink', 'D20.dw', 'D20.washer', 'D20lf.lowflow']],
-      ['23', 'Heating and cooling loop, heat pumps and boreholes', ['D20.heatpump', 'D20.looppipe', 'D20.loopplant', 'D20.borefield', 'D20.boresetup', 'D20.radtube', 'D20.radzone', 'D20.radplant', 'D20x.item']],
+      ['23', 'Heating and cooling loop, heat pumps and boreholes', ['D20.heatpump', 'D20.looppipe', 'D20.loopplant', 'D20.borefield', 'D20.boresetup', 'D20.radtube', 'D20.radzone', 'D20.radplant', 'D20x.item', 'D20x.area']],
       ['', 'Allowances', ['D20.part9', 'D20n.item']],
     ],
   };

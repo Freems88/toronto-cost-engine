@@ -59,7 +59,8 @@ const BFTall = (() => {
   }
 
   const ramp = (x, from, to) => Math.max(0, Math.min(1, (x - from) / Math.max(EPS, to - from)));
-  function breaks(x, every, share) { let n = 0; for (let k = 1; every > EPS && (k - share) * every < x; k++) n += ramp(x, (k - share) * every, (k + share) * every); return n; }
+  const breaks = (x, every) => (every > EPS && x > 0 ? Math.max(0, Math.ceil(x / every - 1e-9) - 1) : 0);
+  const drawn = (v, rule) => (v != null && v !== '' ? +v : rule);
   function pricedSpeed(v, speeds) {
     const at = speeds.map((s, i) => [i ? (s + speeds[i - 1]) / 2 : s / 2, s]);
     if (v <= at[0][0]) return at[0][1];
@@ -100,45 +101,48 @@ const BFTall = (() => {
     q.elevatorExtraSpeed = T.elevators ? (elevators - low) * over(rise) + low * over(lowRise) : 0;
     if (q.elevatorExtraSpeed > EPS) working.push(`Elevators: ${n2(rise)} m in ${T.elevatorTime} s needs ${n2(speed)} m/s, priced on an even line between standard speeds; ${elevators - low} × (${n2(priced(rise))} − ${n2(T.elevatorBaseSpeed)})${low ? ` + ${low} that rise ${n2(lowRise)} m × (${n2(priced(lowRise))} − ${n2(T.elevatorBaseSpeed)})` : ''} = ${n2(q.elevatorExtraSpeed)} m/s over the usual`);
 
-    const on = !!T.mechanical && part3 && topHome > 0, zoneH = (T.waterMax - T.waterMin) / G, zones = topHome > 0 ? Math.ceil(topHome / zoneH - 1e-9) : 0;
-    const extra = on && booster ? Math.max(0, topHome / zoneH - 1.5) : 0;
+    const on = !!T.mechanical && part3 && topHome > 0, zoneH = (T.waterMax - T.waterMin) / G, zones = topHome > 0 ? drawn(T.waterZones, breaks(topHome, zoneH) + 1) : 0;
+    const extra = on && booster ? Math.max(0, zones - 2) : 0;
     q.waterZones = zones; q.extraWaterZones = extra;
-    let riser = 0; for (let k = 3; k < 3 + extra; k++) riser += (k - 1) * zoneH * Math.min(1, 3 + extra - k);
+    let riser = 0; for (let k = 3; k < 3 + extra; k++) riser += Math.min(topHome, (k - 1) * zoneH);
     q.expressRiserLength = riser * (central ? 3 : 1);
     q.boosterExtraLift = extra ? Math.max(0, topHome - 2 * zoneH) : 0;
-    q.loopBreaks = on && central ? breaks(roofLevel, T.loopHeight, T.easeShare) : 0;
-    if (extra) working.push(`Water: ${n2(zoneH)} m a zone ((${T.waterMax} − ${T.waterMin}) ÷ 9.81), ${n2(topHome)} m to the top homes = ${zones} zones, ${n2(extra)} more than the usual two on an even line; express risers ${n2(q.expressRiserLength)} m`);
-    if (q.loopBreaks) working.push(`Water loop: ${n2(roofLevel)} m, broken every ${T.loopHeight} m: ${n2(q.loopBreaks)}`);
+    q.loopBreaks = on && central ? drawn(T.loopBreaks, breaks(roofLevel, T.loopHeight)) : 0;
+    q.loopBreakArea = q.loopBreaks ? above.reduce((a, f) => a + (f.z0 >= roofLevel / (q.loopBreaks + 1) - EPS ? f.area : 0), 0) : 0;
+    if (extra) working.push(`Water: ${n2(zoneH)} m a zone ((${T.waterMax} − ${T.waterMin}) ÷ 9.81), ${n2(topHome)} m to the top homes = ${zones} zones, ${n2(extra)} more than the usual two; express risers ${n2(q.expressRiserLength)} m`);
+    if (q.loopBreaks) working.push(`Water loop: ${n2(roofLevel)} m, no part of it over ${T.loopHeight} m: ${n2(q.loopBreaks)} break${q.loopBreaks > 1 ? 's' : ''}, serving ${n2(q.loopBreakArea)} m² of floor above`);
     const hoseDrop = (T.hoseMax - T.hoseMin) / G, zoneTall = (T.standpipeMax - T.hoseMin) / G;
     q.reducingValves = on && pump ? standpipeStairs * above.filter((f) => roofLevel - f.z0 > hoseDrop + EPS).length : 0;
-    q.highFireZones = on && pump ? breaks(roofLevel, zoneTall, T.easeShare) : 0;
+    q.highFireZones = on && pump ? drawn(T.highFireZones, breaks(roofLevel, zoneTall)) : 0;
+    q.fireExpressLength = 0; for (let k = 1; k <= q.highFireZones; k++) q.fireExpressLength += standpipeStairs * roofLevel * k / (q.highFireZones + 1);
     if (q.reducingValves) working.push(`Standpipe: floors more than ${n2(hoseDrop)} m below the roof take a pressure-reducing valve a stair: ${q.reducingValves}`);
+    if (q.highFireZones) working.push(`High fire zones: ${n2(roofLevel)} m, no part of the standpipe over ${n2(zoneTall)} m ((${T.standpipeMax} − ${T.hoseMin}) ÷ 9.81): ${n2(q.highFireZones)}, on ${n2(q.fireExpressLength)} m of express riser`);
 
     const press = (z) => (z / 10) ** 0.2 - 2 ** 0.2, wind = (z) => Math.max(1, press(Math.max(z, 20)) / press(T.windFull));
     q.highFacadeArea = T.facade ? wallAt.reduce((a, w) => a + (w.z >= T.windFrom - EPS ? w.area * wind(w.z) : 0), 0) : 0;
 
-    const H = roofLevel, big = ramp(H, T.tallFrom - T.tallBand, T.tallFrom + T.tallBand), say = (on2, text) => { if (on2) working.push(text); };
+    const H = roofLevel, big = H > T.tallFrom + EPS ? 1 : 0, say = (on2, text) => { if (on2) working.push(text); };
     const heightOf = (f) => f.height, mid = above.length ? above[Math.floor(above.length / 2)] : null;
     q.slenderness = mid ? H / Math.max(EPS, narrowSide(mid)) : 0;
     const steady = T.steady && S.aboveGrade === 'concrete' ? big : 0, geaAbove = above.reduce((a, f) => a + f.area, 0);
-    const tankPart = tank > 0 || damper > 0 ? 0 : steady * ramp(q.slenderness, T.slenderTank - 1, T.slenderTank);
+    const tankPart = tank > 0 || damper > 0 ? 0 : steady * (q.slenderness > T.slenderTank + EPS ? 1 : 0);
     q.steadyTankAuto = tankPart * geaAbove * T.tankShare;
-    say(q.steadyTankAuto, `Steadying: ${n2(H)} m ÷ ${n2(mid ? narrowSide(mid) : 0)} m on its narrow side = ${n2(q.slenderness)}: a water tank of ${n2(geaAbove)} m² × ${T.tankShare}${tankPart < 1 ? ` × ${n2(tankPart)}, as it comes in evenly up to ${T.slenderTank}` : ''} = ${n2(q.steadyTankAuto)} m³`);
+    say(q.steadyTankAuto, `Steadying: ${n2(H)} m ÷ ${n2(mid ? narrowSide(mid) : 0)} m on its narrow side = ${n2(q.slenderness)}: a water tank of ${n2(geaAbove)} m² × ${T.tankShare} = ${n2(q.steadyTankAuto)} m³`);
     const sets = !T.steady || S.aboveGrade !== 'concrete' ? 0 : T.outriggers != null && T.outriggers !== '' ? +T.outriggers : 0;
     const arm = mid ? narrowSide(mid) / 3 : 0, face = 4 * arm * 2 * (mid ? heightOf(mid) : 0);
     q.outriggerSets = sets; q.outriggerConcrete = sets * face * T.outriggerThickness; q.outriggerForms = sets * face * 2;
     say(sets, `Outrigger walls (tie the core to the outside columns): ${n2(sets)} sets × 4 walls × ${n2(arm)} m × ${n2(mid ? 2 * heightOf(mid) : 0)} m × ${T.outriggerThickness} m = ${n2(q.outriggerConcrete)} m³`);
     const sys = !!T.systems && part3;
     q.secondWaterMains = sys && H >= T.secondWaterFrom - EPS ? 1 : 0;
-    q.backupFirePumps = sys && pump ? ramp(H, T.backupPumpFrom * (1 - T.easeShare), T.backupPumpFrom * (1 + T.easeShare)) * (1 + q.highFireZones) : 0;
+    q.backupFirePumps = sys && pump ? drawn(T.backupPumps, H > T.backupPumpFrom + EPS ? 1 + q.highFireZones : 0) : 0;
     say(q.backupFirePumps, `Backup fire pumps: over ${T.backupPumpFrom} m the fire department can't pump to the top, so one for each pump: ${n2(q.backupFirePumps)}`);
-    const more = sys ? breaks(H, T.sectionHeight, T.tallBand / T.sectionHeight) : 0;
+    const more = sys ? drawn(T.upperRooms, breaks(H, T.sectionHeight)) : 0;
     q.upperElectricalRooms = more;
-    q.upperCableLength = 0; for (let k = 1; k < more + 1 - 1e-9; k++) q.upperCableLength += 2 * H * k / (Math.ceil(more - 1e-9) + 1) * Math.min(1, more + 1 - k);
+    q.upperCableLength = 0; for (let k = 1; k <= more; k++) q.upperCableLength += 2 * H * k / (more + 1);
     q.upperStairSections = more * stairs;
     q.lobbyDoors = sys && T.lobbyDoors !== false ? big * 2 * homeFloors : 0;
     say(more, `Sections of ${T.sectionHeight} m in ${n2(H)} m: ${n2(more)} electrical room${more > 1 ? 's' : ''} part way up on ${n2(q.upperCableLength)} m of cable, and ${n2(q.upperStairSections)} more stair sections with their own fans`);
-    say(q.lobbyDoors, `Elevator lobbies closed off against the draft: 2 doors on each of ${homeFloors} floors of homes${big < 1 ? ` × ${n2(big)}` : ''}`);
+    say(q.lobbyDoors, `Elevator lobbies closed off against the draft: 2 doors on each of ${homeFloors} floors of homes`);
     const site = !!T.site && part3;
     q.facadeTests = site ? big : 0;
     q.aircraftLights = site ? big * 4 * Math.ceil(H / 45 - 1e-9) : 0;

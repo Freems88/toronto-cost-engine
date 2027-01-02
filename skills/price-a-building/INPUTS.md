@@ -764,6 +764,11 @@ What a tall concrete building needs that a short one doesn’t, each worked out 
 | `tall.site` | Taller crane, climbing screens, BMU, wall test, aircraft lights | true / false | `true` |
 | `tall.outriggers` | Sets of outrigger walls (blank = none) | count | blank |
 | `tall.bmu` | BMUs (blank = one past a 150 m drop; enter 1 for a difficult shape) | count | blank |
+| `tall.waterZones` | Water pressure zones in all (blank = by the height) | count | blank |
+| `tall.loopBreaks` | Breaks in the water loop (blank = by the height) | count | blank |
+| `tall.highFireZones` | High fire zones (blank = by the height) | count | blank |
+| `tall.backupPumps` | Backup fire pumps (blank = by the height) | count | blank |
+| `tall.upperRooms` | Electrical rooms and stair fans part way up (blank = by the height) | count | blank |
 | `tall.bmuTrack` | BMU track along the roof (0 = it stands on a fixed mast) | m | `0` |
 | `tall.structure` | Stronger concrete, larger columns, thicker walls | true / false | `true` |
 | `tall.elevators` | Faster elevators | true / false | `true` |
@@ -772,7 +777,7 @@ What a tall concrete building needs that a short one doesn’t, each worked out 
 | `tall.labour` | Labour lost to hoisting and crew travel | true / false | `true` |
 | `tall.pumping` | Concrete pumping | true / false | `true` |
 
-Rarely changed, by name and default: `tall.tallFrom` (200), `tall.tallBand` (30), `tall.easeShare` (0.2), `tall.slenderTank` (9), `tall.tankShare` (0.0075), `tall.outriggerThickness` (0.8), `tall.access.on` (true), `tall.access.anchorsFrom` (12), `tall.access.anchorSpacing` (3), `tall.access.davitsFrom` (20), `tall.access.davitSpacing` (6), `tall.access.davitsTo` (150), `tall.access.davitArms` (2), `tall.secondWaterFrom` (84), `tall.backupPumpFrom` (128), `tall.sectionHeight` (200), `tall.screensFrom` (60), `tall.windFull` (100), `tall.wallsFromStoreys` (15), `tall.coreWallPerStorey` (0.001639344262295082), `tall.shearWallPerStorey` (0.0021803278688524593), `tall.loadFactor` (1.3), `tall.edgeTributary` (3.5), `tall.columnSteel` (0.02), `tall.strengthFrom` (0.27), `tall.strengthTo` (0.61), `tall.elevatorTime` (35), `tall.elevatorBaseSpeed` (1.75), `tall.elevatorSpeeds` ([1,1.75,2.5,3.5,4,5,6,7,8]), `tall.waterMax` (550), `tall.waterMin` (250), `tall.loopHeight` (100), `tall.hoseMin` (690), `tall.hoseMax` (1207), `tall.standpipeMax` (2070), `tall.windFrom` (45), `tall.labourPerFloor` (0.01), `tall.labourFromStoreys` (15), `tall.pumpedShare` (0.2), `tall.pumpedPerStorey` (0.018).
+Rarely changed, by name and default: `tall.tallFrom` (200), `tall.slenderTank` (9), `tall.tankShare` (0.0075), `tall.outriggerThickness` (0.8), `tall.access.on` (true), `tall.access.anchorsFrom` (12), `tall.access.anchorSpacing` (3), `tall.access.davitsFrom` (20), `tall.access.davitSpacing` (6), `tall.access.davitsTo` (150), `tall.access.davitArms` (2), `tall.secondWaterFrom` (84), `tall.backupPumpFrom` (128), `tall.sectionHeight` (200), `tall.screensFrom` (60), `tall.windFull` (100), `tall.wallsFromStoreys` (15), `tall.coreWallPerStorey` (0.001639344262295082), `tall.shearWallPerStorey` (0.0021803278688524593), `tall.loadFactor` (1.3), `tall.edgeTributary` (3.5), `tall.columnSteel` (0.02), `tall.strengthFrom` (0.27), `tall.strengthTo` (0.61), `tall.elevatorTime` (35), `tall.elevatorBaseSpeed` (1.75), `tall.elevatorSpeeds` ([1,1.75,2.5,3.5,4,5,6,7,8]), `tall.waterMax` (550), `tall.waterMin` (250), `tall.loopHeight` (100), `tall.hoseMin` (690), `tall.hoseMax` (1207), `tall.standpipeMax` (2070), `tall.windFrom` (45), `tall.labourPerFloor` (0.01), `tall.labourFromStoreys` (15), `tall.pumpedShare` (0.2), `tall.pumpedPerStorey` (0.018).
 
 ## Foundations & excavation (`foundation`)
 

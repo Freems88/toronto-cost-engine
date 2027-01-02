@@ -31,16 +31,17 @@ near(T.column(5000, 0.45, D, 35).size, 0.55, 'sized for the strength used there'
 for (const [n, k] of [[50, 1.545], [60, 1.645], [80, 1.8]]) { const x = cost(tower(n)).elements.find((e) => e.code === 'C1010c').components, z = (id) => x.find((y) => y.key === `C1010c.${id}`).qty; near(z('rebar') / z('supply'), 110 * k, `steel at ${n} storeys`, 0.01); }
 ok(Math.abs(T.HIGH.reduce((a, g) => a + q[`concrete${g}`], 0) - q.highStrengthConcrete) < 1e-6 && q.highStrengthConcrete > 0, 'the grades add back');
 near(q.elevatorSpeed, 3.5, 'speed'); near(q.elevatorExtraSpeed, 3.957143, 'speed over the usual');
-near(q.extraWaterZones, 2.3259, 'zones', 0.0001); near(q.expressRiserLength, 578.312, 'express risers', 0.001); near(q.boosterExtraLift, 55.838, 'booster lift', 0.001);
-near(q.loopBreaks, 1, '120 m of loop, broken once: from none at 80 m to one at 120');
-near(q.reducingValves, 46, 'reducing valves'); near(q.highFireZones, 0.1326, 'the start of a high fire zone', 0.0001); near(tower(57).quantities.highFireZones, 1, '171 m: a high zone');
+near(q.waterZones, 4, 'zones in all'); near(q.extraWaterZones, 2, 'whole zones'); near(q.expressRiserLength, 458.716, 'express risers', 0.001); near(q.boosterExtraLift, 55.838, 'booster lift', 0.001);
+near(q.loopBreaks, 1, 'one break'); near(q.loopBreakArea, 15000, 'the floor it serves', 0.01); near(tower(33).quantities.loopBreaks, 0, 'none at 99 m'); near(tower(34).quantities.loopBreaks, 1, 'a whole one at 102 m');
+near(q.reducingValves, 46, 'reducing valves'); near(q.highFireZones, 0, 'no high zone at 120 m'); near(tower(46).quantities.highFireZones, 0, 'none at 138 m');
+near(tower(47).quantities.highFireZones, 1, 'a whole one at 141 m'); near(tower(47).quantities.fireExpressLength, 141, 'its riser');
 near(q.highFacadeArea, 8380.49, 'wall and window over 45 m', 0.05);
 near(q.heightLabourPoints, 12.375, 'labour points'); near(q.heightLabour, 12.375 * q.geaAbove, 'by the floor above grade', 0.01);
 
 const off = tower(40, { tall: { structure: false, elevators: false, mechanical: false, facade: false, labour: false } });
 const lines = (x) => { const c = cost(x); return CODES.map((k) => (c.elements.find((e) => e.code === k) || { cost: NaN }).cost); };
 ok(lines(off).every((x) => x === 0), 'all off, all $0');
-ok(lines(r).every((x) => x > 0), 'each cause at 40 storeys');
+ok(lines(tower(50)).every((x) => x > 0), 'each cause at 50 storeys (the high fire zone from 47)');
 ok(off.params.structure.coreWallThicknessAs === 0.25, 'walls as entered');
 ok(lines(tower(8)).every((x) => x === 0) && Math.abs(cost(tower(8)).total - cost(tower(8, { tall: { structure: false } })).total) < 0.01, 'nothing at 8 storeys');
 const per = (n) => { const x = tower(n, { core: { elevators: Math.round(n / 9) } }); return cost(x).total / x.quantities.gea; };
@@ -62,7 +63,8 @@ near(line('hoistClimb').qty, 30, 'hoist climbs');
   near(tower(100).quantities.outriggerConcrete, 0, 'none by themselves, however slender'); const o = tower(100, { tall: { outriggers: 2 } }); near(o.quantities.outriggerConcrete, 320, 'outriggers'); near(o.quantities.outriggerForms, 800, 'their forms'); ok(at(o).B1010or > 0, 'priced');
   near(tower(60, { tall: { outriggers: 1 } }).quantities.outriggerConcrete, 160, 'one set, as entered');
   ok(Q.secondWaterMains === 1 && tower(28).quantities.secondWaterMains === 1 && tower(27).quantities.secondWaterMains === 0, 'a second main from 84 m');
-  near(Q.backupFirePumps, 2, 'backup pumps'); near(tower(34).quantities.backupFirePumps, 0, 'none at 102 m');
+  near(Q.backupFirePumps, 2, 'backup pumps'); near(tower(42).quantities.backupFirePumps, 0, 'none at 126 m'); near(tower(43).quantities.backupFirePumps, 1, 'one at 129 m'); near(tower(47).quantities.backupFirePumps, 2, 'two with the high zone');
+  near(tower(66).quantities.upperElectricalRooms, 0, 'no room up at 198 m'); near(tower(67).quantities.upperElectricalRooms, 1, 'a whole one at 201 m');
   near(Q.upperElectricalRooms, 1, 'one electrical room up'); near(Q.upperCableLength, 240, 'two cables to half way, 120 m'); near(Q.upperStairSections, 2, 'two stairs'); near(Q.lobbyDoors, 160, 'two doors a floor');
   near(tower(145).quantities.upperElectricalRooms, 2, 'two rooms'); near(tower(145).quantities.upperCableLength, 870, 'their cables');
   near(Q.aircraftLights, 24, 'lights'); near(Q.craneExtraHeight, 40, 'crane'); near(Q.climbingScreenArea, 26400, 'screens', 0.01); ok(Q.facadeMachines === 1 && Q.facadeTests === 1, 'roof machine and wall test');
@@ -70,10 +72,20 @@ near(line('hoistClimb').qty, 30, 'hoist climbs');
   near(tower(80, { core: { elevators: 6 } }).quantities.elevatorExtraSpeed, 33.128571, 'all to the top'); near(tower(80, { core: { elevators: 6, lowElevators: 2, lowElevatorsTo: 40 } }).quantities.elevatorExtraSpeed, 26.042857, 'two to the 40th');
   near(tower(80, { foundation: { type: 'raft', raftCaissons: 21, raftCaissonLength: 21.5 } }).quantities.raftCaissonConcrete, 599.29, 'caissons under the raft', 0.05);
   ok(Object.entries(at(tower(55))).filter(([, v]) => v > 0).map(([k]) => k).sort().join() === 'D40b,E1099f,G30w,Z20s', 'only those two, the BMU and the start of the screens, to 170 m');
-  near(T.ramp(200, 170, 230), 0.5, 'half at 200 m'); near(T.breaks(120, 100, 0.2), 1, 'one break'); near(T.breaks(90, 100, 0.2), 0.25, 'a quarter of one');
+  near(T.ramp(200, 170, 230), 0.5, 'half at 200 m'); ok([0, 90, 100, 101, 200, 201].map((h) => T.breaks(h, 100)).join() === '0,0,0,1,1,2', 'whole breaks, no part over 100 m');
+  { const KEYS = ['waterZones', 'extraWaterZones', 'loopBreaks', 'reducingValves', 'highFireZones', 'backupFirePumps', 'secondWaterMains', 'upperElectricalRooms', 'upperStairSections', 'lobbyDoors', 'facadeTests', 'aircraftLights', 'facadeMachines', 'roofAnchors', 'davitBases', 'davitArms'];
+    for (let n = 10; n <= 110; n++) { const z = tower(n).quantities, bad = KEYS.filter((k) => !Number.isInteger(z[k])); ok(!bad.length, `${n} storeys, not whole: ${bad}`); } }
+  { const z = tower(50, { tall: { waterZones: 3, loopBreaks: 0, highFireZones: 2, backupPumps: 1, upperRooms: 1 } }).quantities; ok([z.extraWaterZones, z.loopBreaks, z.highFireZones, z.backupFirePumps, z.upperElectricalRooms].join() === '1,0,2,1,1', 'as drawn');
+    ok(tower(50, { tall: { mechanical: false, highFireZones: 2 } }).quantities.highFireZones === 0, 'off is off'); }
+  { const parts = (n, code, rate) => cost(tower(n)).elements.find((y) => y.code === code).components.reduce((a, y) => a + y.qty * rate[y.id], 0);
+    near(parts(40, 'D20x', { item: 150000, area: 8 }), 270000, 'a loop break', 0.5); near(parts(47, 'D40y', { item: 270000, riser: 500 }), 340500, 'a high zone', 0.5); }
   near(T.pricedSpeed(3, [1, 1.75, 2.5, 3.5, 4]), 3.5, 'the middle of a step is its top speed'); near(T.pricedSpeed(9, [1, 1.75, 2.5]), 2.5, 'never past the fastest');
-  { const t = []; for (let n = 28; n <= 92; n++) t.push(cost(tower(n, { core: { elevators: 6 }, tall: { bmu: 0 } })).total);
-    const d = t.slice(1).map((v, i) => v - t[i]), mid = [...d].sort((a, b) => a - b)[d.length >> 1]; ok(Math.max(...d) < 1.6 * mid && Math.min(...d) > 0.4 * mid, `no storey leaps: ${Math.round(Math.min(...d))} to ${Math.round(Math.max(...d))}, usually ${Math.round(mid)}`); }
+  { const STEPS = ['D20z', 'D20x', 'D40y', 'D40b', 'G30w', 'D50x', 'D30s', 'C1020l', 'B2010t', 'D50a9', 'B1010sd'], t = [], e = [];
+    for (let n = 28; n <= 92; n++) { const c = cost(tower(n, { core: { elevators: 6 }, tall: { bmu: 0 } })), m = c.elements.filter((y) => STEPS.includes(y.code)).reduce((a, y) => a + y.cost, 0); e.push(m); t.push(c.elements.filter((y) => y.code !== 'Z10').reduce((a, y) => a + y.cost, 0) - m); }
+    const d = t.slice(1).map((v, i) => v - t[i]), mid = [...d].sort((a, b) => a - b)[d.length >> 1], s = e.slice(1).map((v, i) => (v - e[i]) / t[i]);
+    ok(Math.max(...d) < 1.6 * mid && Math.min(...d) > 0.4 * mid, `no storey leaps: ${Math.round(Math.min(...d))} to ${Math.round(Math.max(...d))}, usually ${Math.round(mid)}`);
+    ok(Math.max(...s) < 0.015, `the most equipment a storey brings: ${(100 * Math.max(...s)).toFixed(2)}% at ${29 + s.indexOf(Math.max(...s))} storeys`);
+    console.log(`Equipment steps over 0.1%: ${s.map((v, i) => [29 + i, v, e[i + 1] - e[i]]).filter((x) => x[1] > 0.001).map((x) => `${x[0]} st ${(100 * x[1]).toFixed(2)}% $${Math.round(x[2] / 1000)}K`).join(', ')}`); }
   const e = tower(8).quantities, f = tower(40).quantities; near(e.roofAnchors, 37, 'anchors, whole ones (2026-12-31)'); near(e.davitBases, 2, 'davit bases'); near(e.davitArms, 2, 'arms');
   near(f.davitBases, 18, 'davits all round'); near(f.davitArms, 2, 'a pair of arms'); near(tower(4).quantities.roofAnchors, 0, 'none on a four-storey building');
   near(Q.davitBases, 0, 'the BMU takes over'); near(Q.bmuTravel, 240, 'its reach'); near(Q.bmuTrack, 0, 'a fixed mast: no track'); near(tower(80, { tall: { bmu: 0 } }).quantities.davitBases, 18, 'davits only, as entered');
