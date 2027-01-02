@@ -1592,6 +1592,21 @@
    "label": "Transfer zone (share of the slab at grade)",
    "unit": "pct"
   },
+  "structure.wallTransfers": {
+   "default": false,
+   "label": "Price transfers under bearing walls above grade (plank, ICF, light-gauge steel)",
+   "unit": "bool"
+  },
+  "structure.wallBeamWidth": {
+   "default": 0.6,
+   "label": "Width of a beam under a stepped-in bearing wall",
+   "unit": "m"
+  },
+  "structure.formworkByElement": {
+   "default": false,
+   "label": "Formwork at a concrete building’s rates (when comparing with concrete)",
+   "unit": "bool"
+  },
   "structure.stairWalls": {
    "default": null,
    "label": "Stair walls",
@@ -3725,7 +3740,7 @@
   },
   "structure": {
    "name": "Structure (for trade quantities)",
-   "hint": "Turns areas into the units trades price in: m³ of ready-mix and placing, m² of formwork and finishing, kg of rebar (thickness × density). Rebar density is blank until you set it."
+   "hint": "Another above-grade structure brings its own walls; switching back gives the building’s own back. Turns areas into the units trades price in: m³ of ready-mix and placing, m² of formwork and finishing, kg of rebar (thickness × density). Rebar density is blank until you set it."
   },
   "tall": {
    "name": "What height adds (towers)",

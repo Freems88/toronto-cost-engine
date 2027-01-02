@@ -952,6 +952,15 @@ const ASSEMBLIES = {
       { id: 'place',  name: 'Place concrete',                unit: 'm3', factor: (p) => p.structure.transferThickness - p.structure.gradeSlabThickness, trade: 'concrete-place' },
     ],
   },
+  B1010xw: {
+    name: 'Transfers under bearing walls above grade: deeper floor and beams',
+    components: [
+      ...rebarPair('Transfer reinforcing steel', (p, q) => rebarFactor(p, q, 1)),
+      { id: 'supply', name: 'Ready-mix concrete, delivered', unit: 'm3', factor: 1, trade: 'concrete-supply' },
+      { id: 'place',  name: 'Place concrete',                unit: 'm3', factor: 1, trade: 'concrete-place' },
+      { id: 'form',   name: 'Beam formwork',                 unit: 'm2', factor: (p, q) => (q.wallTransferConcrete ? q.wallTransferForms / q.wallTransferConcrete : 0), trade: 'formwork' },
+    ],
+  },
   B1020: concreteSlab('Concrete roof slab', (p) => p.structure.slabThickness, 'roofSlabEdgeArea', 'concreteRoofArea'),
   B1020d: (() => {
     const slab = concreteSlab('', (p) => p.structure.gradeSlabThickness);

@@ -128,6 +128,7 @@ const BFInputs = (() => {
     'structure.basementWallThickness': ['Basement wall thickness', 'm', pos], 'structure.rebarDensity': ['Rebar density (kg per m³)', ''],
     'structure.basementSlabThickness': ['Basement slab thickness', 'm', pos], 'structure.gradeSlabThickness': ['Slab at grade thickness', 'm', pos],
     'structure.podiumSlabThickness': ['Podium slab thickness', 'm', { positive: true, def: null }], 'structure.transferThickness': ['Transfer zone thickness', 'm', pos], 'structure.transferShare': ['Transfer zone share', '%', share],
+    'structure.wallBeamWidth': ['Width of a beam under a stepped-in bearing wall', 'm', pos],
     'structure.coreWallThickness': ['Core wall thickness', 'm', pos], 'structure.shearDemisingShare': ['Shear wall share of demising walls', '%', share],
     'structure.shearWallThickness': ['Shear wall thickness', 'm', pos], 'structure.shearPieceLength': ['Length of a piece of concrete wall between homes', 'm'],
     'structure.aboveColumnShare': ['Columns above grade, share of the grid on a floor of homes', '%', share], 'structure.columnsPerWall': ['Columns the concrete walls between homes stand in for', '%', share],

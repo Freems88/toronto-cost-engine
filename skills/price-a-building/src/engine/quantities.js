@@ -16,7 +16,7 @@ const BFQuantities = (() => {
 
   function measure(ctx) {
     const { p, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory, saleableResidential,
-      egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
+      egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, wallTransfer, S, isTimber, thermalBreak,
       wallT, extDepth, intDepth, aboveSite, siteRing, garageRing, roof, wallMix, heritage, keptRoof, tall, bridge, crown, fins, frames } = ctx;
     const SH = { kitchens: 0, kitchenLength: 0, kitchenSinks: 0, washers: 0, dryers: 0, washrooms: 0, ...(p.shared || {}) };
     const amenityRooms = allocs.filter((u) => u.use === 'amenity' && u.area > EPS).length;
@@ -119,6 +119,7 @@ const BFQuantities = (() => {
       ...concreteWork.totals,
       concreteFloorVolume: sumS((s) => (s.tag === 'floorSlab' || s.tag === 'gradeSlab') && s.structure === 'concrete', 'volume'),
       transferSlabArea: transfer.area,
+      wallTransferConcrete: wallTransfer.concrete, wallTransferForms: wallTransfer.forms,
       parapetArea: T('parapet'),
       exposedWallArea: exposedWall,
       glazedArea: T('glazing'),
@@ -329,7 +330,7 @@ const BFQuantities = (() => {
       const aboveVolume = Q.concreteFloorVolume - slabsBelow + roofs + (Q.balconyArea + Q.openTerraceArea) * S.slabThickness + Q.aboveColumnConcrete + conc(S.coreWallsAs, (Q.coreWallArea - Q.coreWallBelowArea) * core)
         + Q.demisingShearWallArea * (S.shearWallThicknessAs || S.shearWallThickness) + conc(S.partyWallsAs, Q.partyWallArea * S.partyWallThickness)
         + conc(S.parapetsAs, Q.parapetLength * p.heights.parapet * S.parapetThickness) + Q.crashWallConcrete - Q.crashWallBelow + Q.sloshTankConcrete + Q.outriggerConcrete
-        + Q.beamConcrete - Q.beamConcreteBelow + Q.crownWallConcrete + Q.bridgeColumnConcrete + Q.bridgeFloorConcrete + Q.bridgeRoofConcrete;
+        + Q.beamConcrete - Q.beamConcreteBelow + Q.crownWallConcrete + Q.bridgeColumnConcrete + Q.bridgeFloorConcrete + Q.bridgeRoofConcrete + Q.wallTransferConcrete;
       const pumped = Tall.pumping({ p, above, below, aboveVolume });
       Object.assign(quantities, { concretePlacedBelow: below, concretePlacedAbove: aboveVolume, pumpedConcrete: pumped.volume, pumpedShareAbove: pumped.share });
       height.working.push(...pumped.working);

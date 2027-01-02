@@ -38,6 +38,7 @@ const Elements = (() => {
     { code: 'A40',   name: 'Slab on grade',             unit: 'm2', driver: 'groundSlabArea', trade: 'concrete' },
     { code: 'B1010', name: 'Suspended floors, concrete', unit: 'm2', driver: 'concreteFloorArea', trade: 'concrete' },
     { code: 'B1010x',name: 'Transfer zone in the slab at grade (shear walls over parking)', unit: 'm2', driver: 'transferSlabArea', trade: 'concrete' },
+    { code: 'B1010xw',name: 'Transfers under bearing walls above grade (plank, ICF, light-gauge steel)', unit: 'm3', driver: 'wallTransferConcrete', trade: 'concrete' },
     { code: 'B1010pf', name: 'Firestop and seal at the slab edges, concrete floors above grade (the gap to the exterior wall)', unit: 'm', driver: 'floorSlabEdgeLength', trade: 'firestopping' },
     { code: 'B2010vf', name: 'Vertical firestopping: demising walls at the exterior wall (per unit, Part 3)', unit: 'suite', driver: (q) => (q.obcPart === 3 ? q.suiteCount : 0), parts: ['suiteCount'], trade: 'firestopping' },
     { code: 'B1010k',name: 'Columns above grade (concrete, along the faces that are not party walls, inside the floors with no homes, and under deep overhangs)', unit: 'm3', driver: 'aboveColumnConcrete', trade: 'concrete' },

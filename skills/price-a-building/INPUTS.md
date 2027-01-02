@@ -675,7 +675,7 @@ Rarely changed, by name and default: `partitions.checkTolerance` (0.2).
 
 ## Structure (for trade quantities) (`structure`)
 
-Turns areas into the units trades price in: m³ of ready-mix and placing, m² of formwork and finishing, kg of rebar (thickness × density). Rebar density is blank until you set it.
+Another above-grade structure brings its own walls; switching back gives the building’s own back. Turns areas into the units trades price in: m³ of ready-mix and placing, m² of formwork and finishing, kg of rebar (thickness × density). Rebar density is blank until you set it.
 
 | Input | What it is | Unit or choices | Default |
 | --- | --- | --- | --- |
@@ -689,6 +689,9 @@ Turns areas into the units trades price in: m³ of ready-mix and placing, m² of
 | `structure.gradeSlabThickness` | Slab thickness at grade over the basement | m | `0.35` |
 | `structure.transferThickness` | Transfer zone thickness | m | `0.9` |
 | `structure.transferShare` | Transfer zone (share of the slab at grade) | share, 0 to 1 | `0.7` |
+| `structure.wallTransfers` | Price transfers under bearing walls above grade (plank, ICF, light-gauge steel) | true / false | `false` |
+| `structure.wallBeamWidth` | Width of a beam under a stepped-in bearing wall | m | `0.6` |
+| `structure.formworkByElement` | Formwork at a concrete building’s rates (when comparing with concrete) | true / false | `false` |
 | `structure.stairWalls` | Stair walls | `stud` | blank |
 | `structure.steelFrameKg` | Steel frame in a wood or steel stud building (kg, takeoff) | text | `0` |
 | `structure.beamConcrete` | Concrete in a beam, m³ per m² formed, where a row gives none | number | `0.3` |

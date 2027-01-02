@@ -95,6 +95,8 @@ const BuiltForm = (() => {
       slabThickness: 0.20, slabOnGradeThickness: 0.15, basementWallThickness: 0.30, rebarDensity: 110, rebarByHeight: true,
       podiumSlabThickness: null,
       basementSlabThickness: 0.25, gradeSlabThickness: 0.35, transferThickness: 0.9, transferShare: 0.7,
+      wallTransfers: false, wallBeamWidth: 0.6,
+      formworkByElement: false,
       stairWalls: null,
       steelFrameKg: 0,
       openColumns: [],
@@ -249,7 +251,7 @@ const BuiltForm = (() => {
     const { floorFinishes, wetFloor } = Interiors.finishes({ p, areasByUse, suites, floors });
     const { Pt, pw, geaAll } = Interiors.partitions({ p, floors, areasByCategory, suites, saleableResidential, egress, TH, depthOf });
     Doors.terraceAndBalconyDoors({ doors, surfaces, floors, suites, saleableResidential, depthOf, E, SL });
-    const { S, isTimber, concreteWork, transfer } = Structure.frame({ p, stack, floors, above, surfaces, SL, aboveSite, tall, posts });
+    const { S, isTimber, concreteWork, transfer, wallTransfer } = Structure.frame({ p, stack, floors, above, surfaces, SL, aboveSite, tall, posts });
     const gea = total(floors, 'area');
     const exposedWall = T('wall') + T('glazing');
     const lowest = floors[0];
@@ -260,7 +262,7 @@ const BuiltForm = (() => {
     const heritage = Heritage.measure({ p, dig: fnd.q.excavationDepth });
     const bridge = Bridge.measure(p), crown = Crown.measure(p, stack), fins = Fins.measure(p, surfaces), frames = Fins.frames(p, surfaces);
     const { quantities, services } = Quantities.measure({ p, tall, aboveSite, bridge, crown, fins, frames, heritage, keptRoof, floors, above, ground, lowest, surfaces, sumS, T, gea, exposedWall, cat, areasByUse, areasByCategory,
-      saleableResidential, egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, S, isTimber, thermalBreak,
+      saleableResidential, egress, E, SL, suites, doors, chute, allocs, mob, fnd, fndLoad, pw, floorFinishes, concreteWork, transfer, wallTransfer, S, isTimber, thermalBreak,
       wallT, extDepth, intDepth, siteRing, garageRing, works, roof, wallMix: Walls.claddingMix(p, floors, surfaces) });
     const { flags, fixes, parcelOut, bylawOut, bylawNote, daylit, spatialOut, guideOut } = Flags.check({ p, warnings, stack, floors, above, ground, groundRects, surfaces,
       suites, quantities, services, mob, doors, areasByUse, egress, E, TH, S, Pt, pw, geaAll, SL, notch, siteLot, streets, siteRing, siteFrom, garageRing,

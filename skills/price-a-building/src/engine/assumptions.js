@@ -108,6 +108,7 @@ const BFAssumptions = (() => {
         lightGauge: `Load-bearing light-gauge steel ${from}: steel stud exterior and demising walls carrying a composite deep deck (ComSlab-type) with ${S1.deckConcrete} m³ of concrete per m², a lateral allowance (straps or sheathed shear walls), a drywall ceiling on furring${bearing}`,
       }[S1.aboveGrade];
       if (text) assumptions.push(`${text} (DRAFT build-up and rates ⚑)`);
+      if (quantities.wallTransferConcrete > EPS) assumptions.push(`Transfers under the bearing walls above grade ⚑: ${n2(quantities.wallTransferConcrete)} m³ of concrete, where the walls don't land on walls below (a draft allowance, not a design)`);
       if (S1.floorDepthAs != null && p.floors.residential > 0) assumptions.push(`Clear height in the homes about ${n2(p.heights.residential - S1.floorDepthAs)} m: ${n2(p.heights.residential)} m floor to floor less a ${n2(S1.floorDepthAs)} m structural zone for ${systemOf(S1).name}${S1.aboveGrade === 'massTimber' ? ' (panel and topping; the beams drop below it)' : ''} (DRAFT ⚑)`);
     }
     if (p.structure.partyWallsAs === 'concrete' && quantities.partyWallArea > EPS) {

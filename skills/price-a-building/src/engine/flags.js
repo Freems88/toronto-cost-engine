@@ -366,7 +366,7 @@ const BFFlags = (() => {
       if (stepped.length || shops.length) flags.push(`Bearing walls (${sys.name}): the demising walls carry the floors, so they have to stack from storey to storey. ` +
         [stepped.length ? `${stepped.map((f) => f.label).join(', ')} ${stepped.length > 1 ? 'have' : 'has'} a different plate from the storey below` : null,
           shops.length ? `${shops.map((f) => f.label).join(', ')} ${shops.length > 1 ? 'hold' : 'holds'} shops or offices under homes` : null].filter(Boolean).join('; ') +
-        `. Walls that don't land on walls need a transfer (beams or a thicker slab), which is not priced. Starting the system higher (Wood, timber, steel or plank from storey) keeps those storeys concrete.`);
+        `. Walls that don't land on walls need a transfer (beams or a thicker slab), which is ${S.wallTransfers ? 'priced at a draft allowance ⚑' : 'not priced'}. Starting the system higher (Wood, timber, steel or plank from storey) keeps those storeys concrete.`);
     }
     if (sys.floor === 'hollowcore' && suites.count > 0 && inSys.length) {
       const typ = inSys[Math.floor(inSys.length / 2)], d = depthOf(typ), big = Math.max(...suites.types.filter((t) => t.count > 0).map((t) => t.area));

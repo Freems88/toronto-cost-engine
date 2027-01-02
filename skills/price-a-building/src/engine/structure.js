@@ -130,6 +130,7 @@ const BFStructure = (() => {
     const parkingBelow = floors.some((f) => f.type === 'basement' && f.uses.some((u) => u.use === 'parking'));
     const transfer = { area: SL.column ? (parkingBelow ? aboveSite.reduce((a, b) => a + (b.transferArea || 0), 0) : 0)
       : gradeSlab > EPS && parkingBelow && walledAbove(S) ? gradeSlab * S.transferShare : 0 };
+    const wallTransfer = wallTransfers({ S, stack: csStack, floorOf, homesOn, slabTOf });
     concreteWork.working = [
       ...csGroup(concreteWork.edges.filter((r) => r.kind !== 'balcony'), (r) => r.level, (r) => r.area).map((w) => `Slab edge, ${w} m²`),
       ...csGroup(concreteWork.edges.filter((r) => r.kind === 'balcony'), (r) => r.level, (r) => r.area).map((w) => `Balcony edge, ${w} m²`),
@@ -141,6 +142,7 @@ const BFStructure = (() => {
         : `Slab thickness by level: inside the basement ${n2(S.basementSlabThickness)} m, at grade (${gradeFloor.label} floor and any deck outside) ${n2(S.gradeSlabThickness)} m, above ${n2(S.slabThickness)} m`] : []),
       ...(podium ? [`The concrete floor under the ${systemOf(S).name} storeys: ${n2(podium)} m`] : []),
       ...(transfer.area > EPS ? [`Transfer zone: ${n2(S.transferShare * 100)}% of the ${n2(gradeSlab)} m² slab at grade = ${n2(transfer.area)} m² at ${n2(S.transferThickness)} m (walls that carry the floors above, parking below): ${n2(transfer.area)} × (${n2(S.transferThickness)} − ${n2(S.gradeSlabThickness)}) = ${n2(transfer.area * (S.transferThickness - S.gradeSlabThickness))} m³ more than the slab at grade`] : []),
+      ...wallTransfer.working,
       `Every formwork quantity in the estimate carries ${Math.round((S.formworkExtras || 0) * 100)}% on top of what is measured here, for curbs, upstands, small beams, bulkheads and separation strips`,
     ];
     const systemFace = p.glazing.system === 'windowWall' || p.glazing.system === 'curtainWall';
@@ -149,7 +151,35 @@ const BFStructure = (() => {
       s.spandrel = systemFace && s.floorType === 'residential' && !!(s.openings && s.openings.length);
       s.cladded = s.spandrel ? piers : 1;
     }
-    return { S, isTimber, concreteWork, transfer };
+    return { S, isTimber, concreteWork, transfer, wallTransfer };
+  }
+
+  const PLAIN_USES = ['residential', 'circulation', 'stairs', 'elevators', 'risers'];
+  function wallTransfers({ S, stack, floorOf, homesOn, slabTOf }) {
+    const out = { concrete: 0, forms: 0, working: [] };
+    if (!S.wallTransfers || !systemOf(S).bearing || !(S.bearingDemisingShareAs > 0)) return out;
+    const up = stack.filter((f) => f.type !== 'basement');
+    up.forEach((fl, i) => {
+      const below = up[i - 1];
+      if (!below || fl.storey < S.timberFromStorey) return;
+      const b = floorOf[below.label];
+      if (fl.storey === S.timberFromStorey && b && homesOn.has(fl.label)) {
+        const rooms = Math.min(b.area, b.uses.reduce((a, u) => a + (PLAIN_USES.includes(u.use) ? 0 : u.area), 0)), deep = Math.max(0, S.transferThickness - slabTOf(fl.label));
+        const v = rooms * S.transferShare * deep;
+        if (v > EPS) { out.concrete += v;
+          out.working.push(`Transfer under the bearing walls, ${fl.label} floor: ${n2(S.transferShare * 100)}% of the ${n2(rooms)} m² of ${below.label} that isn't homes × (${n2(S.transferThickness)} − ${n2(slabTOf(fl.label))}) m = ${n2(v)} m³`); }
+      }
+      if (fl.storey === S.timberFromStorey) return;
+      const length = fl.edges.reduce((a, e) => {
+        if (e.a == null || e.coord == null || e.meets === 'open') return a;
+        const on = below.edges.filter((o) => o.face === e.face && o.coord != null && Math.abs(o.coord - e.coord) <= S.wallBeamWidth / 2).map((o) => [Math.max(e.a, o.a), Math.min(e.b, o.b)]).filter(([x, y]) => y > x);
+        return a + Math.max(0, e.b - e.a - on.reduce((t, [x, y]) => t + y - x, 0));
+      }, 0);
+      if (length > 1) { const v = length * S.wallBeamWidth * S.transferThickness, f = length * (S.wallBeamWidth + 2 * S.transferThickness);
+        out.concrete += v; out.forms += f;
+        out.working.push(`Beams under the stepped-in walls of ${fl.label}: ${n2(length)} m × ${n2(S.wallBeamWidth)} × ${n2(S.transferThickness)} m = ${n2(v)} m³; forms ${n2(length)} × (${n2(S.wallBeamWidth)} + 2 × ${n2(S.transferThickness)}) = ${n2(f)} m²`); }
+    });
+    return out;
   }
 
   return { substructure, frame };

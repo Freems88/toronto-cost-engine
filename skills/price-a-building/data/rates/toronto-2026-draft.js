@@ -1278,6 +1278,9 @@ const RATE_SET = {
     "B1010bm.form": {
      "fixed": 154
     },
+    "B1010xw.form": {
+     "fixed": 154
+    },
     "B1010sd.form": {
      "fixed": 154
     },

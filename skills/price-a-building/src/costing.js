@@ -46,7 +46,7 @@ const Costing = (() => {
 
   function byRepetition(rateSet, result) {
     const q = result.quantities, p = result.params;
-    if (!rateSet || !rateSet.items || !p || !p.structure || p.structure.aboveGrade !== 'concrete' || !(q.storeysAbove > 0) || q.repeatedFloorShare == null) return rateSet;
+    if (!rateSet || !rateSet.items || !p || !p.structure || (p.structure.aboveGrade !== 'concrete' && !p.structure.formworkByElement) || !(q.storeysAbove > 0) || q.repeatedFloorShare == null) return rateSet;
     const items = {};
     for (const [k, it] of Object.entries(rateSet.items)) {
       if (!it.byRepeat && !it.byElement) continue;
