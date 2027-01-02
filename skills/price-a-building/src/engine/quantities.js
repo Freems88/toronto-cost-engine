@@ -370,7 +370,7 @@ const BFQuantities = (() => {
       servicedBuildings: model.n > 0 && !SL.column ? 1 : 0,
     });
     const M = model, Q = quantities, w = [];
-    if (M.n > 0) {
+    if (M.n > 0 && M.top) {
       w.push(`Fixtures from the units' rooms${SH.kitchenSinks || SH.washers || SH.washrooms ? ` and the shared ones (${SH.kitchenSinks} kitchen sinks, ${SH.washers} washers${SH.washrooms ? `, ${SH.washrooms} washrooms with a water closet and a lavatory each` : ''})` : ''}: ${Q.fixtureWc} water closets + ${Q.fixtureLavatory} lavatories + ${Q.fixtureTub} tubs or showers + ` +
         `${Q.fixtureKitchenSink} kitchen sinks + ${Q.fixtureDishwasher} dishwashers + ${Q.fixtureWasher} washer boxes = ${Q.plumbingFixtures}`);
       w.push(`Stacks = ⌈${M.wetGroups} wet rooms (full baths, powder rooms, kitchens) ÷ ${M.suiteFloors} unit floors ÷ ${n2(M.perStack)} a stack⌉ = ${M.stacks}; ` +
